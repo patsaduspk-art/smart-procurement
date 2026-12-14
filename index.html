@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Procurement</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --green:#087e72;
+  --deep:#103648;
+  --bg:#f2f6fa;
+  --text:#18354b;
+  --muted:#64748b;
+  --line:#e0e8ee;
+  --blue:#2563eb;
+  --red:#c53d46;
+  --shadow:0 4px 20px #17354a0b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Sarabun,sans-serif;
+  font-size:15px;
+}
+button,input,select,textarea{font:inherit}
+button{
+  cursor:pointer;
+  background:var(--green);
+  color:white;
+  border:0;
+  border-radius:11px;
+  padding:11px 17px;
+  font-weight:600;
+  transition:.2s;
+}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.45;cursor:wait}
+input,select,textarea{
+  width:100%;
+  border:1px solid #d6e0e9;
+  border-radius:11px;
+  background:white;
+  padding:11px 12px;
+  min-height:44px;
+  outline:none;
+  color:var(--text);
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#099b87;
+  box-shadow:0 0 0 3px #099b8715;
+}
+input[type=checkbox]{
+  width:18px;
+  min-height:18px;
+  accent-color:var(--green);
+}
+textarea{min-height:90px;resize:vertical}
+label{
+  display:block;
+  font-weight:600;
+  margin:7px 0;
+  font-size:14px;
+}
+h1,h2,h3,h4,p{margin-top:0}
+h1{font-size:27px}
+h2{font-size:21px}
+h3{font-size:18px}
+p{line-height:1.7}
+a{color:var(--green)}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:14px}
+.row{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+}
+.between{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.full{grid-column:1/-1}
+.wide{width:100%}
+.light{background:#e3f5f0;color:#087565}
+.blue{background:#e8efff;color:#2458b9}
+.danger{background:#ffe7e8;color:#b62d37}
+.warning{background:#fff1d3;color:#99640c}
+.gray{background:#eaf0f5;color:#41566a}
+.small{padding:7px 11px;font-size:13px}
+.card{
+  background:white;
+  border:1px solid #e2eaf1;
+  border-radius:19px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow);
+}
+#side{
+  width:258px;
+  background:linear-gradient(175deg,#103448,#07594f);
+  color:white;
+  position:fixed;
+  inset:0 auto 0 0;
+  padding:20px 15px;
+  overflow:auto;
+  z-index:30;
+}
+.brand{
+  padding:12px 8px 25px;
+  font-size:21px;
+  font-weight:800;
+}
+.brand small{
+  display:block;
+  margin-top:7px;
+  color:#9fe1d5;
+  font-size:12px;
+}
+#nav button{
+  width:100%;
+  display:block;
+  text-align:left;
+  background:transparent;
+  color:#d9ebed;
+  margin-bottom:5px;
+  padding:13px 14px;
+  font-weight:500;
+}
+#nav button.active,#nav button:hover{
+  background:#ffffff20;
+  color:white;
+}
+#main{margin-left:258px}
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:white;
+  padding:14px 28px;
+  border-bottom:1px solid var(--line);
+  min-height:75px;
+}
+#content{
+  padding:26px;
+  max-width:1700px;
+  margin:auto;
+}
+#toggle{display:none}
+.hero{
+  color:white;
+  border-radius:24px;
+  padding:35px;
+  background:
+    radial-gradient(circle at 95% 0%,#31bbaa66,transparent 45%),
+    linear-gradient(135deg,#0d4153,#087768);
+  margin-bottom:22px;
+}
+.hero p{color:#cfece7}
+.hero h1{font-size:30px}
+.hero button{background:white;color:var(--green)}
+.track{
+  display:grid;
+  grid-template-columns:150px 1fr auto;
+  gap:10px;
+  max-width:750px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+.stat{
+  border-radius:18px;
+  background:white;
+  border:1px solid #e0e9f0;
+  padding:20px;
+  box-shadow:var(--shadow);
+}
+.stat strong{
+  display:block;
+  font-size:25px;
+  margin:10px 0 5px;
+  overflow-wrap:anywhere;
+}
+.stat:first-child{
+  background:linear-gradient(135deg,#098b7b,#08675c);
+  color:white;
+}
+.stat:first-child .muted{color:#d5f1e9}
+.tablebox{
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:13px;
+  margin-top:15px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+th,td{
+  padding:13px 11px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+  vertical-align:middle;
+}
+th{
+  background:#eff5f8;
+  white-space:nowrap;
+  color:#365169;
+}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f7fbfc}
+.badge{
+  display:inline-block;
+  border-radius:30px;
+  padding:6px 11px;
+  background:#e0f5ed;
+  color:#087464;
+  font-size:13px;
+  font-weight:600;
+}
+.notice{
+  padding:14px;
+  border:1px solid #eed8a3;
+  background:#fff8e7;
+  border-radius:12px;
+  margin:12px 0;
+  color:#885b0d;
+}
+.progress{
+  width:100%;
+  height:9px;
+  background:#dfeae9;
+  border-radius:20px;
+  overflow:hidden;
+  margin:10px 0 18px;
+}
+.progress div{
+  background:linear-gradient(90deg,#07836e,#28c5a4);
+  height:100%;
+  border-radius:20px;
+}
+.timeline{
+  padding:13px 15px;
+  margin:8px 0;
+  background:#f6f9fb;
+  border-radius:12px;
+  border-left:4px solid #cbd5e1;
+}
+.timeline.done{
+  background:#edf9f4;
+  border-color:#10a37f;
+}
+.timeline.current{
+  background:#fff6dd;
+  border-color:#e9a126;
+}
+.filters{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:14px 0;
+}
+.filters>*{flex:1;min-width:130px}
+dialog{
+  width:min(900px,95vw);
+  max-height:92vh;
+  padding:24px;
+  border:0;
+  border-radius:22px;
+  color:var(--text);
+  box-shadow:0 25px 80px #0b243755;
+}
+dialog::backdrop{
+  background:#0b233d80;
+  backdrop-filter:blur(3px);
+}
+#loader{
+  position:fixed;
+  inset:0;
+  background:#0d35465c;
+  display:grid;
+  place-items:center;
+  z-index:9999;
+}
+.loadingbox{
+  background:white;
+  padding:25px 35px;
+  border-radius:20px;
+  text-align:center;
+}
+.spinner{
+  width:36px;
+  height:36px;
+  border:4px solid #d9eee8;
+  border-top-color:var(--green);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+  margin:0 auto 10px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  background:#12384a;
+  color:white;
+  border-radius:13px;
+  padding:15px 20px;
+  z-index:10000;
+  max-width:90vw;
+}
+.newsImage{
+  width:100%;
+  max-height:420px;
+  object-fit:contain;
+  border-radius:14px;
+  margin-bottom:14px;
+}
+#docRows .card{background:#f7fafc}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.right{text-align:right}
+.center{text-align:center}
+@media(max-width:1100px){
+  #side{transform:translateX(-100%);transition:.25s}
+  #side.open{transform:translateX(0)}
+  #main{margin-left:0}
+  #toggle{display:block}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  header{padding:12px}
+  #content{padding:13px}
+  .grid,.track{grid-template-columns:1fr}
+  .hero{padding:22px}
+  .hero h1{font-size:24px}
+  .card{padding:15px;border-radius:15px}
+  .stat{padding:14px}
+  .stat strong{font-size:20px}
+  .stats{gap:9px}
+  dialog{padding:16px}
+  h1{font-size:23px}
+  h2{font-size:20px}
+  th,td{font-size:13px;padding:10px}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  #side,header,button,.filters,.noPrint,dialog,#loader,#toast{
+    display:none!important;
+  }
+  #main{margin:0}
+  #content{padding:0}
+  body{background:white;color:black}
+  .card{box-shadow:none;border:0;padding:0}
+  .tablebox{overflow:visible;border:0}
+  table{border-collapse:collapse;font-size:10pt}
+  th,td,tr:last-child td{
+    border:1px solid black!important;
+    color:black;
+    background:white;
+    padding:5px;
+    white-space:normal;
+  }
+  thead{display:table-header-group}
+  tr{break-inside:avoid}
+  .stats{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<aside id="side">
+  <div class="brand">
+    🏫 Smart Procurement
+    <small>ระบบบริหารงานพัสดุ V4.0</small>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="between">
+    <div class="row">
+      <button id="toggle"
+        onclick="$('side').classList.toggle('open')">☰</button>
+
+      <div>
+        <strong id="school">ระบบบริหารงานพัสดุ</strong>
+        <div class="muted" id="identity">สำหรับสถานศึกษา</div>
+      </div>
+    </div>
+
+    <div class="row" id="headerActions"></div>
+  </header>
+
+  <div id="content">
+    <div class="card">กำลังโหลดข้อมูล...</div>
+  </div>
+</main>
+
+<dialog id="modal">
+  <div class="between">
+    <h2 id="modalTitle"></h2>
+    <button class="gray small" onclick="closeModal()">✕ ปิด</button>
+  </div>
+  <div id="modalBody"></div>
+</dialog>
+
+<div id="loader" class="hidden">
+  <div class="loadingbox">
+    <div class="spinner"></div>
+    กำลังดำเนินการ
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+
+const API = 'https://script.googleusercontent.com/a/macros/sopit.ac.th/echo?user_content_key=AYwcFuoJ_cXngFCDdSIVYh5SyJDv34g6VDD0p-I03obYf5F-p2IkIYkmV--eot-mwy9wuBAKTxNIXnBEadbgDmECV82WtRZMxNMZ2x8iq1fbDD584e7ekI3hLvR_tdSxasNwdZa1UwleQRvvxT4AVMa3v29s9wtu00hC3Rn2lNIXIRLg7kbVEvJDNyvN-YThZdOHYuv1fGjIdYRwl05U-5cwRlV76tHWtE_UKx7XEGHqsVjEH2vDoVENbmUR4IIkszJeLd-R7ABzfsW_7YFUW_MQGjvrIpTuflX_F1jXLawRRvu13n5fBUQ&lib=Mxc9CEpkZI4bFCA164sEBNfDMRLtVo4ZX';
+
+const $ = id => document.getElementById(id);
+
+let user = null;
+let publicData = {
+  school:'ระบบบริหารงานพัสดุ',
+  rows:[],
+  news:[],
+  files:[]
+};
+
+let page = 'home';
+let busy = false;
+let toastTimer;
+
+const roles = {
+  owner:'เจ้าของระบบ',
+  admin:'ผู้ดูแลระบบ',
+  staff:'เจ้าหน้าที่พัสดุ',
+  office:'เจ้าหน้าที่ธุรการ',
+  finance:'เจ้าหน้าที่การเงิน',
+  pending:'รออนุมัติ',
+  blocked:'ระงับบัญชี'
+};
+
+const steps = [
+  'รอตรวจสอบข้อมูลเดิม',
+  'รับเอกสารแล้ว',
+  'ตรวจสอบเอกสาร',
+  'จัดทำรายงานขอซื้อ/ขอจ้าง',
+  'การเสนอราคาจากร้านค้า',
+  'รอ ผอ. อนุมัติ',
+  'ผอ. อนุมัติแล้ว',
+  'ดำเนินการสั่งซื้อ/จ้าง',
+  'รอพัสดุมาส่ง',
+  'รอตรวจรับ',
+  'ตรวจรับเสร็จ',
+  'เบิกพัสดุแล้ว'
+];
+
+const methods = [
+  'วิธีเฉพาะเจาะจง',
+  'วิธีคัดเลือก',
+  'วิธีประกวดราคาอิเล็กทรอนิกส์ (e-bidding)',
+  'วิธีตลาดอิเล็กทรอนิกส์ (e-market)',
+  'วิธีสอบราคา',
+  'อื่น ๆ'
+];
+
+const quotes = [
+  'กำลังติดต่อร้านค้า',
+  'รอใบเสนอราคาจากร้าน',
+  'รอเอกสารร้านค้า',
+  'รอแก้ไขใบเสนอราคา',
+  'ได้รับใบเสนอราคาแล้ว',
+  'ได้รับเอกสารครบถ้วน'
+];
+
+const reasons = {
+  1:'ว 322 ยกเว้นข้อ 79 วรรคสอง',
+  2:'ข้อ 79 วรรคสอง',
+  3:'ว 119',
+  4:'กรณีอื่นนอกเหนือจากข้อ 1–3',
+  5:'ว 804',
+  6:'ว 817'
+};
+
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function money(n){
+  return Number(n||0).toLocaleString('th-TH',{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function total(rows){
+  return rows.reduce(
+    (s,r)=>s+Math.round(Number(r.money||0)*100),0
+  )/100;
+}
+
+function fy(){
+  const now=new Date();
+
+  return now.getFullYear()+543+
+    (now.getMonth()>=9?1:0);
+}
+
+function dateTH(value){
+  if(!value) return '—';
+
+  const d=String(value).slice(0,10).split('-');
+
+  return d.length===3
+    ?d[2]+'/'+d[1]+'/'+(+d[0]+543)
+    :esc(value);
+}
+
+function formData(form){
+  return Object.fromEntries(new FormData(form));
+}
+
+function admin(){
+  return ['admin','owner'].includes(user?.role);
+}
+
+function proc(){
+  return admin()||user?.role==='staff';
+}
+
+function office(){
+  return admin()||user?.role==='office';
+}
+
+function finance(){
+  return admin()||user?.role==='finance';
+}
+
+function getJob(id){
+  return user.records.find(r=>r.id===id);
+}
+
+function active(){
+  return user.records.filter(r=>!r.state);
+}
+
+function getStatus(r){
+  if(r.state) return r.state;
+  if(r.paidDate) return 'จ่ายเงินเรียบร้อย';
+  if(r.received) return 'การเงินรับเอกสารแล้ว';
+  if(r.sent) return 'ส่งการเงินแล้ว';
+  if(r.returned) return 'การเงินส่งคืนแก้ไข';
+
+  return steps[r.step]||steps[0];
+}
+
+function notify(message){
+  clearTimeout(toastTimer);
+  $('toast').textContent=message;
+  $('toast').classList.remove('hidden');
+
+  toastTimer=setTimeout(()=>{
+    $('toast').classList.add('hidden');
+  },3500);
+}
+
+function show(title,html){
+  $('modalTitle').textContent=title;
+  $('modalBody').innerHTML=html;
+
+  if(!$('modal').open) $('modal').showModal();
+}
+
+function closeModal(){
+  $('modal').close();
+}
+
+function field(label,name,value='',type='text',extra=''){
+  return `
+    <div>
+      <label>${esc(label)}</label>
+      <input name="${name}"
+        type="${type}"
+        value="${esc(value)}"
+        ${extra}>
+    </div>`;
+}
+
+function area(label,name,value=''){
+  return `
+    <div class="full">
+      <label>${esc(label)}</label>
+      <textarea name="${name}">${esc(value)}</textarea>
+    </div>`;
+}
+
+function options(list,value){
+  return list.map(x=>`
+    <option value="${esc(x)}"
+      ${String(value)===String(x)?'selected':''}>
+      ${esc(x)}
+    </option>`).join('');
+}
+
+function selectField(label,name,list,value=''){
+  return `
+    <div>
+      <label>${esc(label)}</label>
+      <select name="${name}">
+        ${options(list,value)}
+      </select>
+    </div>`;
+}
+
+function stat(title,value,desc=''){
+  return `
+    <div class="stat">
+      <div class="muted">${esc(title)}</div>
+      <strong>${esc(value)}</strong>
+      <div class="muted">${esc(desc)}</div>
+    </div>`;
+}
+
+function safeLink(url){
+  return /^https:\/\/[^\s]+$/i.test(url||'')
+    ?esc(url):'';
+}
+
+async function request(act,data={}){
+  if(busy) return null;
+
+  busy=true;
+  $('loader').classList.remove('hidden');
+
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),60000);
+
+  try{
+    if(!API.startsWith('https://script.google.com/macros/s/')){
+      throw Error('กรุณาตั้งค่า URL ของ Apps Script ใน index.html');
+    }
+
+    const response=await fetch(API,{
+      method:'POST',
+      redirect:'follow',
+      credentials:'omit',
+      headers:{
+        'Content-Type':'text/plain;charset=utf-8'
+      },
+      body:JSON.stringify({
+        ...data,
+        act:act,
+        token:user?.token||''
+      }),
+      signal:controller.signal
+    });
+
+    const text=await response.text();
+
+    let result;
+
+    try{
+      result=JSON.parse(text);
+    }catch(e){
+      throw Error('เชื่อมต่อ API ไม่สำเร็จ ตรวจสอบ URL และสิทธิ์ Deploy');
+    }
+
+    if(!result.ok){
+      throw Error(result.error||'เกิดข้อผิดพลาด');
+    }
+
+    return result.data;
+
+  }catch(e){
+    if(e.name==='AbortError'){
+      alert('หมดเวลารอ กรุณารีเฟรชตรวจสอบข้อมูลก่อนบันทึกซ้ำ');
+    }else{
+      alert(e.message||'เชื่อมต่อระบบไม่ได้');
+    }
+
+    if(String(e.message).includes('เข้าสู่ระบบใหม่')){
+      user=null;
+      closeModal();
+      page='home';
+      render();
+    }
+
+    return null;
+
+  }finally{
+    clearTimeout(timer);
+    busy=false;
+    $('loader').classList.add('hidden');
+  }
+}
+
+async function loadPublic(){
+  const x=await request('public');
+
+  if(x) publicData=x;
+
+  render();
+}
+
+async function update(act,data={},reopen=''){
+  const result=await request(act,data);
+
+  if(!result) return false;
+
+  if(result.logout){
+    user=null;
+    page='home';
+    closeModal();
+    $('modalBody').innerHTML='';
+    render();
+    return true;
+  }
+
+  user=result;
+  closeModal();
+  render();
+
+  if(reopen && getJob(reopen)){
+    detail(reopen);
+  }
+
+  notify('บันทึกข้อมูลเรียบร้อย');
+
+  return true;
+}
+
+async function refresh(){
+  if(!user){
+    await loadPublic();
+    return;
+  }
+
+  const x=await request('refresh');
+
+  if(x){
+    user=x;
+    render();
+    notify('อัปเดตข้อมูลแล้ว');
+  }
+}
+
+function go(key){
+  page=key;
+  $('side').classList.remove('open');
+  render();
+}
+
+function render(){
+  const menus=[];
+
+  $('school').textContent=user?.school||publicData.school;
+
+  $('identity').textContent=user
+    ?user.full+' • '+roles[user.role]
+    :'ศูนย์บริการงานพัสดุ';
+
+  if(!user){
+    menus.push(
+      ['home','🏠 หน้าแรก'],
+      ['track','🔎 ติดตามงาน'],
+      ['stats','📊 สถิติซื้อ / จ้าง'],
+      ['publicProjects','📁 สรุปโครงการ'],
+      ['news','📢 ประกาศ'],
+      ['files','📥 ดาวน์โหลด']
+    );
+
+    $('headerActions').innerHTML=`
+      <button onclick="loginBox()">เข้าสู่ระบบ</button>`;
+
+  }else{
+    if(proc()){
+      menus.push(
+        ['dashboard','▦ ภาพรวมพัสดุ'],
+        ['buy','🛒 ทะเบียนจัดซื้อ'],
+        ['hire','📋 ทะเบียนจัดจ้าง'],
+        ['tracking','📍 ติดตามสถานะ'],
+        ['requests','🗂 คำขอเลขเอกสาร'],
+        ['vendors','🏪 ร้านค้า'],
+        ['withdrawals','📦 ประวัติการเบิก']
+      );
+    }
+
+    if(office()){
+      menus.push(['office','🗂 งานธุรการ']);
+    }
+
+    if(finance()){
+      menus.push(['finance','💰 งานการเงิน']);
+    }
+
+    if(proc()||finance()){
+      menus.push(
+        ['projects','📁 โครงการและงบประมาณ'],
+        ['reports','📊 รายงานสรุป'],
+        ['manageNews','📢 จัดการประกาศ'],
+        ['manageFiles','📥 แบบฟอร์ม']
+      );
+    }
+
+    if(admin()){
+      menus.push(
+        ['alerts','🔔 แจ้งเตือน'],
+        ['approval','✓ อนุมัติการลบ'],
+        ['users','⚙ จัดการผู้ใช้']
+      );
+    }
+
+    $('headerActions').innerHTML=`
+      <button class="light" onclick="refresh()">↻ รีเฟรช</button>
+      <button class="gray" onclick="pinBox()">PIN</button>
+      <button class="danger" onclick="logout()">ออกจากระบบ</button>`;
+  }
+
+  if(!menus.some(m=>m[0]===page)){
+    page=menus[0][0];
+  }
+
+  $('nav').innerHTML=menus.map(([key,label])=>`
+    <button class="${page===key?'active':''}"
+      onclick="go('${key}')">${label}</button>
+  `).join('')+(user?'':`
+    <button onclick="loginBox()">🔐 เจ้าหน้าที่</button>
+  `);
+
+  const pages={
+    home:homePage,
+    track:trackPage,
+    stats:()=>reportPage(true),
+    publicProjects:publicProjectsPage,
+    news:()=>publicContent('news'),
+    files:()=>publicContent('files'),
+    dashboard:dashboard,
+    buy:()=>registerPage('ซื้อ'),
+    hire:()=>registerPage('จ้าง'),
+    tracking:()=>registerPage(''),
+    requests:()=>documentPage(false),
+    office:()=>documentPage(true),
+    finance:financePage,
+    projects:projectPage,
+    reports:()=>reportPage(false),
+    vendors:vendorPage,
+    withdrawals:withdrawalPage,
+    users:userPage,
+    alerts:alertPage,
+    approval:approvalPage,
+    manageNews:()=>manageContent('news'),
+    manageFiles:()=>manageContent('files')
+  };
+
+  pages[page]();
+}
+
+function trackForm(){
+  return `
+    <form class="track" onsubmit="trackJob(event)">
+      <select name="k">
+        <option value="ซื้อ">จัดซื้อ</option>
+        <option value="จ้าง">จัดจ้าง</option>
+      </select>
+
+      <input name="no"
+        placeholder="เลขที่ใบสั่ง เช่น 030/2570"
+        required>
+
+      <button>ตรวจสอบสถานะ</button>
+    </form>`;
+}
+
+function homePage(){
+  const rows=publicData.rows;
+  const buys=rows.filter(r=>r.k==='ซื้อ');
+  const hires=rows.filter(r=>r.k==='จ้าง');
+
+  $('content').innerHTML=`
+    <div class="hero">
+      <h1>ระบบบริหารงานพัสดุ</h1>
+      <p>ติดตามความคืบหน้าการจัดซื้อจัดจ้างของโรงเรียน</p>
+      ${trackForm()}
+    </div>
+
+    <div id="trackingOutput"></div>
+
+    <div class="stats">
+      ${stat('รายการที่เผยแพร่',rows.length,'ทุกปีงบประมาณ')}
+      ${stat('การจัดซื้อ',buys.length,money(total(buys))+' บาท')}
+      ${stat('การจัดจ้าง',hires.length,money(total(hires))+' บาท')}
+      ${stat('ยอดรวม',money(total(rows)),'บาท')}
+    </div>
+
+    <div class="between">
+      <h2>ข่าวประชาสัมพันธ์</h2>
+      <button class="light" onclick="go('news')">ดูทั้งหมด</button>
+    </div>
+
+    ${contentCards(publicData.news.slice().reverse().slice(0,3))}`;
+}
+
+function trackPage(){
+  $('content').innerHTML=`
+    <div class="hero">
+      <h1>ตรวจสอบสถานะงาน</h1>
+      <p>เลือกประเภทและกรอกเลขที่ใบสั่งซื้อหรือใบสั่งจ้าง</p>
+      ${trackForm()}
+    </div>
+    <div id="trackingOutput"></div>`;
+}
+
+function timeline(step){
+  return `
+    <div class="progress">
+      <div style="width:${Math.min(step/11*100,100)}%"></div>
+    </div>
+
+    ${steps.slice(1).map((label,i)=>`
+      <div class="timeline ${
+        i+1<step?'done':i+1===step?'current':''
+      }">
+        ${i+1<step?'✓':i+1===step?'●':'○'}
+        ${String(i+1).padStart(2,'0')}
+        ${esc(label)}
+      </div>`).join('')}`;
+}
+
+async function trackJob(e){
+  e.preventDefault();
+
+  const x=await request('track',formData(e.target));
+
+  if(!x) return;
+
+  $('trackingOutput').innerHTML=`
+    <div class="card">
+      <h2>จัด${esc(x.k)} ${esc(x.no)}</h2>
+      <h3>${esc(x.title)}</h3>
+
+      <span class="badge">${esc(x.status)}</span>
+
+      ${x.missing.length?`
+        <div class="notice">
+          <strong>เอกสารที่ต้องส่งเพิ่มเติม</strong>
+          ${x.missing.map(m=>`<p>• ${esc(m)}</p>`).join('')}
+        </div>`:''}
+
+      ${x.note?`<p class="pre">${esc(x.note)}</p>`:''}
+
+      ${timeline(x.step)}
+
+      <p class="muted">อัปเดตล่าสุด ${esc(x.updated)}</p>
+    </div>`;
+}
+
+function contentCards(rows){
+  return rows.map(x=>`
+    <div class="card">
+      ${safeLink(x.image)?`
+        <img class="newsImage" src="${safeLink(x.image)}"
+          referrerpolicy="no-referrer" alt="">`:''}
+
+      <span class="badge">${esc(x.department)}</span>
+      <h3 style="margin-top:12px">${esc(x.title)}</h3>
+      <p class="pre">${esc(x.text)}</p>
+
+      ${safeLink(x.url)?`
+        <a target="_blank" rel="noopener noreferrer"
+          href="${safeLink(x.url)}">
+          ดาวน์โหลด / เปิดเอกสาร
+        </a>`:''}
+
+      <p class="muted">${esc(x.updated)}</p>
+    </div>`).join('')||`
+      <div class="card">ยังไม่มีข้อมูลเผยแพร่</div>`;
+}
+
+function publicContent(kind){
+  $('content').innerHTML=`
+    <h1>${kind==='news'?'ประกาศประชาสัมพันธ์':'ดาวน์โหลดแบบฟอร์ม'}</h1>
+    ${contentCards(publicData[kind].slice().reverse())}`;
+}
+
+function loginBox(register=false){
+  show(register?'ลงทะเบียน':'เข้าสู่ระบบ',`
+    <form onsubmit="authenticate(event,${register})">
+      ${register?field('ชื่อ-นามสกุล','full','','text','required'):''}
+      ${field('ชื่อบัญชี','name','','text','required autocomplete="username"')}
+      ${field('รหัส PIN','pin','','password',
+        'required inputmode="numeric" pattern="[0-9]{4,8}"')}
+
+      <button class="wide" style="margin-top:18px">
+        ${register?'ลงทะเบียน':'เข้าสู่ระบบ'}
+      </button>
+
+      <button type="button" class="wide light"
+        style="margin-top:10px"
+        onclick="loginBox(${!register})">
+        ${register?'กลับหน้าเข้าสู่ระบบ':'ลงทะเบียนใหม่'}
+      </button>
+    </form>`);
+}
+
+async function authenticate(e,register){
+  e.preventDefault();
+
+  const result=await request(
+    register?'register':'login',
+    formData(e.target)
+  );
+
+  if(!result) return;
+
+  if(register){
+    alert(result.message);
+    loginBox();
+    return;
+  }
+
+  user=result;
+  closeModal();
+  $('modalBody').innerHTML='';
+
+  page=user.role==='office'
+    ?'office'
+    :user.role==='finance'
+    ?'finance'
+    :'dashboard';
+
+  render();
+}
+
+async function logout(){
+  if(!confirm('ออกจากระบบหรือไม่')) return;
+
+  await request('logout');
+
+  user=null;
+  page='home';
+  closeModal();
+
+  $('modalBody').innerHTML='';
+  $('content').innerHTML='';
+
+  await loadPublic();
+}
+
+function pinBox(){
+  show('เปลี่ยน PIN',`
+    <form onsubmit="event.preventDefault();update('pin',formData(this))">
+      ${field('PIN เดิม','oldPin','','password','required')}
+      ${field('PIN ใหม่','newPin','','password',
+        'required pattern="[0-9]{4,8}"')}
+
+      <button style="margin-top:16px">เปลี่ยน PIN</button>
+    </form>`);
+}
+
+function dashboard(){
+  const rows=active();
+
+  $('content').innerHTML=`
+    <div class="between">
+      <h1>ภาพรวมงานพัสดุ</h1>
+
+      <div class="row">
+        <button onclick="editJob('','ซื้อ')">+ จัดซื้อ</button>
+        <button class="blue" onclick="editJob('','จ้าง')">+ จัดจ้าง</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      ${stat('งานทั้งหมด',rows.length,money(total(rows))+' บาท')}
+      ${stat('กำลังดำเนินการ',rows.filter(r=>!r.sent).length)}
+      ${stat('รอการเงิน',rows.filter(r=>r.sent&&!r.paidDate).length)}
+      ${stat('จ่ายเรียบร้อย',rows.filter(r=>r.paidDate).length)}
+    </div>
+
+    <div class="card">
+      <h2>ความคืบหน้าของงาน</h2>
+
+      ${steps.map((s,i)=>{
+        const count=rows.filter(r=>r.step===i).length;
+
+        return `
+          <div class="between">
+            <span>${esc(s)}</span>
+            <strong>${count} รายการ</strong>
+          </div>
+
+          <div class="progress">
+            <div style="width:${rows.length?count/rows.length*100:0}%"></div>
+          </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <h2>รายการล่าสุด</h2>
+      ${jobTable(rows.slice().reverse().slice(0,10))}
+    </div>`;
+}
+
+function jobTable(rows){
+  return `
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr>
+            <th>เลขที่</th>
+            <th>รายการ</th>
+            <th>กลุ่มงาน</th>
+            <th>ร้านค้า</th>
+            <th>จำนวนเงิน</th>
+            <th>สถานะ</th>
+            <th>เลขเอกสาร</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${rows.map(r=>`
+            <tr>
+              <td>${esc(r.no)}<br>
+                <small>จัด${esc(r.k)}</small>
+              </td>
+              <td>${esc(r.item)}</td>
+              <td>${esc(r.group)}</td>
+              <td>${esc(r.vendor)}</td>
+              <td class="right">${money(r.money)}</td>
+
+              <td><span class="badge">${esc(getStatus(r))}</span></td>
+
+              <td>
+                ${r.docs.filter(d=>d.state==='ได้รับเลขแล้ว').length}
+                / ${r.docs.length}
+              </td>
+
+              <td>
+                <div class="row">
+                  <button class="small"
+                    onclick="detail('${r.id}')">เปิดงาน</button>
+
+                  <button class="small blue"
+                    onclick="editJob('${r.id}')">แก้ไข</button>
+
+                  <button class="small light"
+                    onclick="requestBox('${r.id}')">ขอเลข</button>
+                </div>
+              </td>
+            </tr>`).join('')||`
+              <tr><td colspan="8">ไม่พบข้อมูล</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function registerPage(k){
+  $('content').innerHTML=`
+    <div class="card">
+      <div class="between">
+        <h2>${k?'ทะเบียนคุมการจัด'+k:'ติดตามสถานะงาน'}</h2>
+
+        <div class="row">
+          ${k?`<button onclick="editJob('','${k}')">+ เพิ่มรายการ</button>`:''}
+          <button class="light" onclick="window.print()">พิมพ์ / PDF</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input id="search"
+          placeholder="ค้นหาเลขที่ รายการ ร้านค้า"
+          oninput="drawJobs('${k}')">
+
+        <select id="jobYear" onchange="drawJobs('${k}')">
+          <option value="">ทุกปีงบประมาณ</option>
+          ${options([...new Set(active().map(r=>r.y))])}
+        </select>
+
+        <select id="jobStep" onchange="drawJobs('${k}')">
+          <option value="">ทุกขั้นตอน</option>
+          ${steps.map((s,i)=>`
+            <option value="${i}">${esc(s)}</option>`).join('')}
+        </select>
+      </div>
+
+      <div id="jobResult"></div>
+    </div>`;
+
+  drawJobs(k);
+}
+
+function drawJobs(k){
+  const q=$('search').value.toLowerCase();
+
+  const rows=active().filter(r=>
+    (!k||r.k===k) &&
+    (!$('jobYear').value||r.y===+$('jobYear').value) &&
+    ($('jobStep').value===''||r.step===+$('jobStep').value) &&
+    [r.no,r.item,r.vendor,r.group,r.egp].join(' ')
+      .toLowerCase().includes(q)
+  );
+
+  $('jobResult').innerHTML=`
+    <strong>รวม ${rows.length} รายการ ${money(total(rows))} บาท</strong>
+    ${jobTable(rows)}`;
+}
+
+function editJob(id,k='ซื้อ'){
+  const r=id?getJob(id):{};
+
+  k=r.k||k;
+
+  show((id?'แก้ไข':'เพิ่ม')+'รายการจัด'+k,`
+    <form onsubmit="saveJob(event,'${id}')">
+      <input type="hidden" name="k" value="${k}">
+
+      <div class="grid">
+        ${field('ปีงบประมาณ','y',r.y||fy(),'number','required')}
+        ${field('เลขที่ใบสั่ง'+k+' เว้นว่างเพื่อรันเลข','n',r.n||'','number','min="1"')}
+        ${field('วันที่รับเอกสาร','recv',r.recv,'date')}
+        ${field('เวลารับเอกสาร','recvTime',r.recvTime,'time')}
+        ${field('วันที่ใบสั่ง'+k,'date',r.date,'date')}
+        ${field('เวลาใบสั่ง'+k,'dateTime',r.dateTime,'time')}
+        ${field('กลุ่มงาน','group',r.group)}
+        ${field('รหัสโครงการ e-GP','egp',r.egp)}
+
+        <div class="full">
+          <label>ชื่อเรื่อง *</label>
+          <textarea name="item" required>${esc(r.item)}</textarea>
+        </div>
+
+        ${selectField('วิธีจัดซื้อจัดจ้าง','method',
+          methods,r.method||methods[0])}
+
+        ${field('ร้านค้า / ผู้รับจ้าง','vendor',r.vendor,
+          'text','list="vendorList"')}
+
+        <datalist id="vendorList">
+          ${user.vendors.map(v=>`
+            <option value="${esc(v)}"></option>`).join('')}
+        </datalist>
+
+        ${field('จำนวนเงิน','money',r.money||'',
+          'number','min="0" step="0.01"')}
+
+        ${k==='จ้าง'?field('อากรแสตมป์','stamp',r.stamp):''}
+
+        <div class="full">
+          <label>โครงการและแหล่งเงิน</label>
+
+          <select name="project">
+            <option value="">ยังไม่ระบุ</option>
+
+            ${user.projects.map(p=>`
+              <option value="${p.id}"
+                ${r.project===p.id?'selected':''}>
+                ${esc(p.title)} • ${esc(p.fund)} • ${p.year}
+              </option>`).join('')}
+          </select>
+        </div>
+
+        ${area('หมายเหตุภายใน','note',r.note)}
+
+        ${field('วันที่อ้างอิงรายไตรมาส','refdate',r.refdate,'date')}
+        ${field('เลขที่เอกสารอ้างอิง','ref',r.ref)}
+
+        <div class="full">
+          <label>เหตุผลสนับสนุนรายไตรมาส</label>
+          <select name="code">
+            <option value="">ยังไม่ระบุ</option>
+
+            ${Object.entries(reasons).map(([key,value])=>`
+              <option value="${key}"
+                ${String(r.code)===key?'selected':''}>
+                ข้อ ${key} ${esc(value)}
+              </option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <button style="margin-top:18px">บันทึกข้อมูล</button>
+    </form>`);
+}
+
+async function saveJob(e,id){
+  e.preventDefault();
+
+  const r=id?getJob(id):null;
+
+  await update('save',{
+    id:id,
+    v:r?.v||0,
+    data:formData(e.target)
+  });
+}
+
+async function jobAction(id,act,data={},open=true){
+  const r=getJob(id);
+
+  if(!r) return;
+
+  return update(act,{
+    ...data,
+    id:id,
+    v:r.v
+  },open?id:'');
+}
+
+function detail(id){
+  const r=getJob(id);
+
+  if(!r) return;
+
+  let html=`
+    <div class="card">
+      <div class="between">
+        <h3>${esc(r.item)}</h3>
+        <span class="badge">${esc(getStatus(r))}</span>
+      </div>
+
+      <p>เลขที่ ${esc(r.no)} • ${esc(r.group)}</p>
+      <p>${esc(r.vendor)} • ${money(r.money)} บาท</p>
+      <p>${esc(r.method)}</p>
+
+      <div class="row">
+        <button class="blue" onclick="editJob('${id}')">
+          แก้ไขข้อมูล
+        </button>
+
+        <button class="light" onclick="requestBox('${id}')">
+          + ขอเลข
+        </button>
+
+        <button class="gray" onclick="historyBox('${id}')">
+          ประวัติ
+        </button>
+      </div>
+    </div>`;
+
+  if(r.legacy){
+    html+=`
+      <div class="notice">
+        รายการนำเข้าจาก V3 สถานะเดิมหมายเลข ${r.legacyStep}
+        กรุณาตรวจสอบเอกสารจริงก่อนกำหนดขั้นตอนใหม่
+      </div>`;
+
+    if(admin()){
+      html+=`
+        <form onsubmit="legacySave(event,'${id}')">
+          <select name="step">
+            ${steps.slice(1).map((s,i)=>`
+              <option value="${i+1}">${i+1}. ${esc(s)}</option>
+            `).join('')}
+          </select>
+
+          ${field('เหตุผลการกำหนดสถานะ','note','','text','required')}
+
+          <button style="margin-top:10px">
+            ยืนยันสถานะเดิม
+          </button>
+        </form>`;
+    }
+  }
+
+  if(r.returned){
+    html+=`<div class="notice">การเงินส่งคืน ${esc(r.returned)}</div>`;
+  }
+
+  if(!r.legacy && !r.sent){
+    html+=`
+      <div class="card">
+        <h3>ขั้นตอนที่ ${r.step} จาก 11</h3>
+        <h2>${esc(steps[r.step])}</h2>`;
+
+    if(r.step===2){
+      html+=`
+        <form onsubmit="subJob(event,'${id}','missing')">
+
+          ${area('เอกสารที่ยังขาด กรุณากรอกบรรทัดละ 1 รายการ',
+            'missing',(r.missing||[]).join('\n'))}
+
+          ${area('ข้อความแจ้งผู้ส่งงาน','publicNote',r.publicNote)}
+
+          <button>บันทึกผลตรวจเอกสาร</button>
+        </form>
+
+        <p class="muted">
+          เมื่อได้รับเอกสารครบ ให้ลบรายการที่ขาดแล้วกดบันทึก
+        </p>`;
+    }
+
+    if(r.step===3){
+      const p=user.projects.find(x=>x.id===r.project);
+
+      html+=`
+        <div class="notice">
+          โครงการ ${esc(p?.title||'ยังไม่ระบุ')}<br>
+          แหล่งเงิน ${esc(p?.fund||'ยังไม่ระบุ')}<br>
+          งบคงเหลือหลังอนุมัติ ${money(p?.remaining)} บาท
+        </div>
+
+        <button class="blue" onclick="editJob('${id}')">
+          เลือกโครงการ
+        </button>`;
+    }
+
+    if(r.step===4){
+      html+=`
+        <form onsubmit="subJob(event,'${id}','quote')">
+          ${selectField('สถานะการเสนอราคา','quote',quotes,r.quote)}
+          <button style="margin-top:10px">บันทึกสถานะร้านค้า</button>
+        </form>`;
+    }
+
+    if(r.step>=10){
+      html+=`
+        <h3 style="margin-top:20px">ผู้เบิก / ผู้รับมอบ</h3>
+
+        ${(r.withdrawals||[]).map(x=>`
+          <div class="timeline done">
+            ${esc(x.name)} • ${esc(x.unit)}<br>
+            ${esc(x.quantity)} • ${dateTH(x.date)}
+          </div>`).join('')}
+
+        <form onsubmit="subJob(event,'${id}','withdraw')">
+          <div class="grid">
+            ${field('ชื่อผู้เบิกหรือผู้รับมอบ','name','','text','required')}
+            ${field('กลุ่มงาน / กลุ่มสาระ','unit','','text','required')}
+            ${field('สถานที่นำไปใช้','location')}
+            ${field('จำนวนและหน่วย','quantity')}
+            ${field('วันที่เบิก','date','','date')}
+            ${area('หมายเหตุ','note')}
+          </div>
+
+          <button style="margin-top:12px">บันทึกผู้เบิก</button>
+        </form>`;
+    }
+
+    if(r.step<11){
+      html+=`
+        <hr style="margin:20px 0">
+
+        <form onsubmit="nextStep(event,'${id}')">
+          ${field('วันที่ดำเนินการขั้นปัจจุบัน','date','','date')}
+
+          <button style="margin-top:12px">
+            ดำเนินการขั้นถัดไป → ${esc(steps[r.step+1])}
+          </button>
+        </form>`;
+    }else{
+      html+=`
+        <form onsubmit="sendFinance(event,'${id}')">
+          ${field('วันที่ส่งการเงิน','date','','date')}
+
+          <button style="margin-top:12px">ส่งการเงิน</button>
+        </form>`;
+    }
+
+    html+='</div>';
+  }
+
+  html+=`
+    <div class="card">
+      <h3>เลขเอกสารประจำชุด</h3>
+
+      ${r.docs.map(d=>docCard(r,d,false)).join('')||
+        '<p class="muted">ยังไม่มีการขอเลข</p>'}
+    </div>
+
+    <div class="card">
+      <h3>การเผยแพร่ข้อมูล</h3>
+
+      <form onsubmit="publishJob(event,'${id}')">
+        <select name="visibility">
+          <option value="off">ปิดการติดตาม</option>
+          <option value="status"
+            ${r.visibility==='status'?'selected':''}>
+            แสดงเฉพาะสถานะ
+          </option>
+          <option value="details"
+            ${r.visibility==='details'?'selected':''}>
+            แสดงสถานะและเอกสารที่ขาด
+          </option>
+        </select>
+
+        ${field('ชื่อรายการสำหรับบุคคลทั่วไป',
+          'publicTitle',r.publicTitle)}
+
+        ${area('ข้อความสำหรับผู้ติดตาม',
+          'publicNote',r.publicNote)}
+
+        <label class="row">
+          <input type="checkbox" name="publicStats"
+            ${r.publicStats?'checked':''}>
+          เปิดเผยชื่อรายการและจำนวนเงินในหน้าสถิติ
+        </label>
+
+        <button>บันทึกการเผยแพร่</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>ความคืบหน้าทั้งหมด</h3>
+      ${timeline(r.step)}
+    </div>
+
+    ${r.sent?`
+      <div class="card">
+        <h3>ข้อมูลการเงิน</h3>
+        <p>วันที่ส่ง ${dateTH(r.sentDate)}</p>
+        <p>วันที่รับ ${dateTH(r.receiveDate)}</p>
+        <p>ผู้รับ ${esc(r.receiver)}</p>
+        <p>วันที่จ่าย ${dateTH(r.paidDate)}</p>
+      </div>`:''}
+
+    <div class="row">
+      <button class="warning" onclick="removeJob('${id}','cancel')">
+        ยกเลิกงาน
+      </button>
+
+      <button class="danger" onclick="removeJob('${id}','delete')">
+        ${admin()?'ลบรายการ':'ขออนุมัติลบ'}
+      </button>
+    </div>`;
+
+  show('แฟ้มงาน '+r.no,html);
+}
+
+async function legacySave(e,id){
+  e.preventDefault();
+  await jobAction(id,'legacy',formData(e.target));
+}
+
+async function subJob(e,id,act){
+  e.preventDefault();
+  await jobAction(id,act,{data:formData(e.target)});
+}
+
+async function nextStep(e,id){
+  e.preventDefault();
+
+  if(confirm('ยืนยันว่าดำเนินการขั้นตอนนี้เรียบร้อยแล้วหรือไม่')){
+    await jobAction(id,'step',formData(e.target));
+  }
+}
+
+async function sendFinance(e,id){
+  e.preventDefault();
+
+  if(confirm('ยืนยันส่งชุดงานให้การเงินหรือไม่')){
+    await jobAction(id,'send',formData(e.target));
+  }
+}
+
+async function publishJob(e,id){
+  e.preventDefault();
+
+  const d=formData(e.target);
+
+  d.publicStats=e.target.elements.publicStats.checked;
+
+  await jobAction(id,'publish',{data:d});
+}
+
+async function removeJob(id,act){
+  const note=prompt('กรุณาระบุเหตุผล');
+
+  if(!note?.trim()) return;
+
+  await jobAction(id,act,{note:note},false);
+}
+
+async function historyBox(id){
+  const x=await request('history',{id:id});
+
+  if(!x) return;
+
+  show('ประวัติรายการ',x.history.map(row=>`
+    <div class="timeline">
+      <strong>${esc(row[2])}</strong>
+      <p>${esc(row[0])} • ${esc(row[1])}</p>
+      <details>
+        <summary>ดูรายละเอียดการแก้ไข</summary>
+        <div class="pre">${esc(row[4])}</div>
+      </details>
+    </div>`).join('')||'ยังไม่มีประวัติ V4');
+}
+
+/* ============================================
+   ระบบขอเลขเอกสาร
+   ============================================ */
+
+const templates=[
+  'แต่งตั้งผู้จัดทำรายละเอียดและคณะกรรมการตรวจรับ',
+  'แต่งตั้งคณะกรรมการตรวจรับพัสดุ',
+  'แต่งตั้งคณะกรรมการกำหนดราคากลาง',
+  'แต่งตั้งผู้ตรวจรับพัสดุ',
+  'แต่งตั้งผู้จัดทำร่างขอบเขตของงาน',
+  'ใบส่งมอบงาน',
+  'หนังสือนำส่ง',
+  'อื่น ๆ ระบุเอง'
+];
+
+function requestBox(id){
+  const r=getJob(id);
+
+  show('ขอเลขเอกสาร '+r.no,`
+    <div class="notice">
+      ${esc(r.item)}<br>
+      ${esc(r.method)}
+    </div>
+
+    <form onsubmit="sendRequests(event,'${id}')">
+      <div id="docRows"></div>
+
+      <div class="row">
+        <button type="button" class="light"
+          onclick="addDoc('${id}')">+ เพิ่มรายการขอเลข</button>
+
+        <button>ส่งคำขอทั้งหมด</button>
+      </div>
+    </form>`);
+
+  addDoc(id);
+}
+
+function addDoc(id){
+  const r=getJob(id);
+  const box=document.createElement('div');
+
+  box.className='card docRow';
+
+  box.innerHTML=`
+    <div class="between">
+      <h3>รายการขอเลข</h3>
+
+      <button type="button" class="danger small"
+        onclick="this.closest('.docRow').remove()">
+        นำออก
+      </button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>ประเภทเลข</label>
+
+        <select class="docType"
+          onchange="makeTitle(this,'${id}',true)">
+          ${options(['คำสั่ง','เลขรับ','หนังสือส่ง','อื่น ๆ'])}
+        </select>
+      </div>
+
+      <div>
+        <label>วันที่ต้องการ *</label>
+
+        <input type="date" class="docDate"
+          value="${esc(r.date)}" required>
+      </div>
+
+      <div class="full">
+        <label>แม่แบบเรื่อง</label>
+
+        <select class="docTemplate"
+          onchange="makeTitle(this,'${id}')">
+          ${options(templates)}
+        </select>
+      </div>
+
+      <div>
+        <label>จำนวนผู้จัดทำ</label>
+
+        <input type="number" class="docCount"
+          value="1" min="1"
+          onchange="makeTitle(this,'${id}')">
+      </div>
+
+      <div class="full">
+        <label>ชื่อเรื่อง *</label>
+        <textarea class="docSubject" required></textarea>
+      </div>
+
+      <div class="full">
+        <label>หมายเหตุ</label>
+        <textarea class="docNote"></textarea>
+      </div>
+    </div>`;
+
+  $('docRows').appendChild(box);
+
+  makeTitle(box.querySelector('.docTemplate'),id);
+}
+
+function makeTitle(element,id,typeChanged=false){
+  const box=element.closest('.docRow');
+  const r=getJob(id);
+
+  const type=box.querySelector('.docType').value;
+  const template=box.querySelector('.docTemplate');
+
+  if(typeChanged){
+    template.selectedIndex=type==='เลขรับ'
+      ?5:type==='หนังสือส่ง'
+      ?6:type==='อื่น ๆ'
+      ?7:0;
+  }
+
+  const index=template.selectedIndex;
+  const count=+box.querySelector('.docCount').value;
+
+  const person=count===1
+    ?'ผู้จัดทำ'
+    :'คณะกรรมการจัดทำ';
+
+  const subject=r.item.replace(
+    /^(จัดซื้อ|จัดจ้าง|ซื้อ|จ้าง)\s*/,''
+  );
+
+  const item=(r.k==='ซื้อ'?'การจัดซื้อ':'การจ้าง')+subject;
+  const method=r.method?' โดย'+r.method:'';
+
+  const titles=[
+    'แต่งตั้ง'+person+
+      (r.k==='ซื้อ'
+        ?'รายละเอียดคุณลักษณะเฉพาะของพัสดุ'
+        :'ร่างขอบเขตของงาน')+
+      ' และคณะกรรมการตรวจรับพัสดุ สำหรับ'+item+method,
+
+    'แต่งตั้งคณะกรรมการตรวจรับพัสดุ สำหรับ'+item+method,
+
+    'แต่งตั้งคณะกรรมการกำหนดราคากลาง สำหรับ'+item+method,
+
+    'แต่งตั้งผู้ตรวจรับพัสดุ สำหรับ'+item+method,
+
+    'แต่งตั้ง'+person+'ร่างขอบเขตของงาน สำหรับ'+item+method,
+
+    'ส่งมอบงาน'+subject,
+
+    'นำส่งเอกสาร'+subject,
+
+    ''
+  ];
+
+  box.querySelector('.docSubject').value=titles[index]||'';
+}
+
+async function sendRequests(e,id){
+  e.preventDefault();
+
+  const docs=[...document.querySelectorAll('.docRow')]
+    .map(box=>({
+      type:box.querySelector('.docType').value,
+      subject:box.querySelector('.docSubject').value,
+      want:box.querySelector('.docDate').value,
+      note:box.querySelector('.docNote').value
+    }));
+
+  if(!docs.length){
+    alert('กรุณาเพิ่มรายการที่ต้องการ');
+    return;
+  }
+
+  await jobAction(id,'request',{docs:docs});
+}
+
+function docCard(r,d,officeMode){
+  let html=`
+    <div class="timeline ${
+      d.state==='ได้รับเลขแล้ว'?'done':
+      d.state==='รอยืนยัน'?'current':''
+    }">
+
+      <div class="between">
+        <strong>${esc(d.type)}</strong>
+        <span class="badge">${esc(d.state)}</span>
+      </div>
+
+      <p>${esc(d.subject)}</p>
+
+      <p>วันที่ต้องการ ${dateTH(d.want)}</p>
+
+      ${d.number?`
+        <h3>${esc(d.number)}</h3>
+        <p>ลงวันที่ ${dateTH(d.actual)}</p>`:''}
+
+      ${d.note?`<p>${esc(d.note)}</p>`:''}
+
+      ${d.state==='รอยืนยัน'?`
+        <div class="notice">
+          ${esc(d.reply)}<br>
+          วันที่เสนอ ${dateTH(d.suggested)}<br>
+          เลขที่เสนอ ${esc(d.proposed||'ยังไม่มีเลข')}
+        </div>`:''}`;
+
+  if(officeMode && d.state==='รอธุรการ'){
+    html+=`
+      <form onsubmit="docAction(event,'${r.id}','${d.id}','issue')">
+        ${field('เลขจากสมุดทะเบียน','number','','text','required')}
+        <button style="margin-top:10px">บันทึกเลข</button>
+
+        <button type="button" class="warning"
+          onclick="offerBox('${r.id}','${d.id}')">
+          ไม่มีเลข / เสนอวันที่ใหม่
+        </button>
+      </form>`;
+  }
+
+  if(officeMode && d.state==='ได้รับเลขแล้ว'){
+    html+=`
+      <button class="small gray"
+        onclick="correctDoc('${r.id}','${d.id}')">
+        แก้ไขเลขและวันที่
+      </button>`;
+  }
+
+  if(!officeMode && d.state==='รอยืนยัน'){
+    html+=`
+      <div class="row">
+        ${d.proposed&&d.suggested?`
+          <button onclick="acceptDoc('${r.id}','${d.id}')">
+            ยอมรับและใช้เลขนี้
+          </button>`:''}
+
+        <button class="danger"
+          onclick="rejectBox('${r.id}','${d.id}')">
+          ขอวันที่ใหม่
+        </button>
+      </div>`;
+  }
+
+  return html+'</div>';
+}
+
+function documentPage(officeMode){
+  const docs=[];
+
+  active().forEach(r=>{
+    r.docs.forEach(d=>docs.push({r,d}));
+  });
+
+  docs.sort((a,b)=>
+    String(a.d.want).localeCompare(String(b.d.want))
+  );
+
+  $('content').innerHTML=`
+    <h1>${officeMode?'งานธุรการ':'คำขอเลขเอกสาร'}</h1>
+
+    <div class="stats">
+      ${stat('ทั้งหมด',docs.length)}
+      ${stat('รอธุรการ',docs.filter(x=>x.d.state==='รอธุรการ').length)}
+      ${stat('รอยืนยัน',docs.filter(x=>x.d.state==='รอยืนยัน').length)}
+      ${stat('ได้รับเลขแล้ว',docs.filter(x=>x.d.state==='ได้รับเลขแล้ว').length)}
+    </div>
+
+    <div class="card">
+      <div class="filters">
+        <input id="docSearch" placeholder="ค้นหาเรื่องหรือเลข">
+        <select id="docFilter">
+          <option value="">ทุกสถานะ</option>
+          ${options(['รอธุรการ','รอยืนยัน','ได้รับเลขแล้ว'])}
+        </select>
+      </div>
+      <div id="docResult"></div>
+    </div>`;
+
+  function draw(){
+    const q=$('docSearch').value.toLowerCase();
+    const state=$('docFilter').value;
+
+    $('docResult').innerHTML=docs.filter(({r,d})=>
+      (!state||d.state===state) &&
+      [r.no,r.item,d.subject,d.number,d.type]
+        .join(' ').toLowerCase().includes(q)
+    ).map(({r,d})=>`
+      <p style="margin-top:20px">
+        <strong>${esc(r.no)} • ${esc(r.item)}</strong>
+      </p>
+      ${docCard(r,d,officeMode)}
+    `).join('')||'ไม่พบคำขอ';
+  }
+
+  $('docSearch').oninput=draw;
+  $('docFilter').onchange=draw;
+
+  draw();
+}
+
+async function docAction(e,id,docId,act){
+  e.preventDefault();
+
+  await jobAction(id,act,{
+    docId:docId,
+    ...formData(e.target)
+  },false);
+}
+
+function offerBox(id,docId){
+  show('แจ้งไม่มีเลขและเสนอวันที่ใหม่',`
+    <form onsubmit="docAction(event,'${id}','${docId}','offer')">
+      ${field('วันที่เสนอใหม่','date','','date')}
+      ${field('เลขที่เสนอ','number')}
+      ${area('ข้อความถึงพัสดุ','note','ไม่มีเลขสำหรับวันที่ขอ')}
+
+      <button>ส่งข้อเสนอ</button>
+    </form>`);
+}
+
+function rejectBox(id,docId){
+  show('ระบุวันที่ขอใหม่',`
+    <form onsubmit="docAction(event,'${id}','${docId}','reject')">
+      ${field('วันที่ต้องการใหม่','date','','date','required')}
+      ${area('ข้อความถึงธุรการ','note')}
+      <button>ส่งคำขอใหม่</button>
+    </form>`);
+}
+
+function correctDoc(id,docId){
+  const d=getJob(id).docs.find(x=>x.id===docId);
+
+  show('แก้ไขเลขเอกสาร',`
+    <form onsubmit="docAction(event,'${id}','${docId}','correctNumber')">
+      ${field('เลขที่','number',d.number,'text','required')}
+      ${field('ลงวันที่','date',d.actual,'date','required')}
+      ${field('เหตุผลการแก้ไข','note','','text','required')}
+      <button style="margin-top:14px">บันทึกการแก้ไข</button>
+    </form>`);
+}
+
+async function acceptDoc(id,docId){
+  if(confirm('ยืนยันใช้เลขและวันที่ที่ธุรการเสนอหรือไม่')){
+    await jobAction(id,'accept',{docId:docId},false);
+  }
+}
+
+/* ============================================
+   การเงิน
+   ============================================ */
+
+function financePage(){
+  const rows=active().filter(r=>r.sent);
+  const paid=rows.filter(r=>r.paidDate);
+
+  $('content').innerHTML=`
+    <h1>งานการเงิน</h1>
+
+    <div class="stats">
+      ${stat('รับงานทั้งหมด',rows.length)}
+      ${stat('รอรับเอกสาร',rows.filter(r=>!r.received).length)}
+      ${stat('รอจ่าย',rows.filter(r=>r.received&&!r.paidDate).length)}
+      ${stat('จ่ายแล้ว',money(total(paid)),paid.length+' รายการ')}
+    </div>
+
+    <div class="card">
+      <h2>เอกสารจากงานพัสดุ</h2>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>เลขที่</th><th>รายการ</th>
+              <th>ร้านค้า</th><th>จำนวนเงิน</th>
+              <th>วันที่ส่ง</th><th>วันที่รับ</th>
+              <th>วันที่จ่าย</th><th>จัดการ</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${rows.map(r=>`
+              <tr>
+                <td>${esc(r.no)}</td>
+                <td>${esc(r.item)}</td>
+                <td>${esc(r.vendor)}</td>
+                <td>${money(r.money)}</td>
+                <td>${dateTH(r.sentDate)}</td>
+                <td>${dateTH(r.receiveDate)}</td>
+                <td>${dateTH(r.paidDate)}</td>
+                <td>
+                  <button onclick="financeBox('${r.id}')">
+                    บันทึก
+                  </button>
+                </td>
+              </tr>`).join('')||`
+                <tr><td colspan="8">ไม่มีงาน</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function financeBox(id){
+  const r=getJob(id);
+
+  show('งานการเงิน '+r.no,`
+    <h3>${esc(r.item)}</h3>
+    <p>${money(r.money)} บาท</p>
+
+    <form onsubmit="saveFinance(event,'${id}')">
+      <div class="grid">
+        ${field('วันที่รับเอกสาร','receiveDate',r.receiveDate,'date')}
+        ${field('ผู้รับเอกสาร','receiver',r.receiver||user.full)}
+        ${field('วันที่จ่ายเงิน','paidDate',r.paidDate,'date')}
+        ${area('หมายเหตุการเงิน','financeNote',r.financeNote)}
+      </div>
+
+      <div class="row" style="margin-top:15px">
+        <button>บันทึกข้อมูล</button>
+
+        ${!r.paidDate?`
+          <button type="button" class="danger"
+            onclick="returnJob('${id}')">
+            ส่งคืนพัสดุ
+          </button>`:''}
+      </div>
+    </form>`);
+}
+
+async function saveFinance(e,id){
+  e.preventDefault();
+
+  await jobAction(id,'finance',{
+    data:formData(e.target)
+  },false);
+}
+
+async function returnJob(id){
+  const note=prompt('ระบุเหตุผลที่ส่งคืน');
+
+  if(note?.trim()){
+    await jobAction(id,'return',{note:note},false);
+  }
+}
+
+/* ============================================
+   โครงการและรายงาน
+   ============================================ */
+
+function projectPage(){
+  $('content').innerHTML=`
+    <div class="card">
+      <div class="between">
+        <h2>โครงการและงบประมาณ</h2>
+
+        ${proc()?`
+          <button onclick="projectBox()">+ เพิ่มโครงการ</button>`:''}
+      </div>
+
+      <p class="muted">
+        ยอดยกมาใช้เฉพาะยอดเดิมที่ไม่ซ้ำกับรายการในทะเบียนนี้
+      </p>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>โครงการ</th><th>ประเภทเงิน</th>
+              <th>ปี</th><th>จัดสรร</th><th>ยอดยกมา</th>
+              <th>รออนุมัติ</th><th>อนุมัติรวม</th>
+              <th>จ่ายแล้ว</th><th>คงเหลือ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${user.projects.map((p,i)=>`
+              <tr>
+                <td>${esc(p.title)}</td>
+                <td>${esc(p.fund)}</td>
+                <td>${p.year}</td>
+                <td>${money(p.budget)}</td>
+                <td>${money(p.opening)}</td>
+                <td>${money(p.pending)}</td>
+                <td>${money(p.approved)}</td>
+                <td>${money(p.paid)}</td>
+                <td style="color:${p.remaining<0?'red':'green'}">
+                  ${money(p.remaining)}
+                </td>
+
+                <td>
+                  ${proc()?`
+                    <button class="small blue"
+                      onclick="projectBox(${i})">
+                      แก้ไข
+                    </button>`:'ดูข้อมูล'}
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function projectBox(index=-1){
+  const p=user.projects[index]||{};
+
+  show('บันทึกโครงการ',`
+    <form onsubmit="saveProject(event,${index})">
+      <div class="grid">
+        ${field('ชื่อโครงการ','title',p.title,'text','required')}
+        ${field('กลุ่มบริหาร','group',p.group)}
+        ${field('ประเภทเงิน','fund',p.fund,'text',
+          'list="fundList" required')}
+
+        <datalist id="fundList">
+          <option value="เงินอุดหนุน 2568">
+          <option value="เงินอุดหนุน 2569">
+          <option value="เงินอุดหนุน 2570">
+          <option value="เงินรายได้สถานศึกษา">
+          <option value="เงินกิจกรรมพัฒนาผู้เรียน">
+          <option value="เงินบริจาค">
+        </datalist>
+
+        ${field('ปีงบประมาณ','year',p.year||fy(),'number','required')}
+        ${field('ยอดจัดสรร','budget',p.budget||0,'number','min="0" step="0.01"')}
+        ${field('ยอดใช้ไปก่อนระบบที่ไม่ซ้ำทะเบียน',
+          'opening',p.opening||0,'number','min="0" step="0.01"')}
+      </div>
+
+      <label class="row">
+        <input type="checkbox" name="public"
+          ${p.public?'checked':''}>
+        อนุญาตให้แสดงชื่อโครงการในหน้าสาธารณะ
+      </label>
+
+      <button>บันทึกโครงการ</button>
+    </form>`);
+}
+
+async function saveProject(e,index){
+  e.preventDefault();
+
+  const old=user.projects[index]||{};
+  const d=formData(e.target);
+
+  d.id=old.id||'';
+  d.v=old.v||0;
+  d.public=e.target.elements.public.checked;
+
+  await update('project',{data:d});
+}
+
+function reportPage(isPublic){
+  const rows=isPublic?publicData.rows:active();
+
+  const years=[...new Set([
+    fy(),
+    ...rows.map(r=>+r.y),
+    ...rows.filter(r=>r.date).map(r=>+r.date.slice(0,4)+543)
+  ])].sort((a,b)=>b-a);
+
+  $('content').innerHTML=`
+    <div class="card">
+      <div class="between">
+        <h2>สรุปผลการจัดซื้อจัดจ้าง</h2>
+
+        <button onclick="window.print()">พิมพ์ / PDF</button>
+      </div>
+
+      <div class="filters">
+        <select id="period">
+          <option value="all">ทุกช่วงเวลา</option>
+          <option value="fiscal">ปีงบประมาณ</option>
+          <option value="calendar">ปีปฏิทิน</option>
+          <option value="term1">ภาคเรียนที่ 1</option>
+          <option value="term2">ภาคเรียนที่ 2</option>
+          <option value="custom">กำหนดช่วงวันที่</option>
+        </select>
+
+        <select id="reportYear">${options(years,fy())}</select>
+
+        <input id="fromDate" type="date">
+        <input id="toDate" type="date">
+      </div>
+
+      <p class="muted">
+        ภาคเรียนตัวอย่าง พ.ค.–ต.ค. และ พ.ย.–เม.ย.
+        สามารถใช้ช่วงวันที่กำหนดเองตามปฏิทินโรงเรียน
+      </p>
+
+      <div id="reportResult"></div>
+    </div>`;
+
+  function draw(){
+    const period=$('period').value;
+    const year=+$('reportYear').value;
+    const start=$('fromDate').value;
+    const end=$('toDate').value;
+
+    const selected=rows.filter(r=>{
+      if(period==='all') return true;
+      if(period==='fiscal') return +r.y===year;
+      if(!r.date) return false;
+
+      const y=+r.date.slice(0,4)+543;
+      const m=+r.date.slice(5,7);
+
+      if(period==='calendar') return y===year;
+      if(period==='term1') return y===year&&m>=5&&m<=10;
+
+      if(period==='term2'){
+        return (y===year&&m>=11)||(y===year+1&&m<=4);
+      }
+
+      return (!start||r.date>=start)&&(!end||r.date<=end);
+    });
+
+    const buys=selected.filter(r=>r.k==='ซื้อ');
+    const hires=selected.filter(r=>r.k==='จ้าง');
+
+    $('reportResult').innerHTML=`
+      <div class="stats">
+        ${stat('รวมทั้งหมด',selected.length)}
+        ${stat('จัดซื้อ',money(total(buys)),buys.length+' รายการ')}
+        ${stat('จัดจ้าง',money(total(hires)),hires.length+' รายการ')}
+        ${stat('ยอดรวม',money(total(selected)),'บาท')}
+      </div>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>ลำดับ</th>
+              <th>ประเภท</th>
+              <th>รายการ</th>
+              ${isPublic?'':'<th>เลขที่</th><th>ร้านค้า</th>'}
+              <th>จำนวนเงิน</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${selected.map((r,i)=>`
+              <tr>
+                <td>${i+1}</td>
+                <td>จัด${esc(r.k)}</td>
+                <td>${esc(r.title||r.item)}</td>
+                ${isPublic?'':`
+                  <td>${esc(r.no)}</td>
+                  <td>${esc(r.vendor)}</td>`}
+                <td>${money(r.money)}</td>
+              </tr>`).join('')}
+
+            <tr>
+              <td colspan="${isPublic?3:5}">
+                <strong>รวมทั้งสิ้น</strong>
+              </td>
+              <td><strong>${money(total(selected))}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  ['period','reportYear','fromDate','toDate']
+    .forEach(id=>$(id).onchange=draw);
+
+  draw();
+}
+
+function publicProjectsPage(){
+  const names=[...new Set(
+    publicData.rows.map(r=>r.project).filter(Boolean)
+  )];
+
+  $('content').innerHTML=`
+    <div class="card">
+      <h2>สรุปยอดตามโครงการ</h2>
+
+      <p class="muted">เฉพาะรายการที่อนุญาตให้เผยแพร่</p>
+
+      ${names.map(name=>{
+        const rows=publicData.rows.filter(r=>r.project===name);
+
+        return `
+          <div class="timeline done">
+            <h3>${esc(name)}</h3>
+            <p>${rows.length} รายการ</p>
+            <strong>${money(total(rows))} บาท</strong>
+          </div>`;
+      }).join('')||'ยังไม่มีโครงการที่เผยแพร่'}
+    </div>`;
+}
+
+function vendorPage(){
+  $('content').innerHTML=`
+    <div class="card">
+      <h2>ทะเบียนร้านค้า</h2>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>ผู้ประกอบการ</th>
+              <th>จำนวนรายการ</th>
+              <th>ยอดรวม</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${user.vendors.map(v=>{
+              const rows=active().filter(r=>r.vendor===v);
+
+              return `
+                <tr>
+                  <td>${esc(v)}</td>
+                  <td>${rows.length}</td>
+                  <td>${money(total(rows))}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function withdrawalPage(){
+  $('content').innerHTML=`
+    <div class="card">
+      <h2>ประวัติการเบิกและรับมอบ</h2>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>เลขที่</th><th>รายการ</th>
+              <th>ผู้เบิก</th><th>หน่วยงาน</th>
+              <th>จำนวน</th><th>วันที่</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${active().flatMap(r=>
+              (r.withdrawals||[]).map(x=>`
+                <tr>
+                  <td>${esc(r.no)}</td>
+                  <td>${esc(r.item)}</td>
+                  <td>${esc(x.name)}</td>
+                  <td>${esc(x.unit)}</td>
+                  <td>${esc(x.quantity)}</td>
+                  <td>${dateTH(x.date)}</td>
+                </tr>`)
+            ).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ============================================
+   ประกาศและเอกสาร
+   ============================================ */
+
+function manageContent(kind){
+  const rows=user[kind];
+
+  $('content').innerHTML=`
+    <div class="card">
+      <div class="between">
+        <h2>${kind==='news'?'จัดการประกาศ':'จัดการแบบฟอร์ม'}</h2>
+
+        <button onclick="contentBox('${kind}',-1)">
+          + เพิ่มรายการ
+        </button>
+      </div>
+
+      ${rows.map((x,i)=>`
+        <div class="timeline">
+          <div class="between">
+            <strong>${esc(x.title)}</strong>
+
+            <button class="small blue"
+              onclick="contentBox('${kind}',${i})">
+              แก้ไข
+            </button>
+          </div>
+
+          <p>${x.active?'เผยแพร่แล้ว':'ปิดการเผยแพร่'}</p>
+        </div>`).join('')}
+    </div>`;
+}
+
+function contentBox(kind,index){
+  const x=user[kind][index]||{};
+
+  show('จัดการข้อมูลประชาสัมพันธ์',`
+    <form onsubmit="saveContent(event,'${kind}',${index})">
+      ${field('ชื่อเรื่อง','title',x.title,'text','required')}
+      ${area('รายละเอียด','text',x.text)}
+      ${field('URL เอกสาร หรือ Google Drive','url',x.url,'url')}
+      ${field('URL รูปภาพที่เปิดดูได้โดยตรง','image',x.image,'url')}
+
+      <label class="row">
+        <input type="checkbox" name="active"
+          ${x.active?'checked':''}>
+        เปิดเผยแพร่
+      </label>
+
+      <button>บันทึก</button>
+    </form>`);
+}
+
+async function saveContent(e,kind,index){
+  e.preventDefault();
+
+  const old=user[kind][index]||{};
+  const d=formData(e.target);
+
+  d.id=old.id||'';
+  d.v=old.v||0;
+  d.active=e.target.elements.active.checked;
+
+  await update('content',{kind:kind,data:d});
+}
+
+/* ============================================
+   ผู้ดูแลระบบ
+   ============================================ */
+
+function userPage(){
+  $('content').innerHTML=`
+    <div class="card">
+      <h2>ตั้งค่าโรงเรียน</h2>
+
+      <form onsubmit="event.preventDefault();update('school',formData(this))">
+        ${field('ชื่อโรงเรียน','school',user.school,'text','required')}
+
+        <button style="margin-top:12px">บันทึก</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>จัดการบัญชีผู้ใช้</h2>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>บัญชี</th><th>ชื่อ</th>
+              <th>สิทธิ์</th><th>กำหนดสิทธิ์</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${user.users.map((u,i)=>{
+              const editable=u.name!==user.name &&
+                u.role!=='owner' &&
+                (user.role==='owner'||u.role!=='admin');
+
+              const allowed=[
+                'staff','office','finance','blocked',
+                ...(user.role==='owner'?['admin']:[])
+              ];
+
+              return `
+                <tr>
+                  <td>${esc(u.name)}</td>
+                  <td>${esc(u.full)}</td>
+                  <td>${esc(roles[u.role]||u.role)}</td>
+
+                  <td>
+                    ${editable?`
+                      <select id="role${i}">
+                        ${allowed.map(key=>`
+                          <option value="${key}"
+                            ${u.role===key?'selected':''}>
+                            ${roles[key]}
+                          </option>`).join('')}
+                      </select>
+
+                      <button class="small"
+                        style="margin-top:5px"
+                        onclick="changeRole(${i})">
+                        บันทึก
+                      </button>`:'—'}
+                  </td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+async function changeRole(i){
+  const u=user.users[i];
+  const role=$('role'+i).value;
+
+  if(confirm('กำหนดสิทธิ์ '+u.full+' เป็น '+roles[role]+' หรือไม่')){
+    await update('role',{name:u.name,role:role});
+  }
+}
+
+function alertPage(){
+  const issues=[];
+
+  active().forEach(r=>{
+    const missing=[];
+
+    if(!r.recv) missing.push('วันที่รับเอกสาร');
+    if(!r.recvTime) missing.push('เวลารับเอกสาร');
+    if(!r.date) missing.push('วันที่ใบสั่ง');
+    if(!r.dateTime) missing.push('เวลาใบสั่ง');
+    if(r.legacy) missing.push('ตรวจสอบสถานะเดิม');
+    if(!r.project) missing.push('โครงการ');
+    if(r.returned) missing.push('การเงินส่งคืน');
+    if(r.docs.some(d=>d.state==='รอยืนยัน')){
+      missing.push('รอยืนยันข้อเสนอธุรการ');
+    }
+
+    if(missing.length) issues.push({r,missing});
+  });
+
+  $('content').innerHTML=`
+    <div class="card">
+      <h2>แจ้งเตือน ${issues.length} รายการ</h2>
+
+      ${issues.map(({r,missing})=>`
+        <div class="timeline current">
+          <div class="between">
+            <strong>${esc(r.no)} • ${esc(r.item)}</strong>
+
+            <button class="small" onclick="detail('${r.id}')">
+              ตรวจสอบ
+            </button>
+          </div>
+
+          <p>${esc(missing.join(' • '))}</p>
+        </div>`).join('')||'ไม่มีรายการที่ต้องตรวจสอบ'}
+    </div>`;
+}
+
+function approvalPage(){
+  const rows=user.records.filter(r=>r.state==='ขอลบ');
+
+  $('content').innerHTML=`
+    <div class="card">
+      <h2>คำขออนุมัติลบ</h2>
+
+      ${rows.map(r=>`
+        <div class="timeline current">
+          <h3>${esc(r.no)} • ${esc(r.item)}</h3>
+          <p>ผู้ขอ ${esc(r.requester)}</p>
+          <p>เหตุผล ${esc(r.reason)}</p>
+
+          <div class="row">
+            <button class="danger"
+              onclick="approveJob('${r.id}','approve')">
+              อนุมัติลบ
+            </button>
+
+            <button class="light"
+              onclick="approveJob('${r.id}','deny')">
+              ปฏิเสธ
+            </button>
+          </div>
+        </div>`).join('')||'ไม่มีคำขอ'}
+    </div>`;
+}
+
+async function approveJob(id,act){
+  if(confirm('ยืนยันดำเนินการหรือไม่')){
+    await jobAction(id,act,{},false);
+  }
+}
+
+render();
+loadPublic();
+
+</script>
+</body>
+</html>
