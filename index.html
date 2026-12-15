@@ -380,15 +380,32 @@ dialog::backdrop{
   tr{break-inside:avoid}
   .stats{display:none}
 }
+details.card>summary{cursor:pointer;font-size:17px;font-weight:700;color:var(--deep)}
+details[open]>summary{margin-bottom:16px}
+#modal{scrollbar-gutter:stable}
+#modalTitle{margin:0}
+#modal>.between{margin-bottom:18px}
+#modalBody .card{box-shadow:none}
+#modalBody .choice{display:flex;flex-wrap:wrap;gap:7px}
+.choice button{font-size:14px;flex:1 1 210px;text-align:left}
+.choice button.chosen{background:#086d61;color:white;outline:2px solid #80d1bd}
+.choice button:not(.chosen){background:#edf3f6;color:#23475c}
+#modalBody .stage{background:#f5fbf9;border-color:#c7e9df}
+#modalBody .stage .row{margin-top:14px}
+#modalBody .stage input{flex:1;min-width:145px}
+.track{grid-template-columns:1fr auto}
+@media(max-width:700px){.track{grid-template-columns:1fr}.choice button{flex:1 1 100%}}
+#toast{pointer-events:none}
+@media(min-width:1101px){#closeSide{display:none}}
 </style>
 </head>
 
 <body>
 
 <aside id="side">
-  <div class="brand">
+  <button class="light small" style="float:right" onclick="$('side').classList.remove('open')" id="closeSide">✕</button><div class="brand">
     🏫 Smart Procurement
-    <small>ระบบบริหารงานพัสดุ V4.0</small>
+    <small>ระบบบริหารงานพัสดุ V4.1</small>
   </div>
   <nav id="nav"></nav>
 </aside>
@@ -592,7 +609,7 @@ function show(title,html){
   $('modalTitle').textContent=title;
   $('modalBody').innerHTML=html;
 
-  if(!$('modal').open) $('modal').showModal();
+  if(!$('modal').open) $('modal').showModal();$('modal').scrollTop=0;
 }
 
 function closeModal(){
@@ -651,10 +668,10 @@ function safeLink(url){
 }
 
 async function request(act,data={}){
-  if(busy) return null;
+  const bg=act==='public';
+  if(!bg && busy){notify('กำลังบันทึก โปรดรอสักครู่');return null}
 
-  busy=true;
-  $('loader').classList.remove('hidden');
+  if(!bg){busy=true;$('loader').classList.remove('hidden');$('modal').inert=true}
 
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),60000);
@@ -673,7 +690,7 @@ async function request(act,data={}){
       },
       body:JSON.stringify({
         ...data,
-        act:act,
+        act:act,client:"41",
         token:user?.token||''
       }),
       signal:controller.signal
@@ -713,17 +730,19 @@ async function request(act,data={}){
 
   }finally{
     clearTimeout(timer);
-    busy=false;
-    $('loader').classList.add('hidden');
+    if(!bg){busy=false;$('modal').inert=false;$('loader').classList.add('hidden')}
   }
 }
 
 async function loadPublic(){
   const x=await request('public');
 
-  if(x) publicData=x;
-
-  render();
+  if(!x)return;
+  publicData=x;
+  if(user)return;
+  $('school').textContent=x.school;
+  if($('trackingOutput')?.innerHTML.trim()||document.querySelector('.track input')?.value||page==='track')return;
+  if(page==='home'||page==='news'||page==='files'||page==='stats'||page==='publicProjects')render();
 }
 
 async function update(act,data={},reopen=''){
@@ -740,9 +759,23 @@ async function update(act,data={},reopen=''){
     return true;
   }
 
-  user=result;
+  if(result.delta){
+    if(result.role!==user.role){location.reload();return false}
+    const i=user.records.findIndex(r=>r.id===result.id)
+    if(result.row){
+      if(i<0)user.records.push(result.row)
+      else user.records[i]=result.row
+      if(result.row.vendor&&!user.vendors.includes(result.row.vendor))user.vendors.push(result.row.vendor)
+    }else if(i>=0)user.records.splice(i,1)
+    if(result.projects)user.projects=result.projects
+  }else user=result;
+  const filters=[...document.querySelectorAll('#content .filters [id]')].map(x=>[x.id,x.value]);
   closeModal();
   render();
+  for(const [id,v] of filters)if($(id))$(id).value=v;
+  if($('jobYear'))drawJobs(page==='buy'?'ซื้อ':page==='hire'?'จ้าง':'');
+  if($('docFilter'))$('docFilter').onchange();
+
 
   if(reopen && getJob(reopen)){
     detail(reopen);
@@ -882,11 +915,6 @@ function render(){
 function trackForm(){
   return `
     <form class="track" onsubmit="trackJob(event)">
-      <select name="k">
-        <option value="ซื้อ">จัดซื้อ</option>
-        <option value="จ้าง">จัดจ้าง</option>
-      </select>
-
       <input name="no"
         placeholder="เลขที่ใบสั่ง เช่น 030/2570"
         required>
@@ -928,7 +956,7 @@ function trackPage(){
   $('content').innerHTML=`
     <div class="hero">
       <h1>ตรวจสอบสถานะงาน</h1>
-      <p>เลือกประเภทและกรอกเลขที่ใบสั่งซื้อหรือใบสั่งจ้าง</p>
+      <p>ค้นหาทั้งจัดซื้อและจัดจ้างด้วยเลขเดียว</p>
       ${trackForm()}
     </div>
     <div id="trackingOutput"></div>`;
@@ -942,9 +970,9 @@ function timeline(step){
 
     ${steps.slice(1).map((label,i)=>`
       <div class="timeline ${
-        i+1<step?'done':i+1===step?'current':''
+        i+1===step?'current':''
       }">
-        ${i+1<step?'✓':i+1===step?'●':'○'}
+        ${i+1===step?'●':'○'}
         ${String(i+1).padStart(2,'0')}
         ${esc(label)}
       </div>`).join('')}`;
@@ -953,29 +981,20 @@ function timeline(step){
 async function trackJob(e){
   e.preventDefault();
 
-  const x=await request('track',formData(e.target));
-
-  if(!x) return;
-
-  $('trackingOutput').innerHTML=`
-    <div class="card">
-      <h2>จัด${esc(x.k)} ${esc(x.no)}</h2>
-      <h3>${esc(x.title)}</h3>
-
-      <span class="badge">${esc(x.status)}</span>
-
-      ${x.missing.length?`
-        <div class="notice">
-          <strong>เอกสารที่ต้องส่งเพิ่มเติม</strong>
-          ${x.missing.map(m=>`<p>• ${esc(m)}</p>`).join('')}
-        </div>`:''}
-
-      ${x.note?`<p class="pre">${esc(x.note)}</p>`:''}
-
-      ${timeline(x.step)}
-
-      <p class="muted">อัปเดตล่าสุด ${esc(x.updated)}</p>
-    </div>`;
+  const out=$('trackingOutput')
+  out.innerHTML=''
+  const x=await request('track',formData(e.target))
+  if(!x)return
+  const matches=x.matches||[x]
+  out.innerHTML=matches.map(r=>`
+    <details class="card" ${matches.length===1?'open':''}>
+      <summary>จัด${esc(r.k)} · ${esc(r.no)}　<span class="badge">${esc(r.status)}</span></summary>
+      <h3>${esc(r.title)}</h3>
+      ${r.missing?.length?`<div class="notice">กรุณาส่งเพิ่มเติม${r.missing.map(m=>'<p>• '+esc(m)+'</p>').join('')}</div>`:''}
+      <p class="pre">${esc(r.note)}</p>
+      ${timeline(r.step)}
+      <small>ปรับปรุงล่าสุด ${esc(r.updated)}</small>
+    </details>`).join('')
 }
 
 function contentCards(rows){
@@ -1170,6 +1189,8 @@ function jobTable(rows){
 
                   <button class="small light"
                     onclick="requestBox('${r.id}')">ขอเลข</button>
+                  <button class="small danger" onclick="removeJob('${r.id}','delete')">${admin()?'ลบงาน':'ขอลบ'}</button>
+                  <button class="small gray" onclick="toggleTrack('${r.id}')">${r.visibility==='off'||!r.visibility?'เปิดติดตาม':'ปิดติดตาม'}</button>
                 </div>
               </td>
             </tr>`).join('')||`
@@ -1241,7 +1262,7 @@ function editJob(id,k='ซื้อ'){
 
       <div class="grid">
         ${field('ปีงบประมาณ','y',r.y||fy(),'number','required')}
-        ${field('เลขที่ใบสั่ง'+k+' เว้นว่างเพื่อรันเลข','n',r.n||'','number','min="1"')}
+        ${field('เลขที่ใบสั่ง'+k+' เว้นว่างเพื่อใช้เลขที่ลบแล้วก่อนรันต่อ','n',r.n||'','number','min="1"')}
         ${field('วันที่รับเอกสาร','recv',r.recv,'date')}
         ${field('เวลารับเอกสาร','recvTime',r.recvTime,'time')}
         ${field('วันที่ใบสั่ง'+k,'date',r.date,'date')}
@@ -1303,6 +1324,7 @@ function editJob(id,k='ซื้อ'){
         </div>
       </div>
 
+      ${!id?'<p class="notice">ชุดใหม่เปิดให้ค้นหาเลขและดูสถานะได้ ชื่อเรื่อง ยอดเงิน และเอกสารที่ขาดจะไม่เผยแพร่จนกว่าจะเปิดเอง</p>':''}
       <button style="margin-top:18px">บันทึกข้อมูล</button>
     </form>`);
 }
@@ -1362,129 +1384,47 @@ function detail(id){
       </div>
     </div>`;
 
-  if(r.legacy){
-    html+=`
-      <div class="notice">
-        รายการนำเข้าจาก V3 สถานะเดิมหมายเลข ${r.legacyStep}
-        กรุณาตรวจสอบเอกสารจริงก่อนกำหนดขั้นตอนใหม่
-      </div>`;
-
-    if(admin()){
-      html+=`
-        <form onsubmit="legacySave(event,'${id}')">
-          <select name="step">
-            ${steps.slice(1).map((s,i)=>`
-              <option value="${i+1}">${i+1}. ${esc(s)}</option>
-            `).join('')}
-          </select>
-
-          ${field('เหตุผลการกำหนดสถานะ','note','','text','required')}
-
-          <button style="margin-top:10px">
-            ยืนยันสถานะเดิม
-          </button>
-        </form>`;
-    }
-  }
-
-  if(r.returned){
-    html+=`<div class="notice">การเงินส่งคืน ${esc(r.returned)}</div>`;
-  }
-
-  if(!r.legacy && !r.sent){
-    html+=`
-      <div class="card">
-        <h3>ขั้นตอนที่ ${r.step} จาก 11</h3>
-        <h2>${esc(steps[r.step])}</h2>`;
-
-    if(r.step===2){
-      html+=`
-        <form onsubmit="subJob(event,'${id}','missing')">
-
-          ${area('เอกสารที่ยังขาด กรุณากรอกบรรทัดละ 1 รายการ',
-            'missing',(r.missing||[]).join('\n'))}
-
-          ${area('ข้อความแจ้งผู้ส่งงาน','publicNote',r.publicNote)}
-
-          <button>บันทึกผลตรวจเอกสาร</button>
-        </form>
-
-        <p class="muted">
-          เมื่อได้รับเอกสารครบ ให้ลบรายการที่ขาดแล้วกดบันทึก
-        </p>`;
-    }
-
-    if(r.step===3){
-      const p=user.projects.find(x=>x.id===r.project);
-
-      html+=`
-        <div class="notice">
-          โครงการ ${esc(p?.title||'ยังไม่ระบุ')}<br>
-          แหล่งเงิน ${esc(p?.fund||'ยังไม่ระบุ')}<br>
-          งบคงเหลือหลังอนุมัติ ${money(p?.remaining)} บาท
-        </div>
-
-        <button class="blue" onclick="editJob('${id}')">
-          เลือกโครงการ
-        </button>`;
-    }
-
-    if(r.step===4){
-      html+=`
-        <form onsubmit="subJob(event,'${id}','quote')">
-          ${selectField('สถานะการเสนอราคา','quote',quotes,r.quote)}
-          <button style="margin-top:10px">บันทึกสถานะร้านค้า</button>
-        </form>`;
-    }
-
-    if(r.step>=10){
-      html+=`
-        <h3 style="margin-top:20px">ผู้เบิก / ผู้รับมอบ</h3>
-
-        ${(r.withdrawals||[]).map(x=>`
-          <div class="timeline done">
-            ${esc(x.name)} • ${esc(x.unit)}<br>
-            ${esc(x.quantity)} • ${dateTH(x.date)}
-          </div>`).join('')}
-
-        <form onsubmit="subJob(event,'${id}','withdraw')">
-          <div class="grid">
-            ${field('ชื่อผู้เบิกหรือผู้รับมอบ','name','','text','required')}
-            ${field('กลุ่มงาน / กลุ่มสาระ','unit','','text','required')}
-            ${field('สถานที่นำไปใช้','location')}
-            ${field('จำนวนและหน่วย','quantity')}
-            ${field('วันที่เบิก','date','','date')}
-            ${area('หมายเหตุ','note')}
-          </div>
-
-          <button style="margin-top:12px">บันทึกผู้เบิก</button>
-        </form>`;
-    }
-
-    if(r.step<11){
-      html+=`
-        <hr style="margin:20px 0">
-
-        <form onsubmit="nextStep(event,'${id}')">
-          ${field('วันที่ดำเนินการขั้นปัจจุบัน','date','','date')}
-
-          <button style="margin-top:12px">
-            ดำเนินการขั้นถัดไป → ${esc(steps[r.step+1])}
-          </button>
-        </form>`;
-    }else{
-      html+=`
-        <form onsubmit="sendFinance(event,'${id}')">
-          ${field('วันที่ส่งการเงิน','date','','date')}
-
-          <button style="margin-top:12px">ส่งการเงิน</button>
-        </form>`;
-    }
-
-    html+='</div>';
-  }
 
   html+=`
+    <section class="card stage">
+      <div class="between"><h3>อัปเดตสถานะ</h3><span class="badge">${esc(getStatus(r))}</span></div>
+      ${r.returned?'<p class="notice">การเงินส่งคืน '+esc(r.returned)+'</p>':''}
+      ${r.legacy?'<p class="notice">ข้อมูลเดิม V3 โปรดเลือกขั้นที่ดำเนินการจริง</p>':''}
+      ${r.sent?'<p>ส่งงานถึงการเงินแล้ว แก้รายละเอียดเพิ่มเติมด้านล่างได้</p>':`
+      <form onsubmit="jump(event,'${id}')">
+        <input name="step" type="hidden" value="${r.step||''}">
+        <div class="choice">${steps.slice(1).map((label,i)=>`
+          <button type="button" class="${i+1===r.step?'chosen':''}" onclick="chooseStep(this,${i+1})">${i+1}. ${esc(label)}</button>`).join('')}</div>
+        <div class="row"><input type="date" aria-label="วันที่สถานะ ถ้าเว้นไว้จะใช้ค่าเดิม" name="date">
+        <input name="note" placeholder="หมายเหตุภายใน (ถ้ามี)">
+        <button>อัปเดตสถานะ</button></div>
+        <small>เลือกข้ามหรือย้อนขั้นได้ วันที่เว้นได้ ระบบจะเก็บวันที่เดิมไว้</small>
+      </form>`}
+    </section>
+    ${r.step===11&&!r.sent?`<form class="card" onsubmit="sendFinance(event,'${id}')">
+      ${field('วันที่ส่งการเงิน','date','','date')}
+      <button style="margin-top:10px">ส่งการเงิน</button></form>`:''}
+    <details class="card">
+      <summary>ข้อมูลเพิ่มเติม · เอกสารที่ขาด ร้านค้า วันที่ และหมายเหตุ</summary>
+      <form onsubmit="subJob(event,'${id}','extras')">
+      ${area('เอกสารขาด บรรทัดละรายการ ล้างเมื่อได้รับครบ','missing',(r.missing||[]).join('\n'))}
+      ${area('ข้อความสำหรับผู้ติดตาม','publicNote',r.publicNote)}
+      <p class="muted">เปิดโหมดแสดงเอกสารที่ขาดในเมนูเผยแพร่ด้านล่างก่อน ผู้ค้นหาจึงจะเห็นข้อมูลสองช่องนี้</p>
+      ${selectField('สถานะร้านค้า','quote',['',...quotes],r.quote)}
+      ${area('หมายเหตุภายใน','statusNote',r.statusNote)}
+      <div class="grid">${steps.slice(1).map((v,i)=>field((i+1)+'. '+v,'day'+(i+1),r.dates?.[i+1],'date')).join('')}</div>
+      <button style="margin-top:14px">บันทึกข้อมูลเพิ่มเติม</button>
+      </form>
+    </details>
+    <details class="card">
+      <summary>ผู้เบิกและหน่วยงาน · ${r.withdrawals.length} รายการ</summary>
+      ${r.withdrawals.map(w=>`<p>${esc(w.name)} · ${esc(w.unit)} · ${esc(w.quantity)} · ${dateTH(w.date)}</p>`).join('')}
+      <form onsubmit="subJob(event,'${id}','withdraw')"><div class="grid">
+      ${field('ผู้เบิก / ผู้รับมอบ','name')}${field('กลุ่มงาน / กลุ่มสาระ','unit')}
+      ${field('สถานที่','location')}${field('จำนวนและหน่วย','quantity')}
+      ${field('วันที่เบิก','date','','date')}${area('หมายเหตุ','note')}</div>
+      <button>เพิ่มการเบิก</button></form>
+    </details>
     <div class="card">
       <h3>เลขเอกสารประจำชุด</h3>
 
@@ -1492,8 +1432,8 @@ function detail(id){
         '<p class="muted">ยังไม่มีการขอเลข</p>'}
     </div>
 
-    <div class="card">
-      <h3>การเผยแพร่ข้อมูล</h3>
+    <details class="card">
+      <summary>การเผยแพร่ · ${r.visibility==='details'?'สถานะและเอกสาร':r.visibility==='status'?'สถานะเท่านั้น':'ปิดอยู่'}</summary>
 
       <form onsubmit="publishJob(event,'${id}')">
         <select name="visibility">
@@ -1522,13 +1462,7 @@ function detail(id){
 
         <button>บันทึกการเผยแพร่</button>
       </form>
-    </div>
-
-    <div class="card">
-      <h3>ความคืบหน้าทั้งหมด</h3>
-      ${timeline(r.step)}
-    </div>
-
+    </details>
     ${r.sent?`
       <div class="card">
         <h3>ข้อมูลการเงิน</h3>
@@ -1588,7 +1522,9 @@ async function publishJob(e,id){
 }
 
 async function removeJob(id,act){
-  const note=prompt('กรุณาระบุเหตุผล');
+  const job=getJob(id)
+  if(job.paidDate&&!confirm('งานนี้จ่ายเงินจริงแล้ว การลบหรือยกเลิกจะกระทบรายงานและยอดงบประมาณ ยืนยันว่าตรวจสอบกับการเงินแล้วหรือไม่'))return
+  const note=prompt('จัด'+job.k+' '+job.no+' · '+job.item+'\nโปรดระบุเหตุผล'+(act==='delete'?' เมื่ออนุมัติลบแล้วเลขนี้จะถูกนำกลับมาใช้ได้':''));
 
   if(!note?.trim()) return;
 
@@ -1852,6 +1788,10 @@ function docCard(r,d,officeMode){
       </div>`;
   }
 
+  if(!officeMode)html+=`<div class="row">
+    <button class="small warning" onclick="dropDoc('${r.id}','${d.id}','cancelDoc')">ยกเลิกคำขอ</button>
+    <button class="small danger" onclick="dropDoc('${r.id}','${d.id}','dropDoc')">ลบคำขอ</button>
+    <button class="small light" onclick="requestBox('${r.id}')">ขอเลขใหม่</button></div>`
   return html+'</div>';
 }
 
@@ -2480,7 +2420,8 @@ function userPage(){
                   <td>${esc(roles[u.role]||u.role)}</td>
 
                   <td>
-                    ${editable?`
+                    ${editable||u.name===user.name?`<button class="small blue" onclick="accountBox(${i})">แก้ชื่อ / PIN</button>`:''}
+                    ${editable?`<button class="small danger" onclick="dropUser(${i})">ลบบัญชี</button>
                       <select id="role${i}">
                         ${allowed.map(key=>`
                           <option value="${key}"
@@ -2583,6 +2524,50 @@ async function approveJob(id,act){
   if(confirm('ยืนยันดำเนินการหรือไม่')){
     await jobAction(id,act,{},false);
   }
+}
+
+function chooseStep(btn,num){
+ btn.form.elements.step.value=num
+ btn.form.querySelectorAll('.choice button').forEach(b=>b.classList.toggle('chosen',b===btn))
+}
+async function jump(e,id){
+ e.preventDefault()
+ const d=formData(e.target)
+ if(!d.step)return alert('เลือกขั้นตอนก่อน')
+ if(+d.step===11&&!confirm('ยืนยันว่าเบิกพัสดุหรือรับมอบเรียบร้อยแล้ว'))return
+ await jobAction(id,'jump',d)
+}
+async function toggleTrack(id){
+ const r=getJob(id),on=['details','status'].includes(r.visibility)
+ if(!confirm((on?'ปิดการติดตาม ':'เปิดให้ทุกคนที่ทราบเลขดูสถานะ ')+r.no+' ?'))return
+ await jobAction(id,'publish',{data:{visibility:on?'off':'status',publicTitle:r.publicTitle,publicNote:r.publicNote,publicStats:!!r.publicStats}},false)
+}
+async function dropDoc(id,docId,act){
+ const d=getJob(id).docs.find(x=>x.id===docId)
+ const note=prompt((act==='dropDoc'?'ลบ':'ยกเลิก')+'คำขอ '+d.subject+'\nระบุเหตุผล เลขที่ออกจริงยังสงวนไว้ในประวัติ')
+ if(note?.trim())await jobAction(id,act,{docId,note},$('modal').open)
+}
+function accountBox(i){
+ const u=user.users[i]
+ show('แก้ไขบัญชี '+u.name,`<form onsubmit="saveAccount(event,${i})">
+ ${field('ชื่อ-นามสกุล','full',u.full,'text','required')}
+ ${field('บัญชีเข้าใช้','name',u.name,'text','required autocomplete="off"')}
+ ${field('PIN ใหม่ 4–8 หลัก เว้นไว้หากใช้ PIN เดิม','pin','','password','autocomplete="new-password" pattern="[0-9]{4,8}"')}
+ ${field('ยืนยัน PIN ใหม่','confirmPin','','password','autocomplete="new-password"')}
+ <p class="notice">หลังบันทึก ผู้ใช้บัญชีนี้ต้องเข้าสู่ระบบใหม่</p>
+ <button>บันทึกบัญชี</button></form>`)
+}
+async function saveAccount(e,i){
+ e.preventDefault()
+ const d=formData(e.target),u=user.users[i]
+ if(d.pin!==d.confirmPin)return alert('PIN ไม่ตรงกัน')
+ delete d.confirmPin
+ await update('account',{name:u.name,tag:u.tag,data:d})
+}
+async function dropUser(i){
+ const u=user.users[i]
+ const c=prompt('ลบบัญชีถาวร '+u.full+' ประวัติงานจะยังอยู่\nพิมพ์ชื่อบัญชี '+u.name+' เพื่อยืนยัน')
+ if(c===u.name)await update('dropUser',{name:u.name,tag:u.tag,confirm:c})
 }
 
 render();
