@@ -474,6 +474,7 @@ body.dark .asset61{color:#172746}body.dark .dev61{background:#eaf2ff}
 }
 @media(prefers-reduced-motion:no-preference){.pulse61{position:fixed;pointer-events:none;background:#7cb6ff66;border-radius:100%;width:10px;height:10px;animation:p61 .38s forwards;z-index:999999}@keyframes p61{to{transform:scale(8);opacity:0}}#modal[open]{animation:appear61 .2s ease-out}#toast:not(.hidden){animation:appear61 .25s ease-out}}
 
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#153e90"><style>.result7{border-left:5px solid #198f85}.red7{margin-left:auto;background:#cf1637;color:white;border-radius:18px;min-width:24px;padding:2px 7px;font-size:13px;animation:b7 .4s}.bar7{display:block;height:6px;border-radius:8px;background:linear-gradient(90deg,#2563eb,#00b596);margin-top:5px}.box7{overflow:auto;max-height:64vh;border-radius:12px}.box7 th{position:sticky;top:0;z-index:1;background:#143664;color:white}.box7 td{min-width:90px}.box7 tr:hover{background:#2485e317}.box7 button{white-space:nowrap}.rail7{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}.rail7>*{width:auto;max-width:100%}.rail7 input{flex:1;min-width:140px}.ink7{touch-action:none;background:white;border:2px dashed #7799d1;width:100%;border-radius:16px}.chip7{font-size:13px;color:#056055;background:#d9faf4;border-radius:25px;padding:5px 10px}.rail7 button{transition:transform .16s}.rail7 button:hover{transform:translateY(-2px)}@keyframes b7{from{transform:scale(.78)}to{transform:scale(1)}}@media(prefers-reduced-motion:no-preference){#content>.card,.result7{animation:b7 .19s}}@media(max-width:680px){.rail7>*{font-size:14px}.box7{max-height:58vh}#school{font-size:13px}}
 </style></head>
 
 <body>
@@ -481,7 +482,7 @@ body.dark .asset61{color:#172746}body.dark .dev61{background:#eaf2ff}
 <aside id="side">
   <button class="light small" style="float:right" onclick="$('side').classList.remove('open')" id="closeSide">✕</button><div class="brand">
     e-PAS SPK
-    <small>พัสดุและทรัพย์สิน • V6.1</small>
+    <small>พัสดุและทรัพย์สิน • V7.0</small>
   </div>
   <div id="skin61"><button id="fold61" type="button" title="พับหรือขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button><select id="theme61" aria-label="ธีม" onchange="theme61()"><option value="ocean">น้ำเงิน</option><option value="emerald">เขียวมรกต</option><option value="violet">ม่วง</option><option value="dark">โหมดมืด</option><option value="system">ตามอุปกรณ์</option></select></div><nav id="nav"></nav>
 </aside>
@@ -684,7 +685,7 @@ function notify(message){
 
 function show(title,html){
   $('modalTitle').textContent=title;
-  $('modalBody').innerHTML=html;
+  $('modalBody').innerHTML=html;bind7();fillNames7();
 
   if(!$('modal').open) $('modal').showModal();$('modal').scrollTop=0;
 }
@@ -767,7 +768,7 @@ async function request(act,data={}){
       },
       body:JSON.stringify({
         ...data,
-        act:act,client:"610",device:navigator.platform,
+        act:act,client:"700",device:navigator.platform,
         token:user?.token||''
       }),
       signal:controller.signal
@@ -797,7 +798,7 @@ async function request(act,data={}){
     }
 
     if(String(e.message).includes('เข้าสู่ระบบใหม่')){
-      localStorage.removeItem("spk5");user=null;data5=[];people5=[];staged5=[];drafts5=[];last5=[];quarterly5=[];
+      localStorage.removeItem("spk5");user=null;batch7=[];contractsList7=[];jobs7=[];groupRows7=[];importList7=[];personnel6=[];data5=[];people5=[];staged5=[];drafts5=[];last5=[];quarterly5=[];
       closeModal();
       page='home';
       render();
@@ -817,7 +818,7 @@ async function loadPublic(){
   if(!x)return;
   publicData=x;
   if(user)return;
-  $('school').textContent='e-PAS SPK • '+x.school;
+  $('school').textContent=(brandData7?.title||'e-PAS SPK')+' • '+x.school;
   if($('trackingOutput')?.innerHTML.trim()||document.querySelector('.track input')?.value||page==='track')return;
   if(page==='home'||page==='news'||page==='files'||page==='stats'||page==='publicProjects')render();
 }
@@ -828,7 +829,7 @@ async function update(act,data={},reopen=''){
   if(!result) return false;
 
   if(result.logout){
-    localStorage.removeItem("spk5");user=null;data5=[];people5=[];staged5=[];drafts5=[];last5=[];quarterly5=[];
+    localStorage.removeItem("spk5");user=null;batch7=[];contractsList7=[];jobs7=[];groupRows7=[];importList7=[];personnel6=[];data5=[];people5=[];staged5=[];drafts5=[];last5=[];quarterly5=[];
     page='home';
     closeModal();
     $('modalBody').innerHTML='';
@@ -879,6 +880,7 @@ async function refresh(){
 }
 
 function go(key){
+ if(page==='finance'&&key!=='finance')selected7.clear();
   if(key==='scan51'){page='inspect';$('side').classList.remove('open');autoScan51=true;render();return}
   autoScan51=false;page=key;
   $('side').classList.remove('open');
@@ -888,7 +890,7 @@ function go(key){
 function render(){
   const menus=[];
 
-  $('school').textContent='e-PAS SPK • '+(user?.school||publicData.school);
+  $('school').textContent=(brandData7?.title||'e-PAS SPK')+' • '+(user?.school||publicData.school);
 
   $('identity').textContent=user
     ?user.full+' • '+roles[user.role]
@@ -958,11 +960,12 @@ function render(){
     if(proc()||office())menus.push(['ai','✨ อ่านเอกสาร'])
     if(admin())menus.push(['control','⚙ เวอร์ชันและสิทธิ์'])
   }
-  if(!menus.some(m=>m[0]===page)){
+  extend7(menus);if(!menus.some(m=>m[0]===page)){
     page=menus[0][0];
   }
 
-  const groups=[['ภาพรวม',['home','dashboard','inbox','track']],['จัดซื้อจัดจ้าง',['buy','hire','docs6','special6','people6','tracking','requests','vendors','withdrawals']],['วัสดุและทรัพย์สิน',['supply','asset','inspect','scan51','damage']],['ประสานงาน',['office','finance','ai']],['งบประมาณและรายงาน',['projects','reports','quarter','stats','publicProjects']],['ประชาสัมพันธ์',['news','files','manageNews','manageFiles']],['ผู้ดูแลระบบ',['alerts','approval','users','control']]]
+
+  const groups=[...groups7(),['ภาพรวม',['home','dashboard','inbox','track']],['จัดซื้อจัดจ้าง',['buy','hire','docs6','special6','people6','tracking','requests','vendors','withdrawals']],['วัสดุและทรัพย์สิน',['supply','asset','inspect','scan51','damage']],['ประสานงาน',['office','finance','ai']],['งบประมาณและรายงาน',['projects','reports','quarter','stats','publicProjects']],['ประชาสัมพันธ์',['news','files','manageNews','manageFiles']],['ผู้ดูแลระบบ',['alerts','approval','users','control']]]
   $('nav').innerHTML=groups.map(([title,ids])=>{
    const entries=menus.filter(m=>ids.includes(m[0]))
    return entries.length?'<div class="group5">'+title+'</div>'+entries.map(([k,l])=>'<button class="'+(page===k?'active':'')+'" onclick="go(\''+k+'\')">'+l+'</button>').join(''):''
@@ -979,11 +982,12 @@ function render(){
   }
   lucide.createIcons()
   $('search6').hidden=!user
-  const pages={
-    docs6:()=>docs6(preselect6),special6,people6,quarter:quarter5,home:homePage,
+  decorate7();
+  const pages={...pages7,
+    docs6:()=>docs6(preselect6),special6,people6:persons7,quarter:quarter5,home:homePage,
     track:trackPage,
-    stats:()=>reportPage(true),
-    publicProjects:publicProjectsPage,
+    stats:()=>summary7(true),
+    publicProjects:()=>summary7(true),
     news:()=>publicContent('news'),
     files:()=>publicContent('files'),
     dashboard:dashboard,
@@ -992,7 +996,7 @@ function render(){
     tracking:()=>registerPage(''),
     requests:()=>documentPage(false),
     office:()=>documentPage(true),
-    finance:financePage,
+    finance:()=>finance7(),
     projects:projectPage,
     reports:()=>reportPage(false),
     vendors:vendorPage,
@@ -1004,7 +1008,7 @@ function render(){
     manageFiles:()=>manageContent('files')
   };
 
-  if(pages[page])pages[page]();else start5();
+  if(pages[page])pages[page]();else start5(); if(page==="home")summary7(false);
   if(['vendors','withdrawals','finance','projects'].includes(page)&&$('content').querySelector('table'))$('content').insertAdjacentHTML('afterbegin','<button onclick="screen51()">พิมพ์ / ดาวน์โหลด</button>')
 }
 
@@ -1033,13 +1037,7 @@ function homePage(){
 
     <div id="trackingOutput"></div>
 
-    <div class="stats">
-      ${stat('รายการที่เผยแพร่',rows.length,'ทุกปีงบประมาณ')}
-      ${stat('การจัดซื้อ',buys.length,money(total(buys))+' บาท')}
-      ${stat('การจัดจ้าง',hires.length,money(total(hires))+' บาท')}
-      ${stat('ยอดรวม',money(total(rows)),'บาท')}
-    </div>
-
+    <div id="pub7"></div>
     <div class="between">
       <h2>ข่าวประชาสัมพันธ์</h2>
       <button class="light" onclick="go('news')">ดูทั้งหมด</button>
@@ -1083,14 +1081,11 @@ async function trackJob(e){
   if(!x)return
   const matches=x.matches||[x]
   out.innerHTML=matches.map(r=>`
-    <details class="card" ${matches.length===1?'open':''}>
-      <summary>จัด${esc(r.k)} · ${esc(r.no)}　<span class="badge">${esc(r.status)}</span></summary>
+    <div class="card result7"><b>จัด${esc(r.k)} · ${esc(r.no)}</b> <span class="badge">${esc(r.status)}</span>
       <h3>${esc(r.title)}</h3>${track61(r)}
       ${r.missing?.length?`<div class="notice">กรุณาส่งเพิ่มเติม${r.missing.map(m=>'<p>• '+esc(m)+'</p>').join('')}</div>`:''}
       <p class="pre">${esc(r.note)}</p>
-      ${timeline(r.step)}
-      <small>ปรับปรุงล่าสุด ${esc(r.updated)}</small>
-    </details>`).join('')
+</div>`).join('')
 }
 
 function posterHTML61(x){
@@ -1103,7 +1098,7 @@ function posterHTML61(x){
  try{
  let src=url;
  if(x.posterKey){
- const res=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({client:'610',act:'poster61',key:x.posterKey})});
+ const res=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({client:'700',act:'poster61',key:x.posterKey})});
  const r=await res.json();if(!r.ok||!r.data.jpg)throw Error();
  src='data:image/jpeg;base64,'+r.data.jpg;
  }else{
@@ -1246,7 +1241,7 @@ async function logout(){
 
   await request('logout');
 
-  localStorage.removeItem("spk5");user=null;data5=[];people5=[];staged5=[];drafts5=[];last5=[];quarterly5=[];
+  localStorage.removeItem("spk5");user=null;batch7=[];contractsList7=[];jobs7=[];groupRows7=[];importList7=[];personnel6=[];data5=[];people5=[];staged5=[];drafts5=[];last5=[];quarterly5=[];
   page='home';
   closeModal();
 
@@ -1371,11 +1366,11 @@ function drawJobs(k){
 
   $('jobResult').innerHTML=`
     <strong>รวม ${rows.length} รายการ ${money(total(rows))} บาท</strong>
-    ${jobTable(rows)}`;
+    ${jobTable(rows)}`;paginate7($("jobResult"));
 }
 
 function editJob(id,k='ซื้อ',special=false){
-  const r=id?getJob(id):{};
+  const r=id?getJob(id):(copy7||{});copy7=null;
 
   k=r.k||k;
 
@@ -1392,6 +1387,11 @@ function editJob(id,k='ซื้อ',special=false){
         ${field('เวลาใบสั่ง'+k,'dateTime',r.dateTime,'time')}
         ${field('กลุ่มงาน','group',r.group)}
         ${field('รหัสโครงการ e-GP','egp',r.egp)}
+        ${field('ผู้ขอซื้อ / จ้าง','applicant7',r.applicant7)}
+        ${field('ผู้รับผิดชอบโครงการ','manager7',r.manager7)}
+        ${field('ผู้จัดทำคุณลักษณะ','chair7',r.chair7)}
+        ${field('ผู้ตรวจรับ / ประธานตรวจรับ','checker7',r.checker7)}
+        ${field('ประธานกำหนดราคากลาง','priceChair7',r.priceChair7)}
 
         <div class="full">
           <label>ชื่อเรื่อง *</label>
@@ -1453,7 +1453,7 @@ function editJob(id,k='ซื้อ',special=false){
       <div id="lines6" oninput="sum6()"></div><div class="between"><span id="sum6"></span><button class="light small" type="button" onclick="if(read6().length)this.form.elements.money.value=sum6().toFixed(2)">ใช้ยอดรวมนี้</button></div></div>
       <button style="margin-top:18px">บันทึกข้อมูล</button>
     </form>`);
-  (r.lines6||[]).forEach(line6);sum6()
+  $('modalBody').querySelector('form').dataset.key7=crypto.randomUUID();(r.lines6||[]).forEach(line6);sum6()
 }
 
 async function saveJob(e,id){
@@ -1463,8 +1463,9 @@ async function saveJob(e,id){
 
   const data=formData(e.target);data.lines6=read6();data.w119=!!data.w119
   if(data.lines6.length&&sum6()!==Number(data.money)&&!confirm('ยอดสินค้าต่างจากยอดทะเบียน ยืนยันเก็บยอดทะเบียนเดิมไว้ก่อนหรือไม่?'))return
+  if(!validate7(data,id))return;
   await update('save',{
-    id:id,
+    key7:e.target.dataset.key7,id:id,
     v:r?.v||0,
     data
   });
@@ -1487,7 +1488,7 @@ function detail(id){
 
   if(!r) return;
 
-  let html=`
+  let html=`${actions7(r)}
     <div class="card">
       <div class="between">
         <h3>${esc(r.item)}</h3>
@@ -1577,7 +1578,7 @@ function detail(id){
             ${r.visibility==='details'?'selected':''}>
             แสดงสถานะและเอกสารที่ขาด
           </option>
-          <option value="full" ${r.visibility==='full'?'selected':''}>แสดงรายละเอียดงาน ยอดเงิน ร้านค้า กลุ่มงาน วันที่ วิธี และเอกสารที่ขาดแก่ทุกคนที่ค้นเลข</option>
+          <option value="full" ${r.visibility==='full'?'selected':''}>แสดงรายละเอียดงาน ยอดเงิน ร้านค้า กลุ่มงาน วันที่จ่าย โครงการ แหล่งเงิน วิธี และเอกสารที่ขาดแก่ทุกคนที่ค้นเลข</option>
         </select>
 
         ${field('ชื่อรายการสำหรับบุคคลทั่วไป',
@@ -1586,13 +1587,7 @@ function detail(id){
         ${area('ข้อความสำหรับผู้ติดตาม',
           'publicNote',r.publicNote)}
 
-        <label class="row">
-          <input type="checkbox" name="publicStats"
-            ${r.publicStats?'checked':''}>
-          เปิดเผยชื่อรายการและจำนวนเงินในหน้าสถิติ
-        </label>
-
-        <button>บันทึกการเผยแพร่</button>
+<p>หน้าสถิติแสดงยอดรวมเมื่อยืนยันจ่ายเงินเท่านั้น</p>        <button>บันทึกการเผยแพร่</button>
       </form>
     </details>
     ${r.sent?`
@@ -1649,7 +1644,7 @@ async function publishJob(e,id){
   const d=formData(e.target);
 
   if(d.visibility==='full'&&!confirm('ทุกคนที่ทราบเลขจะเห็นรายละเอียดงานและยอดเงิน ตรวจข้อมูลส่วนบุคคลก่อนยืนยัน'))return
-  d.publicStats=e.target.elements.publicStats.checked;
+  d.publicStats=false;
 
   await jobAction(id,'publish',{data:d});
 }
@@ -2084,7 +2079,8 @@ function financePage(){
     </div>`;
 }
 
-function financeBox(id){
+function financeBox(id){return sign7([getJob(id)])}
+function oldBox7(id){
   const r=getJob(id);
 
   show('งานการเงิน '+r.no,`
@@ -2789,9 +2785,9 @@ function edit61(){
 async function gateCheck(){
  try{
  const x=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'gate5'})})).json()
- if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 6.1.0';return}
+ if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 7.0 RC1';return}
  gate=x.data
- paint61(gate.credit61)
+ paint61(gate.credit61); brand7(gate.brand7)
  const msg=gate.start?'ปรับปรุงระบบ '+new Date(gate.start).toLocaleString('th-TH')+' ถึงประมาณ '+new Date(gate.end).toLocaleString('th-TH')+' • '+(gate.closed?'รอผู้ดูแลเปิดระบบ':'กรุณาบันทึกร่าง'):''
  $('banner5').textContent=msg
  if(gate.closed&&!admin()){
@@ -2892,7 +2888,7 @@ function inspect5(i){
 function quick5(i){const r=last5[i];if(confirm('พบและใช้งานปกติ '+r.code+' ยืนยันผล?'))save5('inspect5',{id:r.id,v:r.v,year:yr5,state:'ปกติ',docs:check5(r).docs||'ยังไม่ตรวจ',note:check5(r).note||''})}
 function camera5(){return scan51()}
 function control5(){
- $('content').innerHTML='<h2>จัดการระบบ • V6.1.0</h2><button onclick="devices51()">จัดการอุปกรณ์</button><div class="card"><h3>ปิดรับข้อมูล • เวลาไทย</h3><form id="schedule5" class="grid5">'+field('เริ่ม (เว้นไว้เพื่อปิดทันที)','start','','datetime-local')+field('คาดว่าจะเสร็จ','end','','datetime-local','required')+'<button>ตั้งเวลาปิดระบบ</button></form><p>เมื่อถึงกำหนด ระบบจะปิดต่อจนกว่าจะเปิดด้วยตนเอง</p><form id="release5">'+field('รุ่นที่ติดตั้งแล้ว','version','6.1.0')+area('ประกาศสิ่งที่เปลี่ยนแปลง','note','เพิ่มครุภัณฑ์และวัสดุหลายรายการ โอนจากใบสั่งซื้อ พิมพ์ทะเบียนคุม แสดงรายละเอียดติดตามตามสิทธิ์ และปรับหน้าล็อกอิน')+'<button>เปิดระบบและประกาศ 3 ครั้ง</button></form></div><div class="card"><form id="pat5">'+field('รูปแบบรหัส ใช้ {หมวด} {เลข} {ปี} หรือ {พ.ศ.}','pattern',user.pattern5)+'<button>บันทึกแบบเลข</button></form></div><div class="card"><h3>สิทธิ์ตรวจประจำปี</h3>เฉพาะผู้ได้รับแต่งตั้ง • ชื่อกลุ่มต้องตรงกับทะเบียน คั่นด้วยจุลภาค เว้นว่างเพื่อถอนสิทธิ์'+user.users.map((u,i)=>'<form class="row" onsubmit="event.preventDefault();save5(\'grant5\',{name:user.users['+i+'].name,scope:this.scope.value})">'+field(u.full,'scope',u.scope)+'<button>บันทึก</button></form>').join('')+'</div>'
+ $('content').innerHTML='<h2>จัดการระบบ • V7.0 RC1</h2><button onclick="devices51()">จัดการอุปกรณ์</button><div class="card"><h3>ปิดรับข้อมูล • เวลาไทย</h3><form id="schedule5" class="grid5">'+field('เริ่ม (เว้นไว้เพื่อปิดทันที)','start','','datetime-local')+field('คาดว่าจะเสร็จ','end','','datetime-local','required')+'<button>ตั้งเวลาปิดระบบ</button></form><p>เมื่อถึงกำหนด ระบบจะปิดต่อจนกว่าจะเปิดด้วยตนเอง</p><form id="release5">'+field('รุ่นที่ติดตั้งแล้ว','version','7.0 RC1')+area('ประกาศสิ่งที่เปลี่ยนแปลง','note','เพิ่มครุภัณฑ์และวัสดุหลายรายการ โอนจากใบสั่งซื้อ พิมพ์ทะเบียนคุม แสดงรายละเอียดติดตามตามสิทธิ์ และปรับหน้าล็อกอิน')+'<button>เปิดระบบและประกาศ 3 ครั้ง</button></form></div><div class="card"><form id="pat5">'+field('รูปแบบรหัส ใช้ {หมวด} {เลข} {ปี} หรือ {พ.ศ.}','pattern',user.pattern5)+'<button>บันทึกแบบเลข</button></form></div><div class="card"><h3>สิทธิ์ตรวจประจำปี</h3>เฉพาะผู้ได้รับแต่งตั้ง • ชื่อกลุ่มต้องตรงกับทะเบียน คั่นด้วยจุลภาค เว้นว่างเพื่อถอนสิทธิ์'+user.users.map((u,i)=>'<form class="row" onsubmit="event.preventDefault();save5(\'grant5\',{name:user.users['+i+'].name,scope:this.scope.value})">'+field(u.full,'scope',u.scope)+'<button>บันทึก</button></form>').join('')+'</div>'
  $('schedule5').onsubmit=e=>{e.preventDefault();let d=formData(e.target);if(confirm('ยืนยันปิดรับข้อมูลตามเวลา?'))save5('control5',{start:d.start?Date.parse(d.start+':00+07:00'):Date.now(),end:Date.parse(d.end+':00+07:00')})}
  $('release5').onsubmit=e=>{e.preventDefault();if(confirm('ตรวจรุ่นและสำรองข้อมูลแล้ว เปิดให้เจ้าหน้าที่ใช้งาน?'))save5('control5',{...formData(e.target),publish:true})}
  $('pat5').onsubmit=async e=>{e.preventDefault();if(await api5('pattern5',formData(e.target)))refresh()}
@@ -2932,10 +2928,10 @@ async function boot5(){
  const old=localStorage.getItem('spk5')
  if(old){
    localStorage.removeItem('spk5')
-   try{await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'logout',client:'610',token:old}),signal:AbortSignal.timeout(8000)})}catch{}
+   try{await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'logout',client:'700',token:old}),signal:AbortSignal.timeout(8000)})}catch{}
  }
  if(!gate.closed&&!user){
-   if((old||savedAccount61())&&!new URLSearchParams(location.search).has('asset')&&!$('modal').open)loginBox()
+   if((old||savedAccount61())&&!new URLSearchParams(location.search).has('track')&&!new URLSearchParams(location.search).has('asset')&&!$('modal').open)loginBox()
    await loadPublic()
  }
 }
@@ -3034,7 +3030,7 @@ function grid51(){
  chosen51.clear()
  const a=assets51(),test=page==='inspect'
  $('content').innerHTML='<h2>'+title5[page]+'</h2><section class="card"><div class="grid5">'+(test?'<label>ปีที่ตรวจ<input id="checkYear" type="number" min="2500" max="2599" value="'+esc(yr5)+'" onchange="if(this.checkValidity()&&this.value){yr5=this.value;grid51()}"></label>':'')+'<label>ค้นหา<input id="find51" placeholder="รหัส รายการ ห้อง ผู้รับผิดชอบ" oninput="draw51()"></label>'+[['fy','ปีที่ได้มา',a.map(fiscal51)],['division','กลุ่มบริหาร',a.map(r=>r.division)],['group','งาน / กลุ่มสาระ',a.map(r=>r.group||'ยังไม่จัดกลุ่ม')],['category','ประเภท',a.map(r=>r.category)],['status','ผลตรวจ',a.map(r=>check5(r).state||'รอตรวจ')],['fund','ประเภทเงิน',a.map(r=>r.fund)]].map(([k,l,values])=>'<label>'+l+'<select id="'+k+'51" onchange="draw51()"><option value="">ทั้งหมด</option>'+options51(values)+'</select></label>').join('')+'</div><p class="row">'+(test?'<button onclick="camera5()">สแกนตรวจพัสดุ</button><button onclick="bulk51(true)">ยืนยันปกติหลายรายการ</button>'+(admin()?'<button class="light" onclick="roundBox51()">รอบตรวจ / คณะกรรมการ</button>':''):'<button onclick="edit5()">＋ เพิ่มครุภัณฑ์</button><button onclick="batchBox61(page)">＋ เพิ่มหลายชิ้น</button><button class="light" onclick="bulk51(false)">ย้าย / กำหนดกลุ่ม</button><button onclick="cards51()">ทะเบียนรายชิ้น</button><button onclick="labels51()">สติกเกอร์ QR</button>'+(admin()?'<label>นำเข้า / เติมข้อมูล Excel<input type="file" accept=".xlsb,.xlsm,.xlsx" onchange="if(this.files.length)import5(this.files[0])"></label>':''))+'<button onclick="report51()">พิมพ์ / ดาวน์โหลด</button>'+(test?'<button class="light" onclick="report51(true)">แบบตรวจเปล่า</button><button class="light" onclick="summary51()">สรุปผลแยกกลุ่ม</button>':'')+'</p></section><details class="card"><summary>แสดง / ซ่อนคอลัมน์</summary><div class="grid5">'+cols51().filter(k=>k!=='code').map(k=>'<label><input type="checkbox" style="width:auto" '+(hidden51.has(page+k)?'':'checked')+' data-col="'+k+'" onchange="hidden51[this.checked?\'delete\':\'add\'](page+this.dataset.col);draw51()"> '+titles51[k]+'</label>').join('')+'</div></details><div id="list5"></div>'
- draw51()
+ if(!test)assetTools7();draw51()
 }
 function cols51(){
  return page==='inspect'?['code','item','group','place','holder','previous','state','docs','placeOK','note','by']:['code','item','fy','division','group','category','model','price','unit','place','holder','date','fund','method','vendor','serial','doc','life','gfmis','order','address','note']
@@ -3209,6 +3205,7 @@ function sheet5(html,title='รายงาน',raw=null,qr=false,quarter=false)
  w.document.write(doc);w.document.close();await w.document.fonts.ready
  w.document.querySelectorAll('.assetCard').forEach(el=>{let size=12;while(el.offsetHeight>696&&size>6){size-=.25;el.style.fontSize=size+'pt';el.querySelector('table').style.fontSize=size*.79+'pt';el.querySelectorAll('td,th').forEach(c=>{c.style.padding=size/12+'mm';c.style.height=size/3+'mm'})}})
  if([...w.document.querySelectorAll('.assetCard')].some(el=>el.offsetHeight>696))throw Error('ข้อมูลยาวเกินหน้า โปรดตรวจตัวอย่างและปรับสเกลก่อนพิมพ์')
+ await Promise.all([...w.document.images].map(im=>im.decode().catch(()=>{throw Error('รูปภาพโหลดไม่ครบ กรุณาตรวจตัวอย่าง')})))
  if(f==='print')w.print()
  }
  closeModal()
@@ -3276,7 +3273,7 @@ function dashboard(){
 function home6(){
  const a=active().filter(r=>r.y==+$('yr6').value),pending=a.filter(x=>!x.paidDate),shortcuts=[['buy','จัดซื้อ','ทะเบียนใบสั่งซื้อ'],['docs6','ศูนย์เอกสาร','สร้างและพิมพ์เอกสาร'],['requests','ขอเลขหนังสือ','ติดตามเลขจากธุรการ'],['supply','บัญชีวัสดุ','รับเข้าและเบิกจ่าย'],['asset','ทะเบียนครุภัณฑ์','ค้นหาและพิมพ์รายชิ้น'],admin()||user.scope?['inspect','ตรวจสอบประจำปี','สแกน QR หรือตรวจในตาราง']:['quarter','รายไตรมาส','เลือกงานและจัดทำรายงาน']]
  $('overview6').innerHTML='<div class="tiles6 nums6">'+['จัดซื้อ','จัดจ้าง','มูลค่ารวม (บาท)','งานค้าง'].map((l,i)=>tile6(['buy','hire','projects','clock'][i],[a.filter(x=>x.k==='ซื้อ').length,a.filter(x=>x.k==='จ้าง').length,money(total(a)),pending.length][i],l,'jump6('+i+')',i)).join('')+'</div><h3>เมนูที่ใช้บ่อย</h3><div class="tiles6">'+shortcuts.map(([k,l,d],i)=>tile6(k,l,d,"go('"+k+"')",i)).join('')+'</div><section class=card id=pending6><div class=between><h2>งานที่ต้องดำเนินการ</h2><small>'+pending.length+' รายการ</small></div>'+(pending.reverse().map(r=>'<button class="task6" onclick="detail(\''+r.id+'\')"><b>'+esc(r.no)+'</b><span>'+esc(r.item)+'</span><em>'+esc(getStatus(r))+'</em>'+icon6('chevron-right')+'</button>').join('')||'<p class=muted>ไม่มีงานค้างในปีที่เลือก</p>')+'</section>'
- lucide.createIcons()
+ dash7();lucide.createIcons()
 }
 function jump6(i){
  const y=$('yr6').value
@@ -3284,7 +3281,7 @@ function jump6(i){
  if(i===2)return show('มูลค่ารวมปี '+y,jobTable(active().filter(r=>r.y==y)))
  go(i?'hire':'buy');$('jobYear').value=y;drawJobs(i?'จ้าง':'ซื้อ')
 }
-function search6(q){
+function oldSearch7(q){
  const x=q.trim().toLowerCase()
  if(!x)return
  const btn=[...$('nav').querySelectorAll('button')]
@@ -3355,7 +3352,7 @@ function canon61_(code){
 function track61(r){
  if(!r.info)return ''
  const z=r.info
- return '<div class="grid card61">'+[['จำนวนเงิน',money(z.money)+' บาท'],['กลุ่มงาน',z.group],['วันที่รับเอกสาร',dateTH(z.recv)],['วันที่ใบสั่ง'+r.k,dateTH(z.date)],['วิธีจัด'+r.k,z.method],['ร้านค้า / ผู้รับจ้าง',z.vendor]].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v||'—')+'</b></div>').join('')+'</div>'
+ return '<div class="grid card61">'+[['จำนวนเงิน',money(z.money)+' บาท'],['กลุ่มงาน',z.group],['วันที่รับเอกสาร',dateTH(z.recv)],['วันที่ใบสั่ง'+r.k,dateTH(z.date)],['วิธีจัด'+r.k,z.method],['ร้านค้า / ผู้รับจ้าง',z.vendor],['โครงการ',z.project],['แหล่งเงิน',z.fund],['วันที่จ่ายเงิน',z.paid?dateTH(z.paid):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v||'—')+'</b></div>').join('')+'</div>'
 }
 async function batchBox61(kind,id){
  const job=id?getJob(id):null
@@ -3377,7 +3374,7 @@ async function batchBox61(kind,id){
  function inp(k,label,value='',attr=''){return '<label>'+label+'<input data-k="'+k+'" value="'+esc(value)+'" '+attr+'></label>'}
  const fixed=job?'readonly':''
  el.innerHTML='<div class="between"><label><input type="checkbox" class="include61" checked> เลือกรายการ</label><select style="width:auto" data-k="kind"><option value="asset">ครุภัณฑ์</option><option value="supply">วัสดุ</option></select></div><div class="grid">'+inp('item','รายการ',x.name||'',fixed)+inp('qty','จำนวน',x.qty??1,'type=number min=0 step=0.01 '+fixed)+inp('unit','หน่วย',x.unit||'',fixed)+inp('price','ราคาต่อหน่วย',x.price??'','type=number step=0.01 min=0 '+fixed)+inp('category','ประเภท')+inp('model','ยี่ห้อ / รุ่น')+'</div><div class="grid ass61">'+inp('prefix','หมวด เช่น ซ.ค.05/01',prefixes.get(x.name)||'','list=prefix61')+inp('start','เริ่มเอง (ย้อนหลัง)','','type=number min=1')+inp('life','อายุใช้งาน (ปี)','','type=number min=1')+'</div><div class="sup61">'+inp('issued','เบิกบางส่วน (เว้นว่างเพื่อรับไว้ก่อน)','','type=number min=0 step=0.01')+'<label><input type=checkbox class=all61> เบิกจ่ายทั้งหมด</label></div>'
- $('products61').append(el)
+ $('products61').append(el);bind7()
  const get=k=>el.querySelector('[data-k='+k+']')
  get('kind').value=job?(x.type==='ครุภัณฑ์'?'asset':'supply'):kind
  get('kind').onchange=()=>{el.querySelector('.ass61').classList.toggle('hidden',get('kind').value!=='asset');el.querySelector('.sup61').hidden=get('kind').value==='asset'}
@@ -3397,7 +3394,7 @@ async function batchBox61(kind,id){
  if(out.done)return finish(out)
  review.innerHTML='<h3>ตรวจสอบ '+out.plan.length+' รายการ</h3><p>เว้นช่องด้านล่างไว้เพื่อใช้ข้อมูลร่วมด้านบน</p><div class="sheet51"><table><thead>'+tr51(['รหัส','รายการ','รับ','เบิก','กลุ่มงาน','สถานที่','ผู้รับผิดชอบ'],'th')+'</thead><tbody>'+out.plan.map(a=>'<tr>'+a.map(v=>'<td>'+esc(v)+'</td>').join('')+['group','place','holder'].map(k=>'<td><input data-o="'+k+'" placeholder="'+esc(d[k])+'"></td>').join('')+'</tr>').join('')+'</tbody></table></div><button id="commit61">ยืนยันบันทึก '+out.plan.length+' รายการ</button>'
  review.scrollIntoView({block:'start'})
- $('commit61').onclick=async()=>{
+ bind7();$('commit61').onclick=async()=>{
  const overrides=[...review.querySelectorAll('tbody tr')].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(x=>[x.dataset.o,x.value])))
  const r=await api5('batch5',{...d,plan:out.plan,commit:true,overrides})
  if(r?.done)finish(r)
@@ -3413,21 +3410,31 @@ async function batchBox61(kind,id){
 function register61(k){
  const base=active().filter(x=>x.k===k),years=[...new Set(base.map(x=>String(x.y)))]
  show('ทะเบียนคุมการจัด'+k,'<div class="grid"><label>ปีงบประมาณ<select id="ry61">'+options51(years,$('jobYear').value||String(fy()))+'</select></label><label>พิมพ์<select id="scope61"><option>ตามช่วงเลข</option><option>เฉพาะที่ติ๊ก</option></select></label>'+field('เริ่มเลขที่','lo61','','number')+field('ถึงเลขที่','hi61','','number')+'</div><label><input type="checkbox" id="blank61"> เติมแถวว่างในหน้าสุดท้าย</label><label><input type="checkbox" id="egp61"> แสดงรหัส e-GP</label><label><input type="checkbox" id="notes61"> รวมหมายเหตุภายใน (เฉพาะผู้มีสิทธิ์)</label><div id="pick61" style="max-height:30vh;overflow:auto"></div><button id="go61">พิมพ์ / ดาวน์โหลด</button>')
+ setupPrint7(k);
  const lo=document.querySelector('[name=lo61]'),hi=document.querySelector('[name=hi61]')
  let a=[]
  function draw(){a=base.filter(r=>r.y==$('ry61').value&&+r.n>=+lo.value&&(!hi.value||+r.n<=+hi.value)).sort((x,y)=>x.n-y.n)
  $('pick61').innerHTML=a.map((r,i)=>'<label><input type=checkbox value="'+i+'"> '+esc(r.no+' · '+r.item)+'</label>').join('')||'ไม่พบงาน'}
  for(const el of [lo,hi,$('ry61')])el.oninput=draw
  $('pick61').onchange=()=>$('scope61').selectedIndex=1;draw()
- $('go61').onclick=()=>{
- const rows=$('scope61').selectedIndex?[...$('pick61').querySelectorAll('input:checked')].map(x=>a[x.value]):a
+ $('go61').onclick=async()=>{
+ const rows=$('scope61').selectedIndex?[...$('pick61').querySelectorAll('input:checked')].map(x=>a[x.value]):a.slice()
  if(!rows.length)return alert('เลือกรายการก่อน')
- const title='ทะเบียนคุมการจัด'+k,y=$('ry61').value,egp=$('egp61').checked,hire=k==='จ้าง'
- const head=['ลำดับ','วันที่รับเอกสาร','วันที่ใบสั่ง'+k,'เลขที่ใบสั่ง'+k,'รายการ','กลุ่มงาน',hire?'ผู้รับจ้าง':'ผู้ขาย','จำนวนเงิน (บาท)',...(hire?['อากรแสตมป์']:[]),...(egp?['รหัส e-GP']:[]),'ผู้รับเอกสาร (การเงิน)','หมายเหตุ']
- const body=rows.map((r,i)=>[i+1,r.recv?dateTH(r.recv)+' '+(r.recvTime||''):'',r.date?dateTH(r.date)+' '+(r.dateTime||''):'',r.no,r.item,r.group,r.vendor,+r.money,...(hire?[r.stamp]:[]),...(egp?[r.egp]:[]),r.receiver,$('notes61').checked?r.note:''])
- const total=body.reduce((s,x)=>s+Math.round(x[7]*100),0)/100
- const lines=body.map(x=>tr51(x.map((v,i)=>i===7?money51(v):v)))
- const widths=[4,9,9,9,17,9,10,10,...(hire?[7]:[]),...(egp?[9]:[]),10,10],sum=widths.reduce((a,b)=>a+b,0)
+ const title='ทะเบียนคุมการจัด'+k,y=$('ry61').value
+ if($('only7').checked)for(let j=rows.length-1;j>=0;j--)if(!signed7(rows[j]))rows.splice(j,1)
+ const ids=[...document.querySelectorAll('.col7:checked')].map(c=>+c.value)
+ if(!ids.length||!rows.length)return alert('ไม่มีรายการหรือคอลัมน์')
+ if(ids.length>12&&!confirm('ตัวอักษรอาจเล็กเมื่อพิมพ์เกิน 12 ช่อง ดูตัวอย่างต่อ?'))return
+ const key='epas7.cols.'+user.uid+k;localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)||'{}'),[$('tpl7').value]:ids}))
+ const inks={},signIds=[...new Set(rows.map(r=>r.signed7?.id).filter(Boolean))]
+ if(ids.includes(14))for(let at=0;at<signIds.length;at+=20){
+ const part=await api5('inks7',{ids:signIds.slice(at,at+20)});if(!part)return;Object.assign(inks,part)
+ }
+ if(!inks)return
+ const head=ids.map(n=>cols7[n]+([2,3].includes(n)?k:'')),widths=ids.map(n=>[4,9,9,9,17,9,10,10,7,10,12,10,9,9,18,9,10][n]),sum=widths.reduce((s,v)=>s+v,0)
+ const body=rows.map((r,i)=>{const all=[i+1,dateTH(r.recv)+' '+(r.recvTime||''),dateTH(r.date)+' '+(r.dateTime||''),r.no,r.item,r.group,r.vendor,r.money,r.stamp,r.egp,user.projects.find(x=>x.id===r.project)?.title,r.fund,dateTH(r.sentDate),dateTH(r.receiveDate),r.signed7?r.signed7.by+' '+dateTH(r.signed7.at):r.receiver||'',dateTH(r.paidDate),r.note];return ids.map(n=>all[n]??'')})
+ const total=rows.reduce((s,r)=>s+Math.round(r.money*100),0)/100
+ const lines=body.map((row,i)=>'<tr>'+row.map((v,j)=>{const z=rows[i].signed7;return '<td>'+(ids[j]===14&&z?'<img style="width:100%;height:9mm;object-fit:contain" src="data:image/png;base64,'+inks[z.id]+'"><br>'+esc(z.by)+'<br>'+dateTH(z.at):esc(ids[j]===7?money51(v):v))+'</td>'}).join('')+'</tr>')
  const header='<h2>'+title+'</h2><b>'+esc(user.school)+'　 ปีงบประมาณ '+esc(y)+'</b>'
  let html='<style>.reg61 td{font-size:9pt;height:6mm;padding:.8mm}.reg61 th{font-size:9pt}.reg61 td:nth-child(5){text-align:left}.reg61 td:nth-child(8){text-align:right}.reg61 table{margin:3mm 0}</style>'
  const probe=document.createElement('iframe')
@@ -3442,9 +3449,341 @@ function register61(k){
  if($('blank61').checked)for(let i=0;i<25;i++){tb.insertAdjacentHTML('beforeend',tr51(Array(head.length).fill('')));if(!fits()){tb.lastChild.remove();break}}
  pages.push(tb.innerHTML);probe.remove()
  html+=pages.map((p,i)=>start+p+'</tbody></table><div>หน้า '+(i+1)+' / '+pages.length+(i===pages.length-1?'　รวม '+rows.length+' รายการ　'+money51(total)+' บาท':'')+'</div></section>').join('')
- sheet5(html,title+' '+y,[[title],[user.school,'ปีงบประมาณ '+y],head,...body,['','','','','รวม '+rows.length+' รายการ','','',total]])
+ sheet5(html,title+' '+y,[[title],[user.school,'ปีงบประมาณ '+y],head,...body,['รวม '+rows.length+' รายการ',total]])
  }
 }
+
+let timer7;let copy7=null,cat7={people:[],units:[],contracts:[]},counts7={},jobs7=[],brandData7=null,finTab7='รอลงนาม',log7=[],catalogUser7='',mark7='',filter7='',batch7=[],selected7=new Set()
+const today7=()=>new Date(Date.now()+25200000).toISOString().slice(0,10),cash7=a=>money(a.reduce((s,r)=>s+Math.round(100*r.money),0)/100),ref7=r=>({id:r.id,v:r.v}),signed7=r=>r.signed7&&r.paidDate,need7=r=>!r.egp&&r.mode7!=='ยกเว้น'
+const baseUnits7=['กลุ่มบริหารวิชาการ','กลุ่มบริหารงบประมาณ','กลุ่มบริหารงานบุคคล','กลุ่มบริหารทั่วไป','ภาษาไทย','คณิตศาสตร์','วิทยาศาสตร์และเทคโนโลยี','สังคมศึกษา ศาสนาและวัฒนธรรม','สุขศึกษาและพลศึกษา','ศิลปะ','การงานอาชีพ','ภาษาต่างประเทศ']
+const units7=()=>[...new Set([...baseUnits7,...cat7.units,...cat7.people.flatMap(p=>p.group.split(/[,;|]/).map(s=>s.trim())).filter(Boolean)])]
+const tbl7=(h,b)=>'<div class="box7"><table><thead>'+tr51(h,'th')+'</thead><tbody>'+b+'</tbody></table></div>'
+const td7=row=>row.map(x=>'<td>'+esc(x)+'</td>').join('')
+const btn7=(label,code)=>'<button class="small light" type="button" onclick="'+esc(code)+'">'+esc(label)+'</button>'
+const select7=(id,a,v='')=>'<select id="'+id+'">'+options51(a,v)+'</select>'
+const pages7={finish7:()=>jobsPage7('finish7'),egp7:()=>jobsPage7('egp7'),sent7:()=>jobsPage7('sent7'),returned7:()=>jobsPage7('returned7'),bin7:()=>jobsPage7('bin7'),contract7:contracts7,group7:groupPage7,budget7:budget7,price7:prices7,admin7:settings7,issues7:issues7}
+function groups7(){return [['ชุดงานและสัญญา',['sent7','returned7','finish7','egp7','contract7']],['วิเคราะห์และจัดกลุ่ม',['group7','budget7','price7','issues7']],['เครื่องมือผู้ดูแล',['admin7','bin7']]]}
+function extend7(m){
+ if(!user)return
+ if(proc())m.push(['sent7','ส่งการเงินแล้ว'],['returned7','งานส่งคืน'],['finish7','งานเสร็จสิ้น'],['egp7','ทะเบียน e-GP'],['contract7','ทะเบียนคุมสัญญา'],['group7','ครุภัณฑ์แยกกลุ่ม'],['price7','ประวัติราคา'],['issues7','ตรวจสอบข้อมูล'])
+ if(proc()||finance())m.push(['budget7','ควบคุมงบประมาณ'])
+ if(admin())m.push(['bin7','กู้คืนรายการ'],['admin7','ตั้งค่าและสำรองข้อมูล'])
+}
+function brand7(b){
+ brandData7=b
+ const name=b?.title||'e-PAS SPK';document.title=name+' • V7.0'
+ document.querySelector('.brand').innerHTML=(safeLink(b?.logo)?'<img width="32" alt="" src="'+safeLink(b.logo)+'"> ':'')+esc(name)+'<small>พัสดุและทรัพย์สิน • V7.0</small>'
+ if(page==='home'&&document.querySelector('.hero h1'))document.querySelector('.hero h1').textContent=name
+ $('school').textContent=name+' • '+(user?.school||publicData.school)
+}
+function badges7(){
+ document.querySelectorAll('#nav button').forEach(b=>{
+ const k=b.getAttribute('onclick')?.split("'")[1],n=counts7[{finish7:'done',egp7:'egp',returned7:'returned'}[k]||k]
+ b.querySelector('.red7')?.remove();if(n)b.insertAdjacentHTML('beforeend','<span class="red7">'+Number(n)+'</span>')
+ })
+}
+async function quiet7(act){
+ const t=performance.now(),token=user?.token
+ if(!token)return
+ try{
+ const r=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act,client:'700',token})})).json()
+ log7=[...log7.slice(-9),Math.round(performance.now()-t)]
+ if(token===user?.token&&r.ok)return r.data
+ }catch{}
+}
+async function poll7(){
+ if(!user||document.hidden||busy||gate?.closed)return
+ const v=await quiet7('pulse7');if(!v)return
+ counts7=v;badges7()
+ if(mark7&&v.rev!==mark7&&!$('modal').open&&!busy&&['finance','finish7','office','sent7','returned7','egp7'].includes(page)&&!selected7.size)await refresh()
+ mark7=v.rev
+}
+setInterval(poll7,60000)
+function decorate7(){
+ if(!user){document.querySelectorAll('#names7,#units7').forEach(n=>n.remove());cat7={people:[],units:[],contracts:[]};catalogUser7='';counts7={};selected7.clear();mark7='';return}
+ badges7()
+ if(catalogUser7!==user.token&&user.role!=='teacher'){
+ catalogUser7=user.token;quiet7('catalog7').then(x=>{if(x){cat7=x;bind7()}})
+ }
+ clearTimeout(timer7);timer7=setTimeout(poll7,1300)
+}
+async function catalog7(){const key=user?.token,x=await api5('catalog7',{});if(user?.token!==key)return null;if(x)cat7=x;return x}
+async function save7(act,d){
+ const x=await api5(act,d);if(!x)return
+ closeModal();selected7.clear();await refresh();notify('บันทึกแล้ว');return true
+}
+function bind7(){
+ if(!user)return
+ for(const [id,list] of [['names7',cat7.people.filter(x=>!x.inactive).map(x=>x.full)],['units7',units7()]]){
+ if(!$(id))document.body.insertAdjacentHTML('beforeend','<datalist id="'+id+'"></datalist>')
+ $(id).innerHTML=options51(list)
+ }
+ document.querySelectorAll('#modal input').forEach(x=>{
+ const k=x.name||x.dataset.field||x.dataset.k||x.dataset.o
+ if(k==='name'&&x.closest('form')?.querySelector('[name=quantity]'))x.setAttribute('list','names7');if(/^(applicant7|manager7|checker7|priceChair7|holder|receiver|person|requester|responsible|withdrawer|who|chair|member|requested|taker|by|namePerson)/i.test(k))x.setAttribute('list','names7')
+ if(k==='group'||k==='unit'&&x.closest('form')?.querySelector('[name=quantity]'))x.setAttribute('list','units7')
+ })
+}
+function summary7(full){
+ const host=full?$('content'):$('pub7'),a=publicData.rows||[]
+ const years=[...new Set([String(fy()),...a.map(r=>String(r.y))])].sort().reverse()
+ host.innerHTML='<section class="card"><div class="between"><h2>ยอดจ่ายที่การเงินยืนยันแล้ว</h2>'+select7('pubYear7',years,years[0])+'</div><p>ปีงบประมาณตามชุดงาน • หน่วยบาท</p><div id="sum7"></div></section>'
+ $('pubYear7').onchange=()=>{
+ const list=a.filter(r=>r.y==$('pubYear7').value),sum=list.filter(r=>r.type==='sum')
+ $('sum7').innerHTML='<div class="stats">'+['ซื้อ','จ้าง','รวม'].map(k=>{const rows=sum.filter(x=>k==='รวม'||x.k===k);return stat(k,money(rows.reduce((n,r)=>n+r.cents,0)/100),rows.reduce((n,r)=>n+r.count,0)+' รายการ')}).join('')+'</div>'+[['month','เดือนที่จ่าย'],['group','กลุ่มงาน / กลุ่มสาระ'],['project','โครงการ']].map(([type,label])=>{
+ const m=new Map()
+ for(const r of list.filter(x=>x.type===type)){const z=m.get(r.label)||[0,0];z[r.k==='ซื้อ'?0:1]+=r.cents/100;m.set(r.label,z)}
+ const max=Math.max(1,...[...m.values()].map(v=>v[0]+v[1]))
+ return '<h3>'+label+'</h3>'+(!m.size?'ยังไม่มีงานที่ลงนามและจ่ายแล้ว':tbl7([label,'ซื้อ','จ้าง','รวม'],[...m].sort().map(([k,[b,h]])=>'<tr>'+td7([k,money(b),money(h)])+'<td>'+money(b+h)+'<i class="bar7" style="width:'+100*(b+h)/max+'%"></i></td></tr>').join('')))
+ }).join('')
+ };$('pubYear7').onchange()
+}
+function actions7(r){
+ if(!proc())return ''
+ return '<div class="rail7">'+[['สร้างสัญญา','contractBox7(null,'],['e-GP','egpBox7('],['แฟ้มเอกสาร','files7('],['QR ติดตาม','trackingQR7('],['คัดลอกชุด','duplicate7(']].map(([label,fn])=>btn7(label,fn+"getJob('"+r.id+"'))")).join('')+(r.signed7?btn7('การเงินเสร็จแล้ว • '+r.receiver,"proof7(getJob('"+r.id+"'))") :'')+'</div>'
+}
+function duplicate7(r){copy7=Object.fromEntries(['vendor','money','lines6','method','item','group','project','fund'].map(k=>[k,r[k]]));editJob('',r.k)}
+function validate7(d,id){
+ const a=active().filter(r=>r.id!==id),p=user.projects.find(x=>x.id===d.project),b=[]
+ if(a.some(r=>r.vendor===d.vendor&&r.item===d.item&&+r.money===+d.money&&r.y==d.y))b.push('อาจมีรายการซ้ำ')
+ if(d.egp&&a.some(r=>r.egp===d.egp))b.push('พบโครงการ e-GP เดียวกัน')
+ if(p&&+p.opening+Number(d.money)+a.filter(r=>r.project===p.id).reduce((n,r)=>n+r.money,0)>p.budget)b.push('เกินงบที่จัดสรร')
+ return !b.length||confirm(b.join(' • ')+' ต้องการดำเนินการต่อหรือไม่')
+}
+function jobsPage7(mode){
+ const titles={finish7:'งานเสร็จสิ้น',sent7:'รอการเงิน',returned7:'งานที่ส่งคืน',bin7:'ถังขยะ / ยกเลิก',egp7:'ทะเบียน e-GP'}
+ jobs7=user.records.filter(x=>mode==='bin7'?['ยกเลิก','ลบแล้ว'].includes(x.state):!x.state&&(mode==='finish7'?signed7(x):mode==='egp7'?true:mode==='returned7'?x.returned&&!x.sent:x.sent&&!signed7(x)))
+ $('content').innerHTML='<h1>'+titles[mode]+'</h1><div class="card"><div class="rail7"><input id="qj7" placeholder="เลขที่ รายการ ร้านค้า กลุ่มงาน รหัส e-GP">'+select7('kj7',['ทั้งหมด','ซื้อ','จ้าง'],'ทั้งหมด')+select7('yj7',['ทุกปี',...jobs7.map(x=>String(x.y))],'ทุกปี')+select7('ej7',['สถานะทั้งหมด','รอรหัส','มีรหัส','ยกเว้น'],'สถานะทั้งหมด')+btn7('พิมพ์ / ดาวน์โหลด','screen51()')+'</div><div id="jr7"></div></div>'
+ function draw(){
+ const a=jobs7.filter(r=>($('kj7').value==='ทั้งหมด'||r.k===$('kj7').value)&&($('yj7').value==='ทุกปี'||r.y==$('yj7').value)&&['สถานะทั้งหมด',r.egp?'มีรหัส':need7(r)?'รอรหัส':'ยกเว้น'].includes($('ej7').value)&&[r.item,r.vendor,r.egp,r.group,r.no,r.control7,user.projects.find(p=>p.id===r.project)?.title].join(' ').toLowerCase().includes($('qj7').value.toLowerCase()))
+ $('jr7').innerHTML='<h3>'+a.length+' ชุด • '+cash7(a)+' บาท</h3>'+tbl7(['เลขที่','รายการ','กลุ่ม / ร้านค้า','ยอดเงิน','จ่ายเมื่อ','e-GP','จัดการ'],a.map(r=>{
+ const arg="getJob('"+r.id+"')"
+ return '<tr>'+td7([r.k+' '+r.no,r.item,[r.group,r.vendor].join(' / '),money(r.money),dateTH(r.paidDate),r.egp||r.mode7||'รอตรวจสอบ'])+'<td>'+(mode==='bin7'?btn7('กู้คืน','reason7("restore7",'+arg+')'):btn7('เปิด',"detail('"+r.id+"')")+btn7('e-GP','egpBox7('+arg+')')+(signed7(r)?btn7('หลักฐาน','proof7('+arg+')')+(!r.ack7?btn7('รับทราบ','save7("ack7",ref7('+arg+'))'):''):''))+'</td></tr>'}).join(''));paginate7($('jr7'))
+ }
+ for(const id of ['qj7','kj7','yj7','ej7'])$(id).oninput=draw;draw()
+}
+function reason7(act,r){const reason=prompt('กรุณาระบุเหตุผล');if(reason?.trim())save7(act,{...ref7(r),reason})}
+function egpBox7(r){
+ show('e-GP • '+r.no,'<form id="eg7">'+selectField('การดำเนินการ','mode',['รอตรวจสอบ','ต้องดำเนินการ','ยกเว้น'],r.mode7)+field('รหัสโครงการ','egp',r.egp)+field('เลขคุมสัญญา','control',r.control7)+field('วันที่ดำเนินการ','date',r.egpDate7,'date')+area('หมายเหตุ / เหตุผลยกเว้น','note',r.egpNote7)+'<button>บันทึก</button></form>')
+ $('eg7').onsubmit=e=>{e.preventDefault();const d=formData(e.target);if(d.egp&&active().some(x=>x.id!==r.id&&x.egp===d.egp)&&!confirm('มีรหัสนี้ในชุดอื่น ยืนยันใช้ร่วมกัน?'))return;save7('egp7',{...ref7(r),...d})}
+}
+
+function finance7(){
+ const rows=active().filter(r=>r.sent),paid=rows.filter(signed7)
+ selected7.clear()
+ $('content').innerHTML='<h1>การเงินและลงนาม</h1><div class="stats">'+stat('รอยืนยัน',rows.length-paid.length,'ชุด')+stat('เสร็จสิ้น',paid.length,cash7(paid)+' บาท')+stat('ฉันลงนามแล้ว',paid.filter(x=>x.signed7.uid===user.uid).length,'ชุด')+'</div><div class="card"><div class="rail7">'+select7('ft7',['รอลงนาม','ทั้งหมด','บันทึกร่าง','เสร็จสิ้น','ฉันลงนาม'],finTab7)+select7('fy7',['ทุกปี',...rows.map(r=>String(r.y))],'ทุกปี')+'<input id="fq7" placeholder="ค้นหาชื่อ เลขที่ ผู้เซ็น"><input type="date" title="จ่ายตั้งแต่" id="from7"><input type="date" title="จ่ายถึง" id="to7"></div><div id="fr7"></div></div>'
+ function draw(){
+ selected7.clear();finTab7=$('ft7').value
+ batch7=rows.filter(r=>(finTab7==='ทั้งหมด'||(finTab7==='รอลงนาม'?!signed7(r):finTab7==='บันทึกร่าง'?r.draft7:finTab7==='ฉันลงนาม'?r.signed7?.uid===user.uid:signed7(r)))&&($('fy7').value==='ทุกปี'||r.y==$('fy7').value)&&(!$('from7').value||r.paidDate>=$('from7').value)&&(!$('to7').value||r.paidDate&&r.paidDate<=$('to7').value)&&[r.item,r.no,r.receiver,r.vendor].join(' ').includes($('fq7').value))
+ $('fr7').innerHTML='<div class="rail7"><b>'+batch7.length+' งาน • '+cash7(batch7)+' บาท</b><button id="multi7">เซ็นชุดที่เลือก</button></div>'+tbl7(['เลือก','ใบสั่ง','รายการ','จำนวนเงิน','ส่งเมื่อ','จ่ายเมื่อ','ผู้เซ็น','ดำเนินการ'],batch7.map((r,i)=>'<tr><td>'+(signed7(r)?'✓':'<input class="chk7" type="checkbox" value="'+i+'">')+'</td>'+td7([r.k+' '+r.no,r.item,money(r.money),dateTH(r.sentDate),dateTH(r.paidDate),r.signed7?.by||'—'])+'<td>'+(signed7(r)?btn7('หลักฐาน','proof7(batch7['+i+'])'):btn7(r.draft7?'ร่าง':'ลงนาม','sign7([batch7['+i+']])')+(!r.paidDate?btn7('ส่งคืน',"returnJob('"+r.id+"')") :''))+'</td></tr>').join(''))
+ $('fr7').onchange=e=>{if(e.target.matches('.chk7')){selected7[e.target.checked?'add':'delete'](batch7[e.target.value]);$('multi7').textContent='ลงนาม '+selected7.size+' ชุด • '+cash7([...selected7])+' บาท'}}
+ $('multi7').onclick=()=>sign7([...selected7]);paginate7($('fr7'))
+ }
+ for(const k of ['ft7','fy7','fq7','from7','to7'])$(k).oninput=draw;draw()
+}
+function sign7(a){
+ if(!a.length||a.length>50)return alert('เลือก 1–50 ชุด')
+ if(a.some(signed7))return proof7(a[0])
+ show('การเงิน • '+a.length+' ชุด • '+cash7(a)+' บาท',a.map((r,i)=>'<section class="card"><b>'+esc(r.k+' '+r.no+' • '+r.item)+' • '+money(r.money)+'</b><div class="grid">'+field('รับเอกสาร','recv'+i,r.draft7?.receiveDate||r.receiveDate||today7(),'date')+field('วันที่จ่าย','paid'+i,r.draft7?.paidDate||r.paidDate,'date')+field('หมายเหตุ','fn'+i,r.draft7?.note||r.financeNote)+'</div></section>').join('')+'<h3>ลงลายมือชื่อ • '+esc(user.full)+'</h3><canvas id="ink7" class="ink7" width="640" height="200"></canvas><div class="rail7"><button class="light" id="undo7">ย้อนเส้น</button><button class="light" id="clear7">ล้างลายเซ็น</button><button class="light" id="draft7">เก็บร่างวันที่และหมายเหตุ</button></div><label><input id="accept7" type="checkbox"> ตรวจครบทุกชุดและยืนยันการจ่ายเงิน หลังยืนยันต้องให้แอดมินยกเลิกจึงจะเซ็นใหม่ได้</label><button id="confirm7">ยืนยันและส่งงาน</button>')
+ const c=$('ink7'),ctx=c.getContext('2d');let strokes=[],down=false
+ function paint(){
+ ctx.clearRect(0,0,c.width,c.height);ctx.lineWidth=3;ctx.strokeStyle='#092574';ctx.lineCap='round'
+ for(const s of strokes){ctx.beginPath();s.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()}
+ }
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);down=true;strokes.push([]);c.onpointermove(e)}
+ c.onpointermove=e=>{if(!down)return;const b=c.getBoundingClientRect();strokes.at(-1).push([(e.clientX-b.left)*640/b.width,(e.clientY-b.top)*200/b.height]);paint()}
+ c.onpointerup=c.onpointercancel=()=>down=false
+ $('undo7').onclick=()=>{strokes.pop();paint()};$('clear7').onclick=()=>{strokes=[];paint()}
+ const read=k=>$('modalBody').querySelector('[name="'+k+'"]').value
+ async function send(ok){
+ const list=a.map((r,i)=>({...ref7(r),receiveDate:read('recv'+i),paidDate:read('paid'+i),note:read('fn'+i)}))
+ if(ok){
+ if(!$('accept7').checked||!strokes.some(s=>s.length>2))return alert('กรุณาลงลายมือชื่อและติ๊กยืนยัน')
+ if(list.some(x=>!x.paidDate||!x.receiveDate))return alert('ระบุวันที่รับและจ่ายทุกชุด')
+ if(list.some(x=>x.paidDate<x.receiveDate)&&!confirm('พบวันจ่ายก่อนวันรับ ยืนยันวันที่?'))return
+ if(!confirm('ยืนยัน '+a.length+' ชุด ยอดรวม '+cash7(a)+' บาท?'))return
+ }
+ await save7(ok?'sign7':'draft7',{list,accept:ok,ink:ok?c.toDataURL().split(',')[1]:''})
+ }
+ $('draft7').onclick=()=>send(false);$('confirm7').onclick=()=>send(true)
+}
+async function proof7(r){
+ const z=r.signed7,img=await api5('inks7',{ids:[z.id]});if(!img)return
+ show('ยืนยันการจ่าย • '+r.no,'<div class="card"><h3>'+esc(r.item)+'</h3><p>'+money(r.money)+' บาท • วันที่รับ '+dateTH(r.receiveDate)+' • วันที่จ่าย '+dateTH(r.paidDate)+'</p><img style="width:100%;background:white" src="data:image/png;base64,'+img[z.id]+'"><p>'+esc(z.by+' • '+z.at)+'</p><small>'+esc(z.id)+'</small></div>'+(admin()?btn7('ยกเลิกการยืนยันและส่งให้เซ็นใหม่',"reason7('void7',getJob('"+r.id+"'))"):''))
+}
+const cols7=['ลำดับ','รับเอกสาร','วันที่ใบสั่ง','เลขที่ใบสั่ง','รายการ','กลุ่มงาน','ร้านค้า','จำนวนเงิน','อากรแสตมป์','รหัส e-GP','โครงการ','แหล่งเงิน','ส่งการเงิน','การเงินรับ','ผู้รับและลายเซ็น','วันที่จ่าย','หมายเหตุภายใน']
+function setupPrint7(k){
+ $('egp61').parentElement.remove();$('notes61').parentElement.remove()
+ const key='epas7.cols.'+user.uid+k,read=()=>JSON.parse(localStorage.getItem(key)||'{}')
+ $('pick61').insertAdjacentHTML('beforebegin','<div class="rail7">'+select7('tpl7',['ทะเบียน','ส่งการเงิน','ตรวจสอบ','กำหนดเอง'],'ทะเบียน')+'<label><input type=checkbox id="only7"> ลงนามแล้วเท่านั้น</label>'+btn7('ทั้งหมด','document.querySelectorAll(".col7").forEach(c=>c.checked=true)')+btn7('ล้าง','document.querySelectorAll(".col7").forEach(c=>c.checked=false)')+'</div><div class="grid" id="cl7"></div><p>บันทึกตัวเลือกตามแม่แบบบนเครื่องนี้ • ภาพลายเซ็นสำหรับพิมพ์และ PDF</p>')
+ $('tpl7').onchange=()=>{
+ const n=$('tpl7').value,sel=read()[n]||(n==='ส่งการเงิน'?[0,3,4,6,7,12,13,14]:n==='ตรวจสอบ'?[0,1,2,3,4,7,9,10,14,15]:[0,1,2,3,4,5,6,7,8,14])
+ $('cl7').innerHTML=cols7.map((v,i)=>i===8&&k==='ซื้อ'?'':'<label><input class="col7" type=checkbox value="'+i+'" '+(sel.includes(i)?'checked':'')+'> '+v+'</label>').join('')
+ };$('tpl7').onchange()
+}
+function paginate7(host){
+ const body=host.querySelector('tbody');if(!body||body.rows.length<=25)return
+ const a=[...body.rows],nav=document.createElement('div');nav.className='rail7'
+ nav.innerHTML='<button class="light">ก่อนหน้า</button><b></b><button class="light">ถัดไป</button><select><option>25</option><option>50</option><option>100</option></select>'
+ host.append(nav);let p=0
+ function draw(){const n=+nav.lastChild.value;p=Math.max(0,Math.min(p,Math.ceil(a.length/n)-1));a.forEach((r,i)=>r.hidden=Math.floor(i/n)!==p);nav.children[1].textContent=(p+1)+' / '+Math.ceil(a.length/n)}
+ nav.children[0].onclick=()=>{p--;draw()};nav.children[2].onclick=()=>{p++;draw()};nav.lastChild.onchange=draw;draw()
+}
+let contractsList7=[],importList7=[],groupRows7=[]
+const contractFields7={no:'เลขสัญญา',date:'วันที่สัญญา',k:'ประเภท',item:'เรื่อง',vendor:'คู่สัญญา',money:'วงเงิน',group:'กลุ่มงาน',project:'โครงการ',fund:'ประเภทเงิน',method:'วิธีการ',egp:'รหัส e-GP',control:'เลขคุม e-GP',start:'เริ่ม',days:'จำนวนวัน',due:'ครบกำหนด',sent:'ส่งมอบ',checked:'ตรวจรับ',warranty:'ระยะประกัน',expiry:'หมดประกัน',security:'ประเภทหลักประกัน',deposit:'จำนวนหลักประกัน',refund:'คืนหลักประกัน',instalments:'งวดงาน / งวดเงิน',fine:'ค่าปรับ',note:'หมายเหตุ',file:'URL เอกสาร'}
+const cDates7=['date','start','due','sent','checked','expiry','refund']
+function due7(r){
+ const days=Math.round((Date.parse(r.checked?r.expiry:r.due)-Date.parse(today7()))/86400000)
+ if(r.checked)return days>=0&&days<=30?'ใกล้หมดประกัน '+days+' วัน':'ตรวจรับแล้ว'
+ return !Number.isFinite(days)?'—':days<0?'เกิน '+(-days)+' วัน':!days?'ครบวันนี้':(days<=7?'🔴 ':days<=15?'🟠 ':days<=30?'🟡 ':'')+'เหลือ '+days+' วัน'
+}
+async function contracts7(){
+ if(!await catalog7()||page!=='contract7')return
+ $('content').innerHTML='<h1>ทะเบียนคุมเลขที่สัญญา</h1><section class="card"><div class="rail7"><button onclick="contractBox7()">＋ เพิ่มสัญญา</button>'+select7('cy7',['ทุกปี',...cat7.contracts.map(x=>String(x.y))],'ทุกปี')+select7('ck7',['ทั้งหมด','ซื้อ','จ้าง'],'ทั้งหมด')+'<input id="cq7" placeholder="ค้นหาสัญญา">'+btn7('พิมพ์ / ดาวน์โหลด','printContracts7()')+'</div><div id="ct7"></div></section>'
+ function draw(){
+ contractsList7=cat7.contracts.filter(x=>($('cy7').value==='ทุกปี'||x.y==$('cy7').value)&&($('ck7').value==='ทั้งหมด'||x.k===$('ck7').value)&&JSON.stringify(x).includes($('cq7').value)).sort((a,b)=>b.y-a.y||a.n-b.n)
+ $('ct7').innerHTML='<h3>'+contractsList7.length+' สัญญา • '+cash7(contractsList7)+' บาท</h3>'+tbl7(['เลขที่','วันที่','ประเภท','เรื่อง','คู่สัญญา','วงเงิน','ใบสั่ง','ครบกำหนด','ติดตาม',''],contractsList7.map((x,i)=>'<tr>'+td7([x.no,dateTH(x.date),x.k,x.item,x.vendor,money(x.money),getJob(x.job)?.no,dateTH(x.due),due7(x)])+'<td>'+btn7('เปิด','contractBox7(contractsList7['+i+'])')+'</td></tr>').join(''));paginate7($('ct7'))
+ }
+ for(const id of ['cy7','ck7','cq7'])$(id).oninput=draw;draw()
+}
+async function contractBox7(old,r){
+ if(!old&&!await catalog7())return
+ const y=old?.y||r?.y||fy(),next=v=>1+Math.max(0,...cat7.contracts.filter(x=>x.y==v).map(x=>x.n))
+ const x=old||{...r,date:'',project:user.projects.find(p=>p.id===r?.project)?.title,control:r?.control7,job:r?.id}
+ show('ทะเบียนคุมสัญญา','<form id="cf7"><div class="grid">'+field('ปีงบประมาณ','y',y,'number','required')+field('ลำดับเลขสัญญา','n',old?.n||next(y),'number','required min="1"')+selectField('ประเภท','k',['ซื้อ','จ้าง'],x.k)+'<label>เชื่อมชุดงาน<select name="job"><option value="">อิสระ</option>'+active().map(j=>'<option value="'+esc(j.id)+'" '+(x.job===j.id?'selected':'')+'>'+esc(j.k+' '+j.no+' '+j.item)+'</option>').join('')+'</select></label>'+Object.entries(contractFields7).filter(([k])=>!['no','k'].includes(k)).map(([k,l])=>field(l,k,x[k],cDates7.includes(k)?'date':k==='file'?'url':'text',k==='item'?'required':'')).join('')+'</div><button>บันทึกสัญญา</button></form>')
+ const f=$('cf7');if(!old)f.elements.y.onchange=()=>f.elements.n.value=next(f.elements.y.value)
+ f.onsubmit=e=>{e.preventDefault();save7('contract7',{...formData(f),...old&&ref7(old)})}
+}
+function printContracts7(){
+ show('เลือกช่องทะเบียนสัญญา','<div class="grid">'+Object.entries(contractFields7).map(([k,l],i)=>'<label><input class="cp7" value="'+k+'" type=checkbox '+(i<7?'checked':'')+'> '+l+'</label>').join('')+'</div><button id="pc7">พิมพ์ / ดาวน์โหลด</button>')
+ $('pc7').onclick=()=>{
+ const keys=[...document.querySelectorAll('.cp7:checked')].map(x=>x.value)
+ if(!keys.length)return
+ const rows=[keys.map(k=>contractFields7[k]),...contractsList7.map(r=>keys.map(k=>cDates7.includes(k)?dateTH(r[k]):r[k]))]
+ sheet5('<h2>ทะเบียนคุมสัญญา • '+esc(user.school)+'</h2><table><thead>'+tr51(rows[0],'th')+'</thead><tbody>'+rows.slice(1).map(r=>tr51(r)).join('')+'</tbody></table><b>รวม '+cash7(contractsList7)+' บาท</b>','ทะเบียนคุมสัญญา',rows)
+ }
+}
+async function persons7(){
+ if(!await catalog7()||page!=='people6')return
+ $('content').innerHTML='<h1>บุคลากรกลาง</h1><div class="card"><div class="rail7">'+btn7('เพิ่มรายชื่อ','editPerson7()')+btn7('ตัวอย่าง Excel','sample7()')+'<input type="file" accept=".xlsx,.xls,.xlsb,.xlsm" onchange="import7(this.files[0])"></div><p>อ่านชีตแรก ใช้หัวคอลัมน์ตามตัวอย่าง หลายสังกัดคั่นด้วยจุลภาค</p>'+tbl7(['ชื่อ','ตำแหน่ง','สังกัด','ชื่อผู้ใช้ที่อ้างอิง','สถานะ',''],cat7.people.map((r,i)=>'<tr>'+td7([r.full,r.position,r.group,r.login,r.inactive?'ปิด':'ใช้งาน'])+'<td>'+btn7('แก้ไข','editPerson7(cat7.people['+i+'])')+'</td></tr>').join(''))+'</div>'
+ paginate7($('content'))
+}
+function sample7(){
+ const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['คำนำหน้า','ชื่อ','นามสกุล','ตำแหน่ง','กลุ่มงาน','กลุ่มสาระ','ชื่อผู้ใช้']]),'บุคลากร');XLSX.writeFile(b,'people.xlsx')
+}
+function editPerson7(x={}){
+ show('บุคลากร','<form id="person7">'+field('ชื่อและนามสกุล','full',x.full,'text','required')+field('ตำแหน่ง','position',x.position)+field('กลุ่มงาน / กลุ่มสาระ คั่นด้วย ,','group',x.group)+field('ชื่อผู้ใช้ในระบบ (ถ้ามี)','login',x.login)+'<label><input name="inactive" type="checkbox" '+(x.inactive?'checked':'')+'> ปิดใช้งาน</label><button>บันทึก</button></form>')
+ $('person7').onsubmit=async e=>{e.preventDefault();if(await api5('people7',{...ref7(x),rows:[formData(e.target)]})){closeModal();persons7()}}
+}
+async function import7(file){
+ if(!file)return
+ try{
+ const b=XLSX.read(await file.arrayBuffer(),{type:'array'}),a=XLSX.utils.sheet_to_json(b.Sheets[b.SheetNames[0]],{raw:false,defval:''}),seen=new Set(cat7.people.map(x=>x.full.replace(/\s/g,'')))
+ importList7=[]
+ for(const x of a){
+ const full=(x['ชื่อและนามสกุล']||x['ชื่อ-นามสกุล']||x['full']||((x['คำนำหน้า']||'')+(x['ชื่อ']||'')+' '+(x['นามสกุล']||''))).trim(),k=full.replace(/\s/g,'')
+ if(!k||seen.has(k))continue;seen.add(k)
+ importList7.push({full,group:[x['กลุ่มงาน'],x['กลุ่มสาระ'],x['กลุ่มสาระการเรียนรู้']].filter(Boolean).join(', '),position:x['ตำแหน่ง'],login:x['ชื่อผู้ใช้']})
+ }
+ if(!importList7.length||importList7.length>500)return alert('ไม่มีชื่อใหม่ ตรวจหัวตาราง หรือแบ่งให้ไม่เกิน 500 คน')
+ show('ตรวจรายชื่อก่อนนำเข้า','<p>เพิ่ม '+importList7.length+' คน • ข้ามชื่อซ้ำหรือว่าง '+(a.length-importList7.length)+' แถว</p>'+tbl7(['ชื่อ','ตำแหน่ง','สังกัด'],importList7.map(x=>tr51([x.full,x.position,x.group])).join(''))+'<button id="ip7">สำรองและนำเข้า</button>')
+ $('ip7').onclick=async()=>{if(await api5('people7',{rows:importList7,importing:true})){closeModal();persons7()}}
+ }catch{alert('อ่าน Excel ไม่ได้ กรุณาตรวจไฟล์')}
+}
+async function groupPage7(){
+ const x=await api5('list5',{});if(!x||page!=='group7')return
+ data5=x.rows;groupRows7=assets51()
+ $('content').innerHTML='<h1>ครุภัณฑ์ตามหน่วยงาน</h1><div class="rail7">'+select7('gy7',['ทุกปี',...groupRows7.map(fiscal51)],'ทุกปี')+btn7('ตรวจการจัดกลุ่มเดิม','suggest7()')+'</div><div id="gr7"></div>'
+ $('gy7').onchange=()=>{
+ const a=groupRows7.filter(r=>$('gy7').value==='ทุกปี'||fiscal51(r)==$('gy7').value)
+ const arr=[...new Set([...units7(),...a.map(r=>r.group||'ยังไม่จัดกลุ่ม')])]
+ $('gr7').innerHTML=['กลุ่มงาน','กลุ่มสาระ','อื่น ๆ / รอตรวจสอบ'].map((l,j)=>'<h3>'+l+'</h3><div class="tiles6">'+arr.map((k,i)=>{
+ if((/บริหาร|^งาน/.test(k)?0:baseUnits7.slice(4).some(s=>k.includes(s))||k.includes('สาระ')?1:2)!==j)return ''
+ const rows=a.filter(r=>(r.group||'ยังไม่จัดกลุ่ม')===k)
+ return '<button class="card light" data-group="'+esc(k)+'">'+esc(k)+'<br>'+rows.length+' ชิ้น • '+money(rows.reduce((n,x)=>n+Number(x.price||0),0))+' บาท</button>'
+ }).join('')+'</div>').join('')
+ $('gr7').querySelectorAll('button').forEach(b=>b.onclick=()=>{const y=$('gy7').value;page='asset';grid51();$('group51').value=b.dataset.group;if(y!=='ทุกปี')$('fy51').value=y;draw51()})
+ };$('gy7').onchange()
+}
+function assetTools7(){
+ $('content').insertAdjacentHTML('afterbegin','<div class="rail7">'+btn7('ย้ายรายการที่เลือก','move7()')+btn7('ประวัติย้าย','moves7()')+'</div>')
+}
+function move7(){
+ const a=selected51();if(!a.length)return alert('ติ๊กเลือกครุภัณฑ์')
+ show('ย้าย '+a.length+' ชิ้น',field('หน่วยงานปลายทาง','group','')+'<button id="mv7">ยืนยันการย้าย</button>')
+ $('mv7').onclick=()=>save7('move7',{list:a.map(x=>({...ref7(x),group:$('modalBody').querySelector('input').value}))})
+}
+function moves7(){show('ประวัติโอนย้าย',tbl7(['รหัส','จาก','ไป','ผู้ย้าย','วันที่'],last5.flatMap(r=>(r.moves7||[]).map(x=>tr51([r.code,x.from,x.to,x.by,x.at]))).join('')))}
+function suggest7(){
+ const a=groupRows7.map(r=>({...ref7(r),code:r.code,from:r.group,group:units7().sort((a,b)=>b.length-a.length).find(k=>[r.group,r.place,r.division].join(' ').includes(k))||groupGuess51(r.group||r.place).group})).filter(x=>x.group&&x.from!==x.group).slice(0,300)
+ if(!a.length)return alert('ไม่มีรายการที่จับคู่ได้เพิ่มเติม ใช้เมนูย้ายรายการที่เลือกในทะเบียน')
+ show('ตรวจสอบก่อนจัดกลุ่ม',tbl7(['เลือก','รหัส','เดิม','เสนอ'],a.map((x,i)=>'<tr><td><input type=checkbox class="sg7" value="'+i+'"></td>'+td7([x.code,x.from,x.group])+'</tr>').join(''))+'<button id="sg7">ยืนยันเฉพาะรายการที่เลือก</button>')
+ $('sg7').onclick=()=>save7('move7',{list:[...document.querySelectorAll('.sg7:checked')].map(e=>a[e.value])})
+}
+function budget7(){
+ $('content').innerHTML='<h1>ควบคุมงบประมาณ</h1><p>คงเหลือหักยอดยกมา ยอดผูกพันที่อนุมัติแล้ว และยอดจ่าย</p>'+tbl7(['ปี','โครงการ','เงิน','จัดสรร','ยกมา','รออนุมัติ','ผูกพันค้าง','จ่าย','คงเหลือ'],user.projects.map(p=>tr51([p.year,p.title,p.fund,money(p.budget),money(p.opening),money(p.pending),money(p.approved-p.paid),money(p.paid),(p.remaining<0?'เกินงบ ':p.remaining<=p.budget*.1?'ใกล้หมด ':'')+money(p.remaining)])).join(''))+btn7('พิมพ์ / ดาวน์โหลด','screen51()')
+}
+function prices7(){
+ const a=active().flatMap(x=>(x.lines6||[]).map(l=>({...l,date:x.date,vendor:x.vendor,no:x.no}))).sort((a,b)=>String(b.date).localeCompare(a.date))
+ $('content').innerHTML='<h1>ประวัติราคาต่อหน่วย</h1><input id="pr7" placeholder="ค้นหาสินค้าหรือร้านค้า"><div id="plist7"></div>'
+ $('pr7').oninput=()=>{
+ const rows=a.filter(r=>(r.vendor+' '+r.name).includes($('pr7').value))
+ $('plist7').innerHTML=tbl7(['เลขที่','วันที่','ร้านค้า','สินค้า','หน่วย','ราคา','เทียบครั้งก่อน'],rows.map((r,i)=>{const prev=rows.slice(i+1).find(x=>x.name===r.name&&x.unit===r.unit&&x.vendor===r.vendor);return tr51([r.no,dateTH(r.date),r.vendor,r.name,r.unit,r.price,prev?money(r.price-prev.price):'—'])}).join(''));paginate7($('plist7'))
+ };$('pr7').oninput()
+}
+function issues7(){
+ const a=active(),b=a.map(r=>[r,[
+ r.missing?.length?'ขาด '+r.missing.join(', '):'',!r.date||!r.recv?'วันที่ไม่ครบ':'',r.receiveDate&&r.paidDate&&r.paidDate<r.receiveDate?'จ่ายก่อนรับ':'',r.dates?.[10]&&r.date&&r.dates[10]<r.date?'ตรวจรับก่อนสั่ง':'',r.lines6?.length&&Math.round(r.lines6.reduce((s,l)=>s+l.price*l.qty,0)*100)!==Math.round(100*r.money)?'ยอดต่าง':'',a.some(x=>x.id!==r.id&&x.item===r.item&&x.money===r.money&&x.vendor===r.vendor)?'อาจซ้ำ':'',r.paidDate&&!r.signed7?'จ่ายแล้ว ไม่มีลายเซ็นในระบบ':'',r.signed7&&need7(r)?'ตรวจ e-GP':''].filter(Boolean)]).filter(x=>x[1].length)
+ $('content').innerHTML='<h1>ตรวจสอบข้อมูล • '+b.length+' ชุด</h1>'+tbl7(['ชุด','รายการ','ข้อสังเกต',''],b.map(([r,v])=>'<tr>'+td7([r.no,r.item,v.join(' • ')])+'<td>'+btn7('เปิด',"detail('"+r.id+"')")+'</td></tr>').join(''))
+}
+async function settings7(){
+ if(!await catalog7()||page!=='admin7')return
+ $('content').innerHTML='<h1>ตั้งค่าระบบ</h1><section class="card"><h3>เวลาตอบสนองล่าสุด (มิลลิวินาที)</h3><p>'+log7.join(' · ')+'</p><form id="unit7">'+area('เพิ่มชื่อหน่วยงาน บรรทัดละหนึ่งชื่อ','units',cat7.units.join('\n'))+'<button>บันทึกหน่วยงาน</button></form></section>'+(user.role==='owner'?'<section class="card"><form id="br7">'+field('ชื่อระบบ','title',brandData7?.title||'e-PAS SPK')+field('URL โลโก้ HTTPS','logo',brandData7?.logo,'url')+'<button>บันทึก</button></form><p>สำรองล่าสุด '+esc(cat7.backup||'ยังไม่มีข้อมูล')+'</p>'+btn7('สำรองข้อมูลตอนนี้','save7("backup7",{})')+'</section>':'')
+ $('unit7').onsubmit=e=>{e.preventDefault();save7('units7',{units:e.target.elements.units.value.split('\n')})}
+ if($('br7'))$('br7').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);if(await save7('brand7',d))brand7(d)}
+}
+function files7(r){
+ const a=['บันทึกข้อความ','โครงการ','รายงานขอซื้อจ้าง','ใบเสนอราคา','คำสั่ง','ใบสั่ง','ใบส่งของ','ใบตรวจรับ','ใบเบิก','หลักฐานจ่าย','อื่น ๆ']
+ show('แฟ้มเอกสาร '+r.no,'<form id="fileForm7">'+selectField('เอกสาร','type',a,a[0])+'<input type="file" required id="att7" accept="application/pdf,image/jpeg,image/png"><p>จัดเก็บใน Drive ของผู้เผยแพร่ • จำกัด 1.7 MB ต่อไฟล์</p><button>เพิ่มเอกสาร</button></form>'+a.map(k=>'<p>'+k+' • '+((r.files7||[]).filter(x=>x.type===k).map(x=>'<a target="_blank" rel="noopener" href="'+safeLink(x.url)+'">'+esc(x.name)+'</a>').join(' ')||'—')+'</p>').join(''))
+ $('fileForm7').onsubmit=e=>{e.preventDefault();const f=$('att7').files[0],type=e.target.elements.type.value;if(f.size>1700000)return alert('กรุณาย่อไฟล์ก่อนแนบ')
+ const reader=new FileReader();reader.onload=()=>save7('attach7',{...ref7(r),type,name:f.name,mime:f.type,body:reader.result.split(',')[1]});reader.readAsDataURL(f)}
+}
+async function oldSearch7(q){
+ if(!user||!q.trim())return
+ oldSearch7(q)
+ const box=$('modalBody'),query=q.trim().toLowerCase()
+ const match=r=>[r.item,r.code,r.no,r.egp,r.holder,r.place,r.vendor,r.group,r.full,r.title,r.name,r.project,...(r.lines6||[]).map(x=>x.name)].join(' ').toLowerCase().includes(query)
+ let rows=[...cat7.people.filter(r=>!r.inactive),...cat7.contracts,...(user.projects||[]),...active()]
+ if(proc()||user.scope){const x=await api5('list5',{});if(x)rows.push(...x.rows.filter(r=>r.kind==='asset'||r.kind==='supply'))}
+ if(user&&$('modal').open)box.insertAdjacentHTML('beforeend',tbl7(['รหัส / หน่วยงาน','ข้อมูลที่พบ','รายละเอียด'],rows.filter(match).map(r=>tr51([r.no||r.code||r.group,r.item||r.full||r.title,r.holder||r.vendor||r.position||r.fund])).join('')))
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+
+function trackingQR7(r){
+ const u=new URL(location.origin+location.pathname);u.searchParams.set('track',r.no)
+ const qr=qrcode(0,'M');qr.addData(u.href);qr.make()
+ show('ลิงก์ติดตาม '+r.no,'<center>'+qr.createSvgTag(4,12)+'</center><input readonly value="'+esc(u.href)+'"><div class="rail7"><button id="link7">คัดลอกลิงก์</button><button id="label7">พิมพ์</button></div><p>ผู้ที่ทราบเลขเห็นข้อมูลตามสิทธิ์เผยแพร่ของงาน</p>')
+ $('link7').onclick=async()=>{try{await navigator.clipboard.writeText(u.href);notify('คัดลอกแล้ว')}catch{$('modalBody').querySelector('input').select()}}
+ $('label7').onclick=()=>sheet5('<article>'+qr.createSvgTag(4,12)+'<p>'+esc(r.no)+'</p></article>','ติดตามงาน',null,true)
+}
+function dash7(){
+ const z=$('overview6');if(!z||page!=='dashboard')return
+ const a=active().filter(x=>x.y==$('yr6').value),open=a.filter(x=>!x.paidDate)
+ z.insertAdjacentHTML('afterbegin','<div class="rail7">'+btn7('รอการเงิน '+open.filter(x=>x.sent).length,"go('sent7')")+btn7('จ่ายและเซ็นแล้ว '+a.filter(signed7).length,"go('finish7')")+btn7('เอกสารขาด '+open.filter(x=>x.missing?.length).length,"go('issues7')")+btn7('สัญญาใกล้ครบ / เกินกำหนด '+cat7.contracts.filter(r=>/🔴|🟠|🟡|เกิน|ครบวันนี้|ใกล้/.test(due7(r))).length,"go('contract7')")+'</div>')
+ const groups=new Map()
+ for(const x of a){const key=x.group||'ไม่ระบุ';groups.set(key,(groups.get(key)||0)+x.money)}
+ const max=Math.max(1,...groups.values())
+ z.insertAdjacentHTML('beforeend','<section class="card"><h3>วงเงินในทะเบียน • แยกหน่วยงาน</h3>'+[...groups].sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<p>'+esc(k)+' • '+money(v)+'<span class="bar7" style="width:'+100*v/max+'%"></span></p>').join('')+'</section>')
+}
+function fillNames7(){
+ const form=$('modalBody').querySelector('form');if(!form)return
+ form.querySelectorAll('input[list=names7]').forEach(el=>el.addEventListener('change',()=>{
+ const p=cat7.people.find(x=>x.full===el.value&&!x.inactive),target=form.querySelector('input[name=group],input[name=unit]')
+ if(p&&target){const list=p.group.split(/[,;|]/).map(x=>x.trim()).filter(Boolean);if(list.length===1&&!target.value)target.value=list[0]
+ if(list.length>1){if(!$('aff7'))target.insertAdjacentHTML('afterend','<select id="aff7"></select>');$('aff7').innerHTML='<option value="">เลือกสังกัด</option>'+options51(list);$('aff7').onchange=()=>target.value=$('aff7').value}}
+ }))
+}
+
 
 function theme61(){
  const value=$('theme61').value
@@ -3463,7 +3802,7 @@ document.addEventListener('pointerdown',e=>{
 })
 
 
-boot5().then(public51);
+boot5().then(async()=>{await public51();const no=new URLSearchParams(location.search).get('track');if(no&&!gate.closed&&!user){go('track');const form=document.querySelector('form.track');form.elements.no.value=no;form.requestSubmit()}});
 </script>
 <script>/**
  * Minified by jsDelivr using Terser v5.37.0.
