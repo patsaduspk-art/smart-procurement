@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Procurement</title>
+<title>e-PAS SPK | ระบบบริหารงานพัสดุและทรัพย์สินอิเล็กทรอนิกส์</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -480,8 +480,8 @@ body.dark .asset61{color:#172746}body.dark .dev61{background:#eaf2ff}
 
 <aside id="side">
   <button class="light small" style="float:right" onclick="$('side').classList.remove('open')" id="closeSide">✕</button><div class="brand">
-    SMART SPK
-    <small>ระบบบริหารงานพัสดุ V6.1.0</small>
+    e-PAS SPK
+    <small>พัสดุและทรัพย์สิน • V6.1</small>
   </div>
   <div id="skin61"><button id="fold61" type="button" title="พับหรือขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button><select id="theme61" aria-label="ธีม" onchange="theme61()"><option value="ocean">น้ำเงิน</option><option value="emerald">เขียวมรกต</option><option value="violet">ม่วง</option><option value="dark">โหมดมืด</option><option value="system">ตามอุปกรณ์</option></select></div><nav id="nav"></nav>
 </aside>
@@ -817,7 +817,7 @@ async function loadPublic(){
   if(!x)return;
   publicData=x;
   if(user)return;
-  $('school').textContent=x.school;
+  $('school').textContent='e-PAS SPK • '+x.school;
   if($('trackingOutput')?.innerHTML.trim()||document.querySelector('.track input')?.value||page==='track')return;
   if(page==='home'||page==='news'||page==='files'||page==='stats'||page==='publicProjects')render();
 }
@@ -888,7 +888,7 @@ function go(key){
 function render(){
   const menus=[];
 
-  $('school').textContent=user?.school||publicData.school;
+  $('school').textContent='e-PAS SPK • '+(user?.school||publicData.school);
 
   $('identity').textContent=user
     ?user.full+' • '+roles[user.role]
@@ -1026,7 +1026,7 @@ function homePage(){
 
   $('content').innerHTML=`
     <div class="hero">
-      <h1>ระบบบริหารงานพัสดุ</h1>
+      <h1>e-PAS SPK</h1><strong>ระบบบริหารงานพัสดุและทรัพย์สินอิเล็กทรอนิกส์</strong>
       <p>ติดตามความคืบหน้าการจัดซื้อจัดจ้างของโรงเรียน</p>
       ${trackForm()}
     </div>
@@ -1093,13 +1093,65 @@ async function trackJob(e){
     </details>`).join('')
 }
 
+function posterHTML61(x){
+ let url=x.image||'';
+ if(!x.posterKey&&!safeLink(url))return '';
+ const box='news'+Math.random().toString(36).slice(2);
+ setTimeout(()=>{
+ const el=$(box);if(!el)return;
+ const load=async()=>{
+ try{
+ let src=url;
+ if(x.posterKey){
+ const res=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({client:'610',act:'poster61',key:x.posterKey})});
+ const r=await res.json();if(!r.ok||!r.data.jpg)throw Error();
+ src='data:image/jpeg;base64,'+r.data.jpg;
+ }else{
+ const u=new URL(url);
+ if(u.hostname==='drive.google.com'){
+ const id=u.pathname.match(/\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');
+ if(id)src='https://drive.google.com/thumbnail?sz=w1600&id='+encodeURIComponent(id)+(u.searchParams.get('resourcekey')?'&resourcekey='+encodeURIComponent(u.searchParams.get('resourcekey')):'');
+ }}
+ const im=new Image();im.className='newsImage';im.alt=x.title||'ภาพประกาศ';im.referrerPolicy='no-referrer';
+ im.src=src;await im.decode();el.replaceChildren(im)
+ }catch{
+ el.innerHTML='เปิดภาพไม่ได้ '+(safeLink(url)?'<a href="'+safeLink(url)+'" target="_blank" rel="noopener noreferrer">เปิดลิงก์ต้นฉบับ</a> ':'')+'<button type="button" class="light">ลองอีกครั้ง</button>';
+ el.querySelector('button').onclick=load;
+ }
+ };
+ if(!window.IntersectionObserver)return load();
+ const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){observer.disconnect();load()}},{rootMargin:'200px'});
+ observer.observe(el)
+ },0);
+ return '<div id="'+box+'" aria-live="polite">กำลังโหลดภาพ…</div>'
+}
+async function pickPoster61(input){
+ const form=input.form,file=input.files[0],preview=$('posterPreview'),btn=form.querySelector('button:not([type=button])');
+ form.poster61='';preview.textContent='';
+ if(!file)return;
+ form.processing61=true;btn.disabled=true;input.disabled=true;
+ const url=URL.createObjectURL(file);
+ try{
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15728640)throw Error();
+ const im=new Image();im.src=url;await im.decode();
+ const c=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(im.width,im.height));
+ c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+ for(const q of [.92,.8,.6,.4]){
+ const src=c.toDataURL('image/jpeg',q);
+ if(src.length<2200000){
+ form.poster61=src.split(',')[1];form.elements.image.value='';
+ const p=new Image();p.src=src;p.className='newsImage';preview.replaceChildren(p);return
+ }}
+ throw Error()
+ }catch{input.value='';preview.textContent='เปิดภาพไม่ได้ โปรดเลือก JPG, PNG หรือ WebP ไม่เกิน 15 MB'}
+ finally{URL.revokeObjectURL(url);btn.disabled=false;input.disabled=false;form.processing61=false}
+}
+
 function contentCards(rows){
   return rows.map(x=>`
     <div class="card">
-      ${safeLink(x.image)?`
-        <img class="newsImage" src="${safeLink(x.image)}"
-          referrerpolicy="no-referrer" alt="">`:''}
-
+      ${posterHTML61(x)}
       <span class="badge">${esc(x.department)}</span>
       <h3 style="margin-top:12px">${esc(x.title)}</h3>
       <p class="pre">${esc(x.text)}</p>
@@ -2430,7 +2482,13 @@ function contentBox(kind,index){
       ${field('ชื่อเรื่อง','title',x.title,'text','required')}
       ${area('รายละเอียด','text',x.text)}
       ${field('URL เอกสาร หรือ Google Drive','url',x.url,'url')}
-      ${field('URL รูปภาพที่เปิดดูได้โดยตรง','image',x.image,'url')}
+      ${kind==='news'?`
+        <label>อัปโหลดภาพประกาศ (JPG, PNG, WebP สูงสุด 15 MB)
+        <input type="file" id="posterPick" accept="image/jpeg,image/png,image/webp" onchange="pickPoster61(this)"></label>
+        <div id="posterPreview">${x.active||x.image?posterHTML61(x):x.posterKey?'มีรูปแนบอยู่แล้ว':''}</div>
+        ${x.posterKey?'<label><input type="checkbox" id="removePoster"> ลบภาพที่แนบไว้</label>':''}
+        <p>เลือกไฟล์ หรือใส่ลิงก์รูปสาธารณะด้านล่าง เมื่อเปิดเผยแพร่ทุกคนจะเห็นรูป</p>`:''}
+      ${field('URL รูปภาพที่เปิดดูได้โดยตรง' ,'image',x.image,'url')}
 
       <label class="row">
         <input type="checkbox" name="active"
@@ -2452,7 +2510,13 @@ async function saveContent(e,kind,index){
   d.v=old.v||0;
   d.active=e.target.elements.active.checked;
 
-  await update('content',{kind:kind,data:d});
+  if(kind==='news'){
+    if(e.target.processing61)return;
+    if(e.target.poster61&&d.image)return alert('เลือกไฟล์หรือ URL อย่างใดอย่างหนึ่ง');
+    d.poster=e.target.poster61||'';
+    d.removePoster=!!$('removePoster')?.checked;
+  }
+  if(await update('content',{kind:kind,data:d}))loadPublic();
 }
 
 /* ============================================
