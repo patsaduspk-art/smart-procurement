@@ -969,6 +969,8 @@ function render(){
   }).join('')+(user?'':`
     <button onclick="loginBox()">🔐 เจ้าหน้าที่</button>
   `);
+  if(user?.role==='owner')$('nav').insertAdjacentHTML('beforeend','<button onclick="edit61()">📷 รูปโปรไฟล์ผู้พัฒนา</button>');
+
 
   for(const [i,b] of [...$('nav').querySelectorAll('button')].entries()){
    const key=b.getAttribute('onclick').split("'")[1]
@@ -2660,11 +2662,72 @@ function next5(b){
  for(const i of document.querySelectorAll('.suggest5'))if(i.value.endsWith('/'+year))n=Math.max(n,parseInt(i.value)||0)
  box.querySelector('.suggest5').value=(n+1)+'/'+year
 }
+var rev61=0;
+function paint61(v){
+ if(!v||v.rev<=rev61)return;
+ rev61=v.rev;
+ document.querySelectorAll('footer.dev61 img').forEach(p=>{
+ p.onerror=null;p.hidden=false;p.style.display='block';p.nextElementSibling.style.display='none';
+ p.src='data:image/jpeg;base64,'+v.jpg
+ })
+}
+function edit61(){
+ if(user?.role!=='owner')return;
+ $('side').classList.remove('open');
+ show('รูปโปรไฟล์ผู้พัฒนา',`
+ <div style="max-width:420px;margin:auto;text-align:center">
+ <canvas width="160" height="160" id="pic61" style="width:144px;border-radius:50%;background:#edf3ff;outline:3px solid #bdcefa"></canvas>
+ <h3>นายพงศกร โอภาสเสรีผดุง</h3>ครู โรงเรียนโซ่พิสัยพิทยาคม
+ <label>เลือกรูปจากเครื่อง<input id="file61" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <p id="tip61" role="status">เลือก JPG, PNG หรือ WebP ขนาดไม่เกิน 15 MB</p>
+ <div id="adjust61" hidden>
+ <label>ขยายภาพ<input type="range" id="zoom61" min="1" max="6" value="1" step=".05"></label>
+ <label>แนวนอน<input type="range" id="left61" value="50"></label>
+ <label>แนวตั้ง<input type="range" id="top61" value="50"></label></div>
+ <p>รูปที่บันทึกจะแสดงต่อสาธารณะทุกหน้า</p>
+ <button class="light" onclick="closeModal()">ยกเลิก</button> <button id="save61" disabled>บันทึกรูปภาพ</button></div>`);
+ const c=$('pic61'),ctx=c.getContext('2d'),btn=$('save61'),tip=$('tip61'),rev=rev61;
+ const old=document.querySelector('footer.dev61 img');
+ if(old?.naturalWidth)ctx.drawImage(old,0,0,160,160);
+ let seq=0,img;
+ function draw(){
+ if(!img)return;
+ const w=img.naturalWidth,h=img.naturalHeight,n=Math.min(w,h)/$('zoom61').value;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,160,160);
+ ctx.drawImage(img,(w-n)*$('left61').value/100,(h-n)*$('top61').value/100,n,n,0,0,160,160)
+ }
+ $('adjust61').oninput=draw;
+ $('file61').onchange=async e=>{
+ const id=++seq,file=e.target.files[0];btn.disabled=true;img=null;$('adjust61').hidden=true;
+ if(!file||file.size>15728640||!['image/jpeg','image/png','image/webp'].includes(file.type)){tip.textContent='กรุณาเลือก JPG, PNG หรือ WebP ไม่เกิน 15 MB';return}
+ const pic=new Image(),url=URL.createObjectURL(file);
+ try{
+ pic.src=url;await pic.decode();if(id!==seq||!c.isConnected)return;
+ img=pic;$('adjust61').hidden=false;draw();btn.disabled=false;tip.textContent='ปรับภาพให้อยู่ในวงกลมก่อนบันทึก'
+ }catch{tip.textContent='เปิดภาพไม่ได้ กรุณาเลือกภาพใหม่'}finally{URL.revokeObjectURL(url)}
+ };
+ btn.onclick=async()=>{
+ if(!img||btn.disabled)return;
+ let jpg;
+ for(const size of [160,112,80]){
+ const t=document.createElement('canvas');t.width=t.height=size;t.getContext('2d').drawImage(c,0,0,size,size);
+ for(const q of [.9,.75,.55,.35]){jpg=t.toDataURL('image/jpeg',q).split(',')[1];if(jpg.length<=8000)break}
+ if(jpg.length<=8000)break
+ }
+ if(jpg.length>8000){tip.textContent='ย่อรูปไม่ได้ โปรดเลือกภาพอื่น';return}
+ btn.disabled=true;
+ const result=await request('credit61',{jpg,rev});
+ btn.disabled=false;
+ if(result){paint61(result);closeModal();notify('อัปเดตรูปผู้พัฒนาแล้ว')}
+ }
+}
+
 async function gateCheck(){
  try{
  const x=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'gate5'})})).json()
  if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 6.1.0';return}
  gate=x.data
+ paint61(gate.credit61)
  const msg=gate.start?'ปรับปรุงระบบ '+new Date(gate.start).toLocaleString('th-TH')+' ถึงประมาณ '+new Date(gate.end).toLocaleString('th-TH')+' • '+(gate.closed?'รอผู้ดูแลเปิดระบบ':'กรุณาบันทึกร่าง'):''
  $('banner5').textContent=msg
  if(gate.closed&&!admin()){
