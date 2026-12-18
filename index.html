@@ -475,6 +475,11 @@ body.dark .asset61{color:#172746}body.dark .dev61{background:#eaf2ff}
 @media(prefers-reduced-motion:no-preference){.pulse61{position:fixed;pointer-events:none;background:#7cb6ff66;border-radius:100%;width:10px;height:10px;animation:p61 .38s forwards;z-index:999999}@keyframes p61{to{transform:scale(8);opacity:0}}#modal[open]{animation:appear61 .2s ease-out}#toast:not(.hidden){animation:appear61 .25s ease-out}}
 
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#153e90"><style>.result7{border-left:5px solid #198f85}.red7{margin-left:auto;background:#cf1637;color:white;border-radius:18px;min-width:24px;padding:2px 7px;font-size:13px;animation:b7 .4s}.bar7{display:block;height:6px;border-radius:8px;background:linear-gradient(90deg,#2563eb,#00b596);margin-top:5px}.box7{overflow:auto;max-height:64vh;border-radius:12px}.box7 th{position:sticky;top:0;z-index:1;background:#143664;color:white}.box7 td{min-width:90px}.box7 tr:hover{background:#2485e317}.box7 button{white-space:nowrap}.rail7{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}.rail7>*{width:auto;max-width:100%}.rail7 input{flex:1;min-width:140px}.ink7{touch-action:none;background:white;border:2px dashed #7799d1;width:100%;border-radius:16px}.chip7{font-size:13px;color:#056055;background:#d9faf4;border-radius:25px;padding:5px 10px}.rail7 button{transition:transform .16s}.rail7 button:hover{transform:translateY(-2px)}@keyframes b7{from{transform:scale(.78)}to{transform:scale(1)}}@media(prefers-reduced-motion:no-preference){#content>.card,.result7{animation:b7 .19s}}@media(max-width:680px){.rail7>*{font-size:14px}.box7{max-height:58vh}#school{font-size:13px}}
+</style><style>
+@media(max-width:740px){#content,#content .card,.box7{min-width:0;max-width:100%;box-sizing:border-box}#move71 select{min-width:0;max-width:100%}#content .box7{overflow:auto}}#pre71 .box7{max-height:55vh;overflow:auto}#pre71 select{min-width:145px}#pre71 thead,#rows71 thead{position:sticky;top:0;z-index:1;background:#eef4ff}
+#members71>.rail7{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;padding:.7rem 0;border-bottom:1px solid #ccd9ee}
+#members71 input{min-width:0}#rows71 tr:hover,#pre71 tr:hover,#jobs71 tr:hover{background:#3177ce13}
+@media(max-width:740px){#members71>.rail7{grid-template-columns:1fr 1fr}#pre71 .box7{max-height:47vh}}
 </style></head>
 
 <body>
@@ -482,7 +487,7 @@ body.dark .asset61{color:#172746}body.dark .dev61{background:#eaf2ff}
 <aside id="side">
   <button class="light small" style="float:right" onclick="$('side').classList.remove('open')" id="closeSide">✕</button><div class="brand">
     e-PAS SPK
-    <small>พัสดุและทรัพย์สิน • V7.0</small>
+    <small>พัสดุและทรัพย์สิน • V7.1</small>
   </div>
   <div id="skin61"><button id="fold61" type="button" title="พับหรือขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button><select id="theme61" aria-label="ธีม" onchange="theme61()"><option value="ocean">น้ำเงิน</option><option value="emerald">เขียวมรกต</option><option value="violet">ม่วง</option><option value="dark">โหมดมืด</option><option value="system">ตามอุปกรณ์</option></select></div><nav id="nav"></nav>
 </aside>
@@ -768,7 +773,7 @@ async function request(act,data={}){
       },
       body:JSON.stringify({
         ...data,
-        act:act,client:"700",device:navigator.platform,
+        act:act,client:"710",device:navigator.platform,
         token:user?.token||''
       }),
       signal:controller.signal
@@ -900,8 +905,8 @@ function render(){
     menus.push(
       ['home','🏠 หน้าแรก'],
       ['track','🔎 ติดตามงาน'],
-      ['stats','📊 สถิติซื้อ / จ้าง'],
-      ['publicProjects','📁 สรุปโครงการ'],
+      ['stats','📊 สถิติและโครงการ'],
+
       ['news','📢 ประกาศ'],
       ['files','📥 ดาวน์โหลด']
     );
@@ -954,7 +959,7 @@ function render(){
   }
 
   if(user){
-    menus.push(['inbox','✉ งานของฉัน '+(user.unread5?'🔴 '+user.unread5:'')])
+    menus.push(['inbox','✉ กล่องข้อความ '+(user.unread5?'🔴 '+user.unread5:'')])
     if(proc())menus.push(['supply','📦 วัสดุ'],['asset','🏷 ครุภัณฑ์'])
     if(admin()||user.scope)menus.push(['inspect','🔎 ตรวจประจำปี'],['scan51','สแกนตรวจพัสดุ']);if(proc()||user.scope)menus.push(['damage','🔧 รายการชำรุด'])
     if(proc()||office())menus.push(['ai','✨ อ่านเอกสาร'])
@@ -965,7 +970,7 @@ function render(){
   }
 
 
-  const groups=[...groups7(),['ภาพรวม',['home','dashboard','inbox','track']],['จัดซื้อจัดจ้าง',['buy','hire','docs6','special6','people6','tracking','requests','vendors','withdrawals']],['วัสดุและทรัพย์สิน',['supply','asset','inspect','scan51','damage']],['ประสานงาน',['office','finance','ai']],['งบประมาณและรายงาน',['projects','reports','quarter','stats','publicProjects']],['ประชาสัมพันธ์',['news','files','manageNews','manageFiles']],['ผู้ดูแลระบบ',['alerts','approval','users','control']]]
+  const groups=[['ภาพรวม',['home','dashboard','work71','track']],['การแจ้งเตือน',['inbox','phone71']],['จัดซื้อจัดจ้าง',['buy','hire','docs6','special6','people6','tracking','requests','vendors','withdrawals']],...groups7(),['วัสดุและทรัพย์สิน',['supply','asset','inspect','scan51','damage']],['ประสานงาน',['office','finance','ai']],['งบประมาณและรายงาน',['projects','reports','quarter','stats','publicProjects']],['ประชาสัมพันธ์',['news','files','manageNews','manageFiles']],['ผู้ดูแลระบบ',['alerts','approval','users','control']]]
   $('nav').innerHTML=groups.map(([title,ids])=>{
    const entries=menus.filter(m=>ids.includes(m[0]))
    return entries.length?'<div class="group5">'+title+'</div>'+entries.map(([k,l])=>'<button class="'+(page===k?'active':'')+'" onclick="go(\''+k+'\')">'+l+'</button>').join(''):''
@@ -1098,7 +1103,7 @@ function posterHTML61(x){
  try{
  let src=url;
  if(x.posterKey){
- const res=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({client:'700',act:'poster61',key:x.posterKey})});
+ const res=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({client:'710',act:'poster61',key:x.posterKey})});
  const r=await res.json();if(!r.ok||!r.data.jpg)throw Error();
  src='data:image/jpeg;base64,'+r.data.jpg;
  }else{
@@ -1447,13 +1452,13 @@ function editJob(id,k='ซื้อ',special=false){
         </div>
       </div>
 
-      ${!id?'<p class="notice">ชุดใหม่เปิดให้ค้นหาเลขและดูสถานะได้ ชื่อเรื่อง ยอดเงิน และเอกสารที่ขาดจะไม่เผยแพร่จนกว่าจะเปิดเอง</p>':''}
-      <label><input name="w119" type="checkbox" ${r.w119||special?'checked':''}> งานตาม ว 119</label>
+      ${!id?'<p class="notice"><label><input type="checkbox" name="share71" value="yes"> เปิดรายละเอียดให้ทุกคนที่ทราบเลขดูได้ รวมถึงชื่อเรื่อง ยอดเงิน ร้านค้า กลุ่มงานและเอกสารที่ขาด</label>หากไม่เลือกจะแสดงเฉพาะสถานะ</p>':''}
+      ${jobExtra71(r,id)}      <label><input name="w119" type="checkbox" ${r.w119||special?'checked':''}> งานตาม ว 119</label>
       <div class="card"><div class="between"><b>รายการสินค้า / บริการ</b><button type="button" class="blue" onclick="line6()">＋ เพิ่มบรรทัด</button></div>
-      <div id="lines6" oninput="sum6()"></div><div class="between"><span id="sum6"></span><button class="light small" type="button" onclick="if(read6().length)this.form.elements.money.value=sum6().toFixed(2)">ใช้ยอดรวมนี้</button></div></div>
+      ${products71()}      <div id="lines6" oninput="sum6()"></div><div class="between"><span id="sum6"></span><button class="light small" type="button" onclick="if(read6().length)this.form.elements.money.value=sum6().toFixed(2)">ใช้ยอดรวมนี้</button></div></div>
       <button style="margin-top:18px">บันทึกข้อมูล</button>
     </form>`);
-  $('modalBody').querySelector('form').dataset.key7=crypto.randomUUID();(r.lines6||[]).forEach(line6);sum6()
+  $('modalBody').querySelector('form').dataset.key7=crypto.randomUUID();(r.lines6||[]).forEach(line6);sum6();(r.members71||[]).forEach(member71)
 }
 
 async function saveJob(e,id){
@@ -1461,7 +1466,7 @@ async function saveJob(e,id){
 
   const r=id?getJob(id):null;
 
-  const data=formData(e.target);data.lines6=read6();data.w119=!!data.w119
+  const data=formData(e.target);data.lines6=read6();data.w119=!!data.w119;data.members71=[...$('members71').children].map(el=>{const [type,role,full]=[...el.querySelectorAll('input')].map(x=>x.value.trim());return {type,role,full}}).filter(x=>x.full)
   if(data.lines6.length&&sum6()!==Number(data.money)&&!confirm('ยอดสินค้าต่างจากยอดทะเบียน ยืนยันเก็บยอดทะเบียนเดิมไว้ก่อนหรือไม่?'))return
   if(!validate7(data,id))return;
   await update('save',{
@@ -2785,7 +2790,7 @@ function edit61(){
 async function gateCheck(){
  try{
  const x=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'gate5'})})).json()
- if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 7.0 RC1';return}
+ if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 7.1 RC1';return}
  gate=x.data
  paint61(gate.credit61); brand7(gate.brand7)
  const msg=gate.start?'ปรับปรุงระบบ '+new Date(gate.start).toLocaleString('th-TH')+' ถึงประมาณ '+new Date(gate.end).toLocaleString('th-TH')+' • '+(gate.closed?'รอผู้ดูแลเปิดระบบ':'กรุณาบันทึกร่าง'):''
@@ -2888,7 +2893,7 @@ function inspect5(i){
 function quick5(i){const r=last5[i];if(confirm('พบและใช้งานปกติ '+r.code+' ยืนยันผล?'))save5('inspect5',{id:r.id,v:r.v,year:yr5,state:'ปกติ',docs:check5(r).docs||'ยังไม่ตรวจ',note:check5(r).note||''})}
 function camera5(){return scan51()}
 function control5(){
- $('content').innerHTML='<h2>จัดการระบบ • V7.0 RC1</h2><button onclick="devices51()">จัดการอุปกรณ์</button><div class="card"><h3>ปิดรับข้อมูล • เวลาไทย</h3><form id="schedule5" class="grid5">'+field('เริ่ม (เว้นไว้เพื่อปิดทันที)','start','','datetime-local')+field('คาดว่าจะเสร็จ','end','','datetime-local','required')+'<button>ตั้งเวลาปิดระบบ</button></form><p>เมื่อถึงกำหนด ระบบจะปิดต่อจนกว่าจะเปิดด้วยตนเอง</p><form id="release5">'+field('รุ่นที่ติดตั้งแล้ว','version','7.0 RC1')+area('ประกาศสิ่งที่เปลี่ยนแปลง','note','เพิ่มครุภัณฑ์และวัสดุหลายรายการ โอนจากใบสั่งซื้อ พิมพ์ทะเบียนคุม แสดงรายละเอียดติดตามตามสิทธิ์ และปรับหน้าล็อกอิน')+'<button>เปิดระบบและประกาศ 3 ครั้ง</button></form></div><div class="card"><form id="pat5">'+field('รูปแบบรหัส ใช้ {หมวด} {เลข} {ปี} หรือ {พ.ศ.}','pattern',user.pattern5)+'<button>บันทึกแบบเลข</button></form></div><div class="card"><h3>สิทธิ์ตรวจประจำปี</h3>เฉพาะผู้ได้รับแต่งตั้ง • ชื่อกลุ่มต้องตรงกับทะเบียน คั่นด้วยจุลภาค เว้นว่างเพื่อถอนสิทธิ์'+user.users.map((u,i)=>'<form class="row" onsubmit="event.preventDefault();save5(\'grant5\',{name:user.users['+i+'].name,scope:this.scope.value})">'+field(u.full,'scope',u.scope)+'<button>บันทึก</button></form>').join('')+'</div>'
+ $('content').innerHTML='<h2>จัดการระบบ • V7.1 RC1</h2><button onclick="devices51()">จัดการอุปกรณ์</button><div class="card"><h3>ปิดรับข้อมูล • เวลาไทย</h3><form id="schedule5" class="grid5">'+field('เริ่ม (เว้นไว้เพื่อปิดทันที)','start','','datetime-local')+field('คาดว่าจะเสร็จ','end','','datetime-local','required')+'<button>ตั้งเวลาปิดระบบ</button></form><p>เมื่อถึงกำหนด ระบบจะปิดต่อจนกว่าจะเปิดด้วยตนเอง</p><form id="release5">'+field('รุ่นที่ติดตั้งแล้ว','version','7.1 RC1')+area('ประกาศสิ่งที่เปลี่ยนแปลง','note','เพิ่มครุภัณฑ์และวัสดุหลายรายการ โอนจากใบสั่งซื้อ พิมพ์ทะเบียนคุม แสดงรายละเอียดติดตามตามสิทธิ์ และปรับหน้าล็อกอิน')+'<button>เปิดระบบและประกาศ 3 ครั้ง</button></form></div><div class="card"><form id="pat5">'+field('รูปแบบรหัส ใช้ {หมวด} {เลข} {ปี} หรือ {พ.ศ.}','pattern',user.pattern5)+'<button>บันทึกแบบเลข</button></form></div><div class="card"><h3>สิทธิ์ตรวจประจำปี</h3>เฉพาะผู้ได้รับแต่งตั้ง • ชื่อกลุ่มต้องตรงกับทะเบียน คั่นด้วยจุลภาค เว้นว่างเพื่อถอนสิทธิ์'+user.users.map((u,i)=>'<form class="row" onsubmit="event.preventDefault();save5(\'grant5\',{name:user.users['+i+'].name,scope:this.scope.value})">'+field(u.full,'scope',u.scope)+'<button>บันทึก</button></form>').join('')+'</div>'
  $('schedule5').onsubmit=e=>{e.preventDefault();let d=formData(e.target);if(confirm('ยืนยันปิดรับข้อมูลตามเวลา?'))save5('control5',{start:d.start?Date.parse(d.start+':00+07:00'):Date.now(),end:Date.parse(d.end+':00+07:00')})}
  $('release5').onsubmit=e=>{e.preventDefault();if(confirm('ตรวจรุ่นและสำรองข้อมูลแล้ว เปิดให้เจ้าหน้าที่ใช้งาน?'))save5('control5',{...formData(e.target),publish:true})}
  $('pat5').onsubmit=async e=>{e.preventDefault();if(await api5('pattern5',formData(e.target)))refresh()}
@@ -2928,7 +2933,7 @@ async function boot5(){
  const old=localStorage.getItem('spk5')
  if(old){
    localStorage.removeItem('spk5')
-   try{await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'logout',client:'700',token:old}),signal:AbortSignal.timeout(8000)})}catch{}
+   try{await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'logout',client:'710',token:old}),signal:AbortSignal.timeout(8000)})}catch{}
  }
  if(!gate.closed&&!user){
    if((old||savedAccount61())&&!new URLSearchParams(location.search).has('track')&&!new URLSearchParams(location.search).has('asset')&&!$('modal').open)loginBox()
@@ -3330,7 +3335,7 @@ function form6(i){
  if(!r)return alert('เลือกชุดงานก่อน')
  if(r.lines6?.length&&r.lines6.reduce((a,x)=>a+Math.round(Math.round(+x.qty*100)*Math.round(+x.price*100)/100),0)!==Math.round(r.money*100)&&!confirm('ยอดรายการย่อยไม่ตรงกับทะเบียน ต้องการเปิดฉบับร่างเพื่อตรวจสอบหรือไม่?'))return
  if(i===5&&!r.w119)return alert('เลือกงานที่กำหนดเป็น ว 119 ก่อน')
- show(forms6[i],'<form id=prep6><p>'+esc(r.item)+'</p>'+field('วันที่เอกสาร','day',r.date||'','date')+field('เลขหนังสือ / คำสั่ง','no')+area(['เหตุผลและความจำเป็น','รายชื่อและหน้าที่ผู้ตรวจรับ','ข้อตกลงและกำหนดส่งมอบ','ผลตรวจและข้อสังเกต','ผู้เบิกและสถานที่รับพัสดุ','รายละเอียดและเหตุผลขอความเห็นชอบ'][i],'note','')+'<label>ผู้ลงนาม<select name=sign>'+options(['',...personnel6.map(x=>x.full+' · '+x.position)],'')+'</select></label><label><input type=checkbox name=thai checked> เลขไทย</label><p class=muted>แบบร่างทั่วไป ตรวจและแก้ไขก่อนใช้งานจริง</p><button>พิมพ์ / ดาวน์โหลด</button></form>')
+ show(forms6[i],'<form id=prep6><p>'+esc(r.item)+'</p>'+field('วันที่เอกสาร','day',r.date||'','date')+field('เลขหนังสือ / คำสั่ง','no')+area(['เหตุผลและความจำเป็น','รายชื่อและหน้าที่ผู้ตรวจรับ','ข้อตกลงและกำหนดส่งมอบ','ผลตรวจและข้อสังเกต','ผู้เบิกและสถานที่รับพัสดุ','รายละเอียดและเหตุผลขอความเห็นชอบ'][i],'note',draft71(r,i))+'<label>ผู้ลงนาม<select name=sign>'+options(['',...personnel6.map(x=>x.full+' · '+x.position)],'')+'</select></label><label><input type=checkbox name=thai checked> เลขไทย</label><p class=muted>แบบร่างทั่วไป ตรวจและแก้ไขก่อนใช้งานจริง</p><button>พิมพ์ / ดาวน์โหลด</button></form>')
  $('prep6').onsubmit=e=>{
  e.preventDefault()
  const d=formData(e.target),project=user.projects.find(x=>x.id===r.project)
@@ -3350,7 +3355,7 @@ function canon61_(code){
 }
 
 function track61(r){
- if(!r.info)return ''
+ if(!r.info)return '<p class="muted">ผู้ดูแลยังไม่ได้เปิดเผยรายละเอียดชุดนี้</p>'
  const z=r.info
  return '<div class="grid card61">'+[['จำนวนเงิน',money(z.money)+' บาท'],['กลุ่มงาน',z.group],['วันที่รับเอกสาร',dateTH(z.recv)],['วันที่ใบสั่ง'+r.k,dateTH(z.date)],['วิธีจัด'+r.k,z.method],['ร้านค้า / ผู้รับจ้าง',z.vendor],['โครงการ',z.project],['แหล่งเงิน',z.fund],['วันที่จ่ายเงิน',z.paid?dateTH(z.paid):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v||'—')+'</b></div>').join('')+'</div>'
 }
@@ -3461,18 +3466,18 @@ const tbl7=(h,b)=>'<div class="box7"><table><thead>'+tr51(h,'th')+'</thead><tbod
 const td7=row=>row.map(x=>'<td>'+esc(x)+'</td>').join('')
 const btn7=(label,code)=>'<button class="small light" type="button" onclick="'+esc(code)+'">'+esc(label)+'</button>'
 const select7=(id,a,v='')=>'<select id="'+id+'">'+options51(a,v)+'</select>'
-const pages7={finish7:()=>jobsPage7('finish7'),egp7:()=>jobsPage7('egp7'),sent7:()=>jobsPage7('sent7'),returned7:()=>jobsPage7('returned7'),bin7:()=>jobsPage7('bin7'),contract7:contracts7,group7:groupPage7,budget7:budget7,price7:prices7,admin7:settings7,issues7:issues7}
+const pages7={work71,phone71,finish7:()=>jobsPage7('finish7'),egp7:()=>jobsPage7('egp7'),sent7:()=>jobsPage7('sent7'),returned7:()=>jobsPage7('returned7'),bin7:()=>jobsPage7('bin7'),contract7:contracts7,group7:groupPage7,budget7:budget7,price7:prices7,admin7:settings7,issues7:issues7}
 function groups7(){return [['ชุดงานและสัญญา',['sent7','returned7','finish7','egp7','contract7']],['วิเคราะห์และจัดกลุ่ม',['group7','budget7','price7','issues7']],['เครื่องมือผู้ดูแล',['admin7','bin7']]]}
 function extend7(m){
  if(!user)return
- if(proc())m.push(['sent7','ส่งการเงินแล้ว'],['returned7','งานส่งคืน'],['finish7','งานเสร็จสิ้น'],['egp7','ทะเบียน e-GP'],['contract7','ทะเบียนคุมสัญญา'],['group7','ครุภัณฑ์แยกกลุ่ม'],['price7','ประวัติราคา'],['issues7','ตรวจสอบข้อมูล'])
+ m.push(['phone71','แจ้งเตือนบนมือถือ']);if(proc())m.push(['work71','งานของทีมพัสดุ']); if(proc())m.push(['sent7','ส่งการเงินแล้ว'],['returned7','งานส่งคืน'],['finish7','งานเสร็จสิ้น'],['egp7','ทะเบียน e-GP'],['contract7','ทะเบียนคุมสัญญา'],['group7','ครุภัณฑ์แยกกลุ่ม'],['price7','ประวัติราคา'],['issues7','ตรวจสอบข้อมูล'])
  if(proc()||finance())m.push(['budget7','ควบคุมงบประมาณ'])
  if(admin())m.push(['bin7','กู้คืนรายการ'],['admin7','ตั้งค่าและสำรองข้อมูล'])
 }
 function brand7(b){
  brandData7=b
- const name=b?.title||'e-PAS SPK';document.title=name+' • V7.0'
- document.querySelector('.brand').innerHTML=(safeLink(b?.logo)?'<img width="32" alt="" src="'+safeLink(b.logo)+'"> ':'')+esc(name)+'<small>พัสดุและทรัพย์สิน • V7.0</small>'
+ const name=b?.title||'e-PAS SPK';document.title=name+' • V7.1'
+ document.querySelector('.brand').innerHTML=(safeLink(b?.logo)?'<img width="32" alt="" src="'+safeLink(b.logo)+'"> ':'')+esc(name)+'<small>พัสดุและทรัพย์สิน • V7.1</small>'
  if(page==='home'&&document.querySelector('.hero h1'))document.querySelector('.hero h1').textContent=name
  $('school').textContent=name+' • '+(user?.school||publicData.school)
 }
@@ -3486,7 +3491,7 @@ async function quiet7(act){
  const t=performance.now(),token=user?.token
  if(!token)return
  try{
- const r=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act,client:'700',token})})).json()
+ const r=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act,client:'710',token})})).json()
  log7=[...log7.slice(-9),Math.round(performance.now()-t)]
  if(token===user?.token&&r.ok)return r.data
  }catch{}
@@ -3495,7 +3500,8 @@ async function poll7(){
  if(!user||document.hidden||busy||gate?.closed)return
  const v=await quiet7('pulse7');if(!v)return
  counts7=v;badges7()
- if(mark7&&v.rev!==mark7&&!$('modal').open&&!busy&&['finance','finish7','office','sent7','returned7','egp7'].includes(page)&&!selected7.size)await refresh()
+ if(mark7&&v.rev!==mark7&&$('modal').open)return;
+ if(mark7&&v.rev!==mark7&&!$('modal').open&&!busy&&['work71','finance','finish7','office','sent7','returned7','egp7'].includes(page)&&!selected7.size)await refresh()
  mark7=v.rev
 }
 setInterval(poll7,60000)
@@ -3665,14 +3671,14 @@ function printContracts7(){
 }
 async function persons7(){
  if(!await catalog7()||page!=='people6')return
- $('content').innerHTML='<h1>บุคลากรกลาง</h1><div class="card"><div class="rail7">'+btn7('เพิ่มรายชื่อ','editPerson7()')+btn7('ตัวอย่าง Excel','sample7()')+'<input type="file" accept=".xlsx,.xls,.xlsb,.xlsm" onchange="import7(this.files[0])"></div><p>อ่านชีตแรก ใช้หัวคอลัมน์ตามตัวอย่าง หลายสังกัดคั่นด้วยจุลภาค</p>'+tbl7(['ชื่อ','ตำแหน่ง','สังกัด','ชื่อผู้ใช้ที่อ้างอิง','สถานะ',''],cat7.people.map((r,i)=>'<tr>'+td7([r.full,r.position,r.group,r.login,r.inactive?'ปิด':'ใช้งาน'])+'<td>'+btn7('แก้ไข','editPerson7(cat7.people['+i+'])')+'</td></tr>').join(''))+'</div>'
- paginate7($('content'))
+ personsUI71()
+
 }
 function sample7(){
  const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['คำนำหน้า','ชื่อ','นามสกุล','ตำแหน่ง','กลุ่มงาน','กลุ่มสาระ','ชื่อผู้ใช้']]),'บุคลากร');XLSX.writeFile(b,'people.xlsx')
 }
 function editPerson7(x={}){
- show('บุคลากร','<form id="person7">'+field('ชื่อและนามสกุล','full',x.full,'text','required')+field('ตำแหน่ง','position',x.position)+field('กลุ่มงาน / กลุ่มสาระ คั่นด้วย ,','group',x.group)+field('ชื่อผู้ใช้ในระบบ (ถ้ามี)','login',x.login)+'<label><input name="inactive" type="checkbox" '+(x.inactive?'checked':'')+'> ปิดใช้งาน</label><button>บันทึก</button></form>')
+ show('บุคลากร','<form id="person7">'+field('ชื่อและนามสกุล','full',x.full,'text','required')+'<label>ตำแหน่ง</label>'+posBox71(x.position)+unitFields71(x)+field('ชื่อผู้ใช้ในระบบ (ถ้ามี)','login',x.login)+'<label><input name="inactive" type="checkbox" '+(x.inactive?'checked':'')+'> ปิดใช้งาน</label><button>บันทึก</button></form>')
  $('person7').onsubmit=async e=>{e.preventDefault();if(await api5('people7',{...ref7(x),rows:[formData(e.target)]})){closeModal();persons7()}}
 }
 async function import7(file){
@@ -3683,11 +3689,11 @@ async function import7(file){
  for(const x of a){
  const full=(x['ชื่อและนามสกุล']||x['ชื่อ-นามสกุล']||x['full']||((x['คำนำหน้า']||'')+(x['ชื่อ']||'')+' '+(x['นามสกุล']||''))).trim(),k=full.replace(/\s/g,'')
  if(!k||seen.has(k))continue;seen.add(k)
- importList7.push({full,group:[x['กลุ่มงาน'],x['กลุ่มสาระ'],x['กลุ่มสาระการเรียนรู้']].filter(Boolean).join(', '),position:x['ตำแหน่ง'],login:x['ชื่อผู้ใช้']})
+ importList7.push({full,groups71:x['กลุ่มงาน'],subject71:x['กลุ่มสาระ']||x['กลุ่มสาระการเรียนรู้'],position:x['ตำแหน่ง'],login:x['ชื่อผู้ใช้']})
  }
- if(!importList7.length||importList7.length>500)return alert('ไม่มีชื่อใหม่ ตรวจหัวตาราง หรือแบ่งให้ไม่เกิน 500 คน')
- show('ตรวจรายชื่อก่อนนำเข้า','<p>เพิ่ม '+importList7.length+' คน • ข้ามชื่อซ้ำหรือว่าง '+(a.length-importList7.length)+' แถว</p>'+tbl7(['ชื่อ','ตำแหน่ง','สังกัด'],importList7.map(x=>tr51([x.full,x.position,x.group])).join(''))+'<button id="ip7">สำรองและนำเข้า</button>')
- $('ip7').onclick=async()=>{if(await api5('people7',{rows:importList7,importing:true})){closeModal();persons7()}}
+ preview71(importList7)
+
+
  }catch{alert('อ่าน Excel ไม่ได้ กรุณาตรวจไฟล์')}
 }
 async function groupPage7(){
@@ -3784,6 +3790,116 @@ function fillNames7(){
  }))
 }
 
+
+const pos71=['ครู','ครูผู้ช่วย','พนักงานราชการ'],key71=x=>String(x||'').replace(/\s/g,'').toLowerCase()
+const posBox71=x=>'<select name="position"><option value="">ระบุภายหลัง</option>'+options51(pos71,x)+'</select>'
+function personsUI71(){
+ $('content').innerHTML=`<div class="between"><h1>บุคลากรกลาง</h1><b>`+cat7.people.length+` รายชื่อ</b></div>
+ <section class="card"><div class="rail7"><button onclick="school71()">ดึงจากชีตโรงเรียน</button><button class="light" onclick="paste71()">วางหลายชื่อ</button><button class="light" onclick="editPerson7()">เพิ่มคนเดียว</button><button class="light" onclick="sample7()">ตัวอย่าง Excel</button><input type="file" accept=".xlsx,.xls,.xlsb,.xlsm" onchange="import7(this.files[0])"></div>
+ <p>เลือกหลายคนเพื่อเพิ่มกลุ่มงานพร้อมกัน หรือกดชื่อเพื่อแก้ไขรายคน</p>
+ <div class="rail7"><input id="find71" placeholder="ค้นหาชื่อ ตำแหน่ง หรือสังกัด" oninput="filter71(this.value)"><button onclick="group71()">จัดกลุ่มที่เลือก</button></div><div id="rows71"></div></section>`
+ filter71('')
+}
+function filter71(q){
+ $('rows71').innerHTML=tbl7(['เลือก','ชื่อและนามสกุล','ตำแหน่ง','กลุ่มสาระ','กลุ่มงาน / สังกัดเดิม','บัญชี'],cat7.people.map((x,i)=>key71([x.full,x.group,x.position].join(' ')).includes(key71(q))?'<tr><td><input class="person71" type="checkbox" value="'+i+'"></td><td>'+btn7(x.full+(x.inactive?' • ปิด':''),'editPerson7(cat7.people['+i+'])')+'</td>'+td7([x.position,x.subject71||'',x.groups71??x.group,x.login])+'</tr>':'').join(''))
+}
+const unitFields71=(x={})=>field('กลุ่มสาระ','subject71',x.subject71||'','text','list="units7"')+field('กลุ่มงาน (หลายกลุ่มคั่นด้วย ,)','groups71',x.groups71??x.group??'','text','list="units7"')
+function group71(){
+ const rows=[...document.querySelectorAll('.person71:checked')].map(el=>ref7(cat7.people[el.value]))
+ if(!rows.length)return alert('เลือกรายชื่อก่อน')
+ show('จัดกลุ่ม '+rows.length+' คน','<form id="multi71"><p>กรอกกลุ่มสาระเพื่อเปลี่ยนทั้งกลุ่ม เว้นว่างเพื่อคงเดิม กลุ่มงานจะเพิ่มจากเดิม</p>'+unitFields71()+'<button>บันทึก</button></form>')
+ $('multi71').onsubmit=async e=>{e.preventDefault();const v=formData(e.target);if(await api5('groupsAdd7',{rows,subject:v.subject71,extra:v.groups71})){closeModal();persons7()}}
+}
+async function school71(){
+ const x=await api5('schoolRoster7',{});if(x&&page==='people6')preview71(x.rows)
+}
+function paste71(){
+ show('วางรายชื่อ','<form id="paste71"><label>หนึ่งคนต่อบรรทัด รวมคำนำหน้า</label><textarea required rows="9" name="names" placeholder="1. นายตัวอย่าง ใจดี"></textarea><label>ตำแหน่งร่วม</label>'+posBox71()+unitFields71()+'<button>ตรวจรายชื่อ</button></form>')
+ $('paste71').onsubmit=e=>{e.preventDefault();const {names,...v}=formData(e.target);preview71(names.split(/\r?\n/).map(s=>({...v,full:s.replace(/^\s*(?:[-•]|\d+[.)]?\s*)/,'').replace(/\s+/g,' ').trim()})))}
+}
+function preview71(raw){
+ const seen=new Set(cat7.people.flatMap(x=>[key71(x.full),key71(x.source71)]))
+ const rows=raw.filter(x=>{const k=key71(x.full);if(!k||seen.has(k))return false;seen.add(k);return true})
+ if(!rows.length||rows.length>500)return alert('ไม่มีรายชื่อใหม่ หรือเกิน 500 คน')
+ show('ตรวจรายชื่อก่อนนำเข้า',`<p>พบใหม่ `+rows.length+` คน • ข้ามซ้ำหรือว่าง `+(raw.length-rows.length)+` แถว<br>รายการนอกสามตำแหน่งในชีตโรงเรียนเว้นไว้ให้เลือกเอง แก้ไขได้ทุกช่อง</p><label><input type="checkbox" onchange="document.querySelectorAll('#pre71 .take71').forEach(x=>x.checked=this.checked)"> เลือกทั้งหมด</label><div id="pre71">`+tbl7(['เลือก','ชื่อ','ตำแหน่ง','กลุ่มสาระ','กลุ่มงาน'],rows.map((x,i)=>'<tr data-index="'+i+'"><td><input type="checkbox" class="take71" '+(x.select===false?'':'checked')+'></td><td><input style="min-width:220px" value="'+esc(x.full)+'"></td><td>'+posBox71(x.position)+'</td><td><input list="units7" style="min-width:160px" value="'+esc(x.subject71||'')+'"></td><td><input list="units7" value="'+esc(x.groups71||'')+'"></td></tr>').join(''))+'</div><button id="send71">สำรองและเพิ่มรายชื่อที่เลือก</button>')
+ $('send71').onclick=async e=>{
+ const data=[...document.querySelectorAll('#pre71 tr[data-index]')].map(tr=>{
+ const [on,n,s,g]=tr.querySelectorAll('input');return on.checked?{...rows[tr.dataset.index],full:n.value,position:tr.querySelector('select').value,subject71:s.value,groups71:g.value}:null
+ }).filter(Boolean)
+ if(!data.length)return alert('เลือกรายชื่อก่อน')
+ if(!confirm('เพิ่ม '+data.length+' คน โดยเก็บข้อมูลเดิมทั้งหมด?'))return
+ const b=e.currentTarget;b.disabled=true;try{if(await api5('people7',{rows:data,importing:true})){closeModal();await persons7()}}finally{b.disabled=false}
+ }
+}
+const teamBox71=(id,name='')=>'<select name="'+name+'"><option value="">ยังไม่มอบหมาย</option>'+user.team71.map(x=>'<option value="'+esc(x.id)+'" '+(id===x.id?'selected':'')+'>'+esc(x.full)+'</option>').join('')+'</select>'
+const open71=x=>!signed7(x)||need7(x)
+function work71(){
+ const a=active(),team=[...user.team71,{id:'',full:'ยังไม่มอบหมาย'}],who=x=>team.find(t=>t.id===x.assignee71)||team.at(-1)
+ $('content').innerHTML='<h1>งานของทีมพัสดุ</h1><section class="card"><p>งานค้างนับจนจ่ายเงิน ลงนาม และบันทึก e-GP หรือยกเว้นครบ</p>'+tbl7(['ผู้รับผิดชอบ','ซื้อ','จ้าง','ยอดรวม','ค้าง'],team.map((t,i)=>{
+ const b=a.filter(x=>who(x)===t);return '<tr><td>'+btn7(t.full,'queue71('+i+')')+'</td>'+td7([b.filter(x=>x.k==='ซื้อ').length,b.filter(x=>x.k==='จ้าง').length,cash7(b),b.filter(open71).length])+'</tr>'
+ }).join(''))+'</section><section class="card"><div class="rail7">'+btn7('ของฉัน','work71()')+btn7('ทุกคน','queue71(-1)')+'<label><input type="checkbox" id="only71" checked> เฉพาะงานค้าง</label></div><div id="jobs71"></div></section>'
+ window.queue71=i=>{
+ $('only71').onchange=()=>queue71(i)
+ const b=a.filter(x=>(i<0||who(x)===team[i])&&(!$('only71').checked||open71(x)))
+ $('jobs71').innerHTML='<h3>'+esc(team[i]?.full||'ทุกคน')+' · '+b.length+' ชุด</h3>'+(admin()?'<div id="move71" class="rail7">'+teamBox71('')+btn7('มอบหมายที่เลือก','assign71()')+'</div>':'')+tbl7(['เลือก','งาน','ผู้รับผิดชอบ','ขั้นตอน','ยอดเงิน',''],b.map(r=>'<tr><td>'+(admin()?'<input type="checkbox" class="pick71" value="'+a.indexOf(r)+'">':'')+'</td>'+td7([r.k+' '+r.no+' · '+r.item,who(r).full,signed7(r)?need7(r)?'รอ e-GP':'เสร็จแล้ว':r.sent?'การเงิน':getStatus(r),money(r.money)])+'<td>'+(r.signed7?btn7('e-GP',"go('egp7')"):btn7('แก้ไข','editJob('+JSON.stringify(r.id)+')'))+'</td></tr>').join(''))
+ window.assign71=()=>{const rows=[...document.querySelectorAll('.pick71:checked')].map(x=>ref7(a[x.value]));if(rows.length&&confirm('เปลี่ยนผู้รับผิดชอบ '+rows.length+' ชุด?'))save7('assign7',{rows,uid:$('move71').querySelector('select').value})}
+ };queue71(team.findIndex(x=>x.id===user.uid))
+}
+function member71(x={}){
+ if(x.id)x={...x,full:cat7.people.find(p=>p.id===x.id&&!p.inactive)?.full||x.full}
+ $('members71').insertAdjacentHTML('beforeend','<div class="rail7"><input list="kind71" aria-label="คณะ" placeholder="คณะ" value="'+esc(x.type||'ตรวจรับพัสดุ')+'"><input list="duty71" aria-label="บทบาทในคำสั่ง" value="'+esc(x.role||'กรรมการ')+'"><input list="names7" placeholder="ชื่อบุคลากร" value="'+esc(x.full||'')+'">'+btn7('นำออก','this.parentElement.remove()')+'</div>')
+}
+function draft71(r,i){
+ if(i!==1)return ''
+ const a=(r.members71||[]).map(x=>[x.type,x.role,(!r.signed7&&x.id&&personnel6.find(p=>p.id===x.id)?.full)||x.full].join(' · '))
+ return [...new Set([r.chair7&&'จัดทำคุณลักษณะ · '+r.chair7,r.checker7&&'ตรวจรับ · '+r.checker7,r.priceChair7&&'ราคากลาง · '+r.priceChair7,...a].filter(Boolean))].join('\n')
+}
+function jobExtra71(r,id){
+ return '<section class="card"><label>เจ้าหน้าที่พัสดุผู้รับผิดชอบ</label>'+(!id||admin()?teamBox71(id?r.assignee71:user.uid,'assignee71'):esc(user.team71.find(x=>x.id===r.assignee71)?.full||'ยังไม่มอบหมาย'))+
+ '<details '+(r.members71?.length?'open':'')+'><summary>เพิ่มกรรมการในคำสั่ง</summary><p>คณะ / บทบาทในชุดนี้ / ชื่อบุคลากร</p><datalist id="kind71">'+options51(['ตรวจรับพัสดุ','กำหนดราคากลาง','จัดทำคุณลักษณะ','พิจารณาผล'])+'</datalist><datalist id="duty71">'+options51(['ประธาน','กรรมการ','กรรมการและเลขานุการ','ผู้ตรวจรับ'])+'</datalist><div id="members71"></div>'+btn7('＋ เพิ่มกรรมการ','member71()')+'</details></section>'
+}
+function products71(){
+ return `<details><summary>วางตารางหรืออ่านใบเสนอราคา / ใบส่งของ</summary><p>ชื่อสินค้า | จำนวน | หน่วย | ราคาต่อหน่วย | ประเภท ใช้ | หรือคัดลอกจาก Excel</p>
+ <input type="file" id="scan71" accept="image/jpeg,image/png,application/pdf">
+ <button type="button" class="light" onclick="scanItems71()">อ่านด้วย AI</button>
+ <textarea id="items71" rows="5" placeholder="โต๊ะ | 3 | ตัว | 1200 | ครุภัณฑ์"></textarea><button type="button" onclick="addItems71()">เพิ่มลงตารางเพื่อตรวจสอบ</button></details>`
+}
+async function scanItems71(){
+ const f=$('scan71').files[0],box=$('items71')
+ if(!f||f.size>1800000)return alert('เลือก JPG, PNG หรือ PDF ไม่เกิน 1.8 MB')
+ if(!confirm('ส่งเอกสารนี้ให้ Gemini อ่านรายการ? ตรวจว่าอนุญาตให้ส่งข้อมูลและปิดข้อมูลส่วนตัวแล้ว ผลอ่านอาจผิดพลาด'))return
+ const reader=new FileReader();reader.onload=async()=>{
+ const x=await api5('ai5',{file:reader.result.split(',')[1],mime:f.type});if(!x)return
+ try{const a=JSON.parse(x.text).items;if(!a?.length)throw Error()
+ box.value=a.map(o=>[String(o.item||'').replace(/[|\t\r\n]/g,' '),o.qty,o.unit,o.price,({asset:'ครุภัณฑ์',supply:'วัสดุ'})[o.kind]||'รอจำแนก'].join(' | ')).join('\n')
+ }catch{alert('อ่านรายการไม่ได้ กรุณาวางตารางเอง')}
+ };reader.readAsDataURL(f)
+}
+function addItems71(){
+ const b=$('items71'),a=b.value.split(/\r?\n/).filter(x=>x.trim()).map(s=>s.split(/\t|\|/).map(x=>x.trim()))
+ if(!a.length||a.length+read6().length>80||a.some(([n,q,u,p])=>!n||p==null||[p,q].some(v=>v&&!/^\d+(\.\d{1,2})?$/.test(v.replace(/,/g,'')))))return alert('ตรวจ 4 คอลัมน์แรกและจำนวนบรรทัด (สูงสุด 80)')
+ a.forEach(([name,q,unit,p,type])=>line6({name,qty:q.replace(/,/g,''),unit,price:p.replace(/,/g,''),type}));sum6();b.value=''
+}
+
+function phone71(){
+ $('content').innerHTML=`<h1>แจ้งเตือนบนมือถือ</h1><section class="card"><h3>อุปกรณ์นี้</h3><p>รับข้อความสั้นเมื่องานที่รอตรวจเปลี่ยน และเตือนซ้ำรายวันหากยังค้าง ตรวจทุก 10 นาที ไม่มีชื่อหรือยอดเงินในข้อความ</p><p>iPhone ใช้ iOS 16.4 ขึ้นไป เพิ่มเว็บไซต์ไปยังหน้าจอโฮมแล้วเปิดจากไอคอน ใช้เฉพาะเครื่องส่วนตัว ปิดการแจ้งเตือนก่อนเปลี่ยนผู้ใช้งานเครื่อง</p><label><input id="day71" type="checkbox" checked> รับเฉพาะ 07.30 ถึง 18.00 น.</label><div class="rail7"><button onclick="subscribe71(false)">เปิดและทดสอบ</button><button class="light" onclick="subscribe71(true)">ปิดเครื่องนี้</button></div><p id="phoneStatus71"></p></section>`
+}
+async function subscribe71(off){
+ const label=$('phoneStatus71'),dayOnly=$('day71').checked
+ try{
+ if(!('Notification' in window)||!navigator.serviceWorker)throw Error('เครื่องนี้ไม่รองรับ')
+ if(!off&&await Notification.requestPermission()!=='granted')throw Error('โปรดอนุญาตการแจ้งเตือน')
+ const c=await (await fetch('./firebase71.json',{cache:'no-store'})).json()
+ if(!c.config.projectId||!c.vapid)throw Error('แอดมินยังไม่ได้ตั้งค่า Firebase')
+ const app=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),m=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js')
+ const f=m.getMessaging(app.getApps()[0]||app.initializeApp(c.config)),token=off?localStorage.getItem('epasPhone71'):await m.getToken(f,{vapidKey:c.vapid,serviceWorkerRegistration:await navigator.serviceWorker.ready})
+ if(!token)throw Error('ไม่พบการลงทะเบียนเครื่อง')
+ if(await api5('phone7',{off,token,dayOnly})){
+ if(off){await m.deleteToken(f);localStorage.removeItem('epasPhone71')}else localStorage.setItem('epasPhone71',token)
+ label.textContent=off?'ปิดแล้ว':'ส่งทดสอบแล้ว ตรวจการแจ้งเตือนที่เครื่อง'
+ }
+ }catch(err){label.textContent='ดำเนินการไม่ได้ • '+err.message}
+}
 
 function theme61(){
  const value=$('theme61').value
