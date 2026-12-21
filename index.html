@@ -23929,7 +23929,7 @@ function dashboard72(){
 function text72(v){localStorage.setItem('epasSize',v);document.body.style.zoom=Number(v)/100}
 
 
-const API = 'https://script.google.com/macros/s/AKfycbyeAKbDLAQHTIB6ErWdZ2fHrax16nTPJwdwk0uScomhfMOOpEAjziAbRGZEjQY2DLbXsg/exec';
+const API = 'TEST_DEPLOYMENT_URL';
 const $ = id => document.getElementById(id);
 let user = null;
 let publicData = {
@@ -26352,16 +26352,81 @@ async function open8(){
  const chosen=new Set(),edits=new Map(),data=z.latest
  let n=r?.k==='จ้าง'?18:1
  const tags={'ปีงบ':r?.y,'แหล่งเงิน':r?.fund,'วิธี':r?.method,'วันที่สั่ง':r?.date&&dateTH(r.date),'วันรับ':r?.receiveDate&&dateTH(r.receiveDate),'วันจ่าย':r?.paidDate&&dateTH(r.paidDate),'การเงิน':r?.receiver,'ผู้ตรวจรับ':r?.members71?.filter(x=>x.type?.includes('ตรวจรับ')).map(x=>[x.role,x.full].join(' ')).join('\n')||r?.checker7,'โรงเรียน':user.school,'เรื่อง':r?.item,'เลขงาน':r?.no,'กลุ่ม':r?.group,'ร้าน':r?.vendor,'ยอด':r?money(r.money):'','โครงการ':user.projects?.find(x=>x.id===r?.project)?.title,'กรรมการ':r?.members71?.map(x=>[x.type,x.role,x.full].join(' ')).join('\n')}
- box.innerHTML=`<style>#desk8{background:#eff6ff}#desk8 .cols8{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px}#catalog8{max-height:550px;overflow:auto}#catalog8 label{display:flex;align-items:center;gap:6px;margin:5px}#catalog8 input{width:18px}#catalog8 button{text-align:left;flex:1;transition:background .18s}#catalog8 button:hover{background:#d3edff;color:#133457}#paper8{padding:6%;background:white;color:#121d33;overflow-wrap:anywhere;box-shadow:0 5px 20px #20306015}#desk8 textarea{font:17px/1.6 sans-serif;width:100%}@media(max-width:760px){#desk8 .cols8{display:block}#catalog8{max-height:210px}}</style>
- <h2>ศูนย์จัดชุดเอกสาร • ฉบับทดลอง</h2><p>โครงร่างสำหรับตรวจเทียบ ต้องตรวจข้อความและรูปแบบก่อนใช้งานจริง</p>
+ box.innerHTML=`<style>#desk8{background:#edf4f6;padding:18px;border-radius:18px}#desk8 button{margin:3px;font-size:14px;transition:transform .15s}#desk8 button:active{transform:scale(.97)}#desk8 .cols8>*{min-width:0}#desk8 details,#controls81,#office81{padding:10px;background:white;border-radius:12px;margin:10px 0}#paper8{font:16pt/1.4 'TH Sarabun New',Sarabun,sans-serif;overflow:auto}#paper8 table{table-layout:fixed;font:14px sans-serif}#paper8 [data-part]:hover,#paper8 [data-grid]:hover{background:#eef4ff;cursor:pointer}#paper8 .linked81{color:#00654c;background:#d8faed}#paper8 .missing81{color:#92400e;background:#ffedcb}#paper8 [style*="break-before"]{border-top:2px dashed silver;margin:15px}#office81 button,#controls81 button{background:#116960;color:white}#desk8 .cols8{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px}#catalog8{max-height:550px;overflow:auto}#catalog8 label{display:flex;align-items:center;gap:6px;margin:5px}#catalog8 input{width:18px}#catalog8 button{text-align:left;flex:1;transition:background .18s}#catalog8 button:hover{background:#d3edff;color:#133457}#paper8{padding:6%;background:white;color:#121d33;overflow-wrap:anywhere;box-shadow:0 5px 20px #20306015}#desk8 textarea{font:17px/1.6 sans-serif;width:100%}@media(max-width:760px){#desk8 .cols8{display:block}#catalog8{max-height:210px}}</style>
+ <h2>e-PAS SPK　/　เอกสาร 8.1 DEV</h2><p>โครงร่างสำหรับตรวจเทียบ ต้องตรวจข้อความและรูปแบบก่อนใช้งานจริง</p>
  <div class=cols8><div><select id=g8><option value="">ทุกหมวด</option>${[...new Set(catalog8.map(x=>x[0]))].map(x=>'<option>'+esc(x)+'</option>').join('')}</select><input id=q8 placeholder="ค้นหาเอกสาร"><button id=pack8>เลือกชุดซื้อ 18 ฉบับ</button><button id=hire8>เลือกชุดจ้าง 18 ฉบับ</button><button id=clear8>ล้างรายการที่เลือก</button><div id=catalog8></div><button id=print8></button></div>
- <div><h3 id=t8></h3><p id=test8></p><small id=rev8></small><textarea id=e8 rows=12></textarea><p>วางช่องข้อมูลตรงตำแหน่งที่ต้องการ</p><div id=tags8></div><button id=save8></button> <button class=light id=reset8>คืนร่างล่าสุด</button><p id=msg8></p><div id=paper8></div></div></div>`
+ <div><h3 id=t8></h3><p id=test8></p><small id=rev8></small><p>คลิกข้อความหรือช่องตารางบนกระดาษเพื่อแก้ไข • สีเขียวเชื่อมจากชุดงาน สีส้มยังไม่มีข้อมูล</p><div id=controls81></div><div id=office81>แทรกเลขที่อนุมัติแล้ว ณ ตำแหน่งเคอร์เซอร์<br></div><div id=paper8></div><details><summary>แก้ต้นฉบับและแทรกช่องข้อมูล</summary><textarea id=e8 rows=10></textarea><p>วางช่องข้อมูลตรงตำแหน่งที่ต้องการ</p><div id=tags8></div></details><button id=save8></button> <button class=light id=reset8>คืนร่างล่าสุด</button><p id=msg8></p></div></div>`
  const key=i=>(job?'j':'m')+i,base=i=>data[key(i)]?.text||data['m'+i]?.text||template8(i),content=i=>edits.get(i)??base(i)
  const lines=r?.lines6||[],total=lines.reduce((a,x)=>a+Math.round(Math.round(+x.qty*100)*Math.round(+x.price*100)/100),0)
+Object.assign(tags,{'ผู้ลงนามการเงิน':r?.signed7?.by,'เวลาลงนาม':r?.signed7?.at,'รหัสโครงการ e-GP':r?.egp})
+const approved=(r?.docs||[]).filter(d=>d.state==='ได้รับเลขแล้ว'&&d.number&&/^[\w-]+$/.test(d.id))
+for(const d of approved){
+ tags['เลขหนังสือ_'+d.id]=d.number
+ tags['วันที่หนังสือ_'+d.id]=d.actual?dateTH(d.actual):''
+}
+const edit=$('e8')
+function setDraft(text){
+ if(text.length>12000)return alert('เกิน 12,000 ตัวอักษร')
+ edit.value=text;edit.oninput();draw()
+}
+function addText(x){
+ const start=edit.selectionStart
+ if(edit.value.length+x.length-(edit.selectionEnd-start)>12000)return alert('ข้อความยาวเกินกำหนด')
+ edit.setRangeText(x,start,edit.selectionEnd,'end');edit.oninput();draw()
+}
+function button81(label,fn,parent='controls81'){
+ let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$(parent).append(b)
+}
+for(const [name,code] of [['ตัวหนา','หนา'],['กึ่งกลาง','กลาง'],['กรอบ','กรอบ'],['สองคอลัมน์','คู่']]){
+ button81(name,()=>{let v=edit.value.slice(edit.selectionStart,edit.selectionEnd)||prompt(name+(code==='คู่'?' • คั่นซ้ายและขวาด้วย |':''));if(v&&/[{}\[\]]/.test(v))return alert('เลือกเฉพาะข้อความธรรมดา');if(v)addText('[['+code+':'+v+']]')})
+}
+button81('ตาราง',()=>{const v=prompt('หัวตารางคั่นด้วยจุลภาค','ลำดับ,รายการ,จำนวน,หมายเหตุ');if(v&&v.split(',').length<=15)addText('\n[[ตาราง:'+v+']]\n')})
+button81('ขึ้นหน้าใหม่',()=>addText('[[หน้า]]'))
+button81('คืนแบบมาตรฐาน',()=>{if(confirm('แทนร่างบนหน้าจอด้วยแบบมาตรฐานของ e-PAS? กดบันทึกเพื่อยืนยันอีกครั้ง'))setDraft(template8(n))})
+button81('พิมพ์ฉบับนี้',()=>{let old=[...chosen];chosen.clear();chosen.add(n);try{$('print8').onclick()}finally{chosen.clear();old.forEach(i=>chosen.add(i));draw()}})
+for(const d of approved)button81(d.number+' · '+d.subject,()=>addText('ที่ {{เลขหนังสือ_'+d.id+'}}  ลงวันที่ {{วันที่หนังสือ_'+d.id+'}}'),'office81')
+$('office81').hidden=!approved.length
+$('paper8').onclick=e=>{
+ const hit=e.target.closest('[data-part]')
+ if(!hit||$('save8').disabled)return
+ let parts=content(n).split(/(\{\{[^{}]+\}\}|\[\[หน้า\]\]|\[\[ตาราง:[^\]\n]+\]\])/g),i=+hit.dataset.part
+ const v=prompt('แก้ข้อความส่วนนี้ • ช่องข้อมูลสีเขียวเชื่อมจากชุดงาน',parts[i])
+ if(v!==null){parts[i]=v;setDraft(parts.join(''))}
+}
+function decorate(x){
+ return esc(x).replace(/\[\[(หนา|กลาง|กรอบ|คู่):([^\]]+)\]\]/g,(_,type,v)=>{
+ if(type==='หนา')return '<b>'+v+'</b>'
+ if(type==='คู่')return '<span style="display:grid;grid-template-columns:1fr 1fr;gap:8mm">'+v.split('|').map(x=>'<span>'+x+'</span>').join('')+'</span>'
+ return '<span style="display:block;'+(type==='กลาง'?'text-align:center;font-weight:bold':'padding:3mm;border:1px solid')+'">'+v+'</span>'
+ })
+}
+$('paper8').addEventListener('click',e=>{
+ const hit=e.target.closest('[data-grid]');if(!hit||$('save8').disabled)return
+ let parts=content(n).split(/(\{\{[^{}]+\}\}|\[\[หน้า\]\]|\[\[ตาราง:[^\]\n]+\]\])/g),k=+hit.dataset.grid
+ const raw=parts[k].slice(0,-2).split('◆'),rows=raw.slice(1).map(x=>x.split('┃'))
+ let y=hit.parentElement.sectionRowIndex,x=hit.cellIndex
+ const value=prompt('กรอกข้อมูลในตาราง',rows[y]?.[x]||'')
+ if(value===null)return
+ if(/[◆┃\[\]{}\n]/.test(value))return alert('กรุณาใช้ข้อความธรรมดา')
+ while(rows.length<=y)rows.push([])
+ rows[y][x]=value
+ setDraft([raw[0],...rows.map(a=>a.join('┃'))].join('◆')+']]'+''===parts[k]?content(n):parts.map((a,j)=>j===k?[raw[0],...rows.map(a=>a.join('┃'))].join('◆')+']]':a).join(''))
+})
+
  function paper(i){
  const table='<table style="width:100%;border-collapse:collapse" border="1"><thead><tr><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>รวม</th></tr></thead><tbody>'+lines.map(x=>'<tr style="break-inside:avoid">'+[x.name,x.qty,x.unit,x.price,money(Math.round(Math.round(+x.qty*100)*Math.round(+x.price*100)/100)/100)].map(y=>'<td>'+esc(String(y??''))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- return '<section style="white-space:pre-wrap;text-align:left;overflow-wrap:anywhere"><small>ร่างเพื่อทบทวน • '+esc(catalog8[i-1][1])+'</small><hr>'+content(i).split(/(\{\{[^{}]+\}\})/g).map((x,k)=>{if(!(k%2))return esc(x).replace(/\[\[ตาราง:([^\]\n]+)\]\]/g,(_,fields)=>{
- const f=fields.split(',');return '<table border="1" style="width:100%;font-size:11pt;border-collapse:collapse"><thead><tr>'+f.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+('<tr>'+('<td style="height:7mm"></td>').repeat(f.length)+'</tr>').repeat(6)+'</tbody></table>'});let tag=x.slice(2,-2);return tag==='รายการ'&&lines.length?table:esc(String(Object.hasOwn(tags,tag)&&tags[tag]||'['+tag+']'))}).join('')+'</section>'
+ return '<section style="white-space:pre-wrap;text-align:left;overflow-wrap:anywhere"><small>ร่างเพื่อทบทวน • '+esc(catalog8[i-1][1])+'</small><hr>'+content(i).split(/(\{\{[^{}]+\}\}|\[\[หน้า\]\]|\[\[ตาราง:[^\]\n]+\]\])/g).map((x,k)=>{
+ if(!(k%2))return '<span data-part="'+k+'">'+decorate(x)+'</span>'
+ if(x==='[[หน้า]]')return '<div style="break-before:page"></div>'
+ if(x.startsWith('[[ตาราง:')){
+ const [headers,...cells]=x.slice(x.indexOf(':')+1,-2).split('◆'),f=headers.split(',').slice(0,30)
+ return '<table border="1" style="width:100%;font-size:11pt;border-collapse:collapse"><thead><tr>'+f.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+Array.from({length:6},(_,y)=>'<tr>'+f.map((_,j)=>'<td data-grid="'+k+'" style="height:7mm">'+esc(cells[y]?.split('┃')[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ }
+ let tag=x.slice(2,-2)
+ if(tag==='รายการ'&&lines.length)return table
+ let val=Object.hasOwn(tags,tag)?tags[tag]:null
+ return '<span class="'+(val==null||val===''?'missing81':'linked81')+'">'+esc(String(val==null||val===''?'['+tag+']':val))+'</span>'
+ }).join('')+'</section>'
  }
  function draw(){
  $('catalog8').replaceChildren()
@@ -26381,11 +26446,11 @@ async function open8(){
  $('e8').value=content(n);$('save8').textContent=job?'บันทึกเฉพาะงานนี้':'บันทึกแม่แบบกลาง';$('save8').disabled=job?!!r.signed7:!admin();preview()
  }
  $('e8').oninput=()=>{edits.set(n,$('e8').value);preview()}
- for(const tag of [...Object.keys(tags),'รายการ']){
+ for(const tag of [...Object.keys(tags).filter(x=>!x.includes('_')),'รายการ']){
  const b=document.createElement('button');b.className='light';b.textContent=tag;b.onclick=()=>{let e=$('e8');e.setRangeText('{{'+tag+'}}',e.selectionStart,e.selectionEnd,'end');e.oninput();e.focus()};$('tags8').append(b)}
  $('reset8').onclick=()=>{edits.delete(n);load()}
  $('save8').onclick=async()=>{
- const i=n,text=content(i);if(!job&&i>=94&&text.includes('[[ตาราง:')&&!confirm('ตารางนี้เป็นแบบเปล่าสำหรับตรวจรูปแบบ ยืนยันบันทึก?'))return;if(!job&&!confirm('ใช้เป็นแม่แบบกลางสำหรับงานที่ยังไม่มีร่างเฉพาะฉบับ?'))return
+ const i=n,text=content(i);if(!text.trim()||text.length>12000)return alert("ตรวจความยาวข้อความ");if(!job&&i>=94&&text.includes('[[ตาราง:')&&!confirm('ตารางนี้เป็นแบบเปล่าสำหรับตรวจรูปแบบ ยืนยันบันทึก?'))return;if(!job&&!confirm('ใช้เป็นแม่แบบกลางสำหรับงานที่ยังไม่มีร่างเฉพาะฉบับ?'))return
  const x=await api5('forms8',{job,form:i,mode:'save',text,rev:data[key(i)]?.rev||0,version:z.version})
  if(!x)return;data[key(i)]=x;if(edits.get(i)===text)edits.delete(i);load();notify('บันทึกแล้ว')
  }
