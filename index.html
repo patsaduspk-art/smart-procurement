@@ -23900,6 +23900,16 @@ body:not(.mini61) #skin61{position:absolute;right:13px;top:15px}
 @media(max-width:1100px){#skin61{display:none}.brand{display:grid!important}#content .counts button{padding:12px;gap:0 7px}.counts svg{width:37px;height:37px;padding:8px}}
 @media(max-width:850px){.counts{grid-template-columns:1fr 1fr;gap:9px}.hero .track{max-width:100%}#content :is(.hero,.head9):after{opacity:.22}#content{padding:15px 13px 125px}#content :is(.hero,.head9){padding:20px 16px}#content :is(.hero,.head9) h1{font-size:24px}.shortcuts{gap:6px}.shortcuts button{font-size:13px!important;padding:10px 5px}.head9 .kn9,.head9 button{padding:10px;font-size:13px}.counts b{font-size:21px}.counts span{font-size:13px}#main header{flex-wrap:wrap}.hero .track>*{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
+#trackingOutput{scroll-margin-top:100px}
+.trackPanel9{--ink:#184fbd;--tint:#eff5ff;padding:clamp(15px,2vw,29px);margin:20px 0;background:white;border:1px solid #dae5f3;border-radius:21px;box-shadow:0 6px 22px #203d6810;overflow-wrap:anywhere;line-height:1.65}
+.trackPanel9.complete9{--ink:#006c56;--tint:#e6faf3}.trackPanel9.attention9{--ink:#964507;--tint:#fff5e1}
+.trackPanel9 .between strong{font-size:19px}.trackPanel9 .between span{color:#526683;font-size:14px}
+.state9{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;background:var(--tint);padding:20px;border-radius:15px;margin-top:15px}
+.state9 small{display:block;font-size:14px;color:var(--ink);font-weight:600;margin-bottom:4px}
+.state9 h2{margin:0 0 4px;color:var(--ink);font-size:24px}
+.state9>div+div{border-left:1px solid #bbcde0;padding-left:22px}.state9 b{display:block;font-size:17px}
+.trackPanel9 .card61{margin-top:16px}
+@media(max-width:760px){.state9{grid-template-columns:1fr;padding:15px;gap:12px}.state9>div+div{border:0;border-top:1px solid #cdd9e4;padding:12px 0 0}.state9 h2{font-size:21px}}
 </style></head>
 <body>
 <aside id="side">
@@ -24327,6 +24337,7 @@ function render(){
   }
   const allowed9=['home','track','stats','news','files','dashboard','requests','office','finance','projects','manageNews','manageFiles','alerts','approval','users','inbox','control','phone71','bin7','admin7']
   extend7(menus)
+  if(!user)allowed9.splice(allowed9.indexOf('stats'),1)
   for(let i=menus.length-1;i>=0;i--)if(!allowed9.includes(menus[i][0]))menus.splice(i,1)
   if(proc())menus.push(['mine9','งานของฉัน'],['done9','งานเสร็จสิ้น'],['reports9','สถิติ'])
   if(!menus.some(m=>m[0]===page))page=menus[0][0]
@@ -24372,7 +24383,7 @@ function render(){
     manageNews:()=>manageContent('news'),
     manageFiles:()=>manageContent('files')
   };
-  if(pages[page])pages[page]();else start5(); if(page==="home")summary7(false);
+  if(pages[page])pages[page]();else start5(); 
   if(['vendors','withdrawals','finance','projects'].includes(page)&&$('content').querySelector('table'))$('content').insertAdjacentHTML('afterbegin','<button onclick="screen51()">พิมพ์ / ดาวน์โหลด</button>')
 }
 function trackForm(){
@@ -24381,7 +24392,7 @@ function trackForm(){
       <input name="no"
         placeholder="เลขที่ใบสั่ง เช่น 030/2570"
         required>
-<input name="pass72" placeholder="รหัสเฉพาะชุด (ถ้ามี)" maxlength="24" autocomplete="off">
+<input name="pass72" placeholder="รหัสสำหรับดูรายละเอียด (ถ้ามี)" maxlength="24" autocomplete="off">
       <button>ตรวจสอบสถานะ</button>
     </form>`;
 }
@@ -24392,12 +24403,10 @@ function homePage(){
   $('content').innerHTML=`
     <div class="hero">
       <h1>e-PAS SPK</h1><strong>ระบบบริหารและติดตามงานพัสดุออนไลน์</strong>
-      <p>ติดตามความคืบหน้าการจัดซื้อจัดจ้างของโรงเรียน</p>
+      <p>กรอกเลขใบสั่งซื้อหรือใบสั่งจ้างเพื่อดูสถานะและขั้นตอนถัดไป</p>
       ${trackForm()}
     </div>
     <div id="trackingOutput"></div>
-    <div class="shortcuts"><button onclick="go('stats')">สถิติซื้อ / จ้าง ↗</button><button onclick="go('news')">ประกาศ ↗</button><button onclick="go('files')">ดาวน์โหลดเอกสาร ↗</button></div>
-    <div id="pub7"></div>
     <div class="between">
       <h2>ข่าวประชาสัมพันธ์</h2>
       <button class="light" onclick="go('news')">ดูทั้งหมด</button>
@@ -24427,19 +24436,45 @@ function timeline(step){
         ${esc(label)}
       </div>`).join('')}`;
 }
+function trackPanel9(r){
+ const guide={
+ 'รับเอกสารแล้ว':['งานพัสดุ','รับชุดเอกสารเข้าระบบแล้ว','เจ้าหน้าที่จะตรวจความครบถ้วนของเอกสาร'],
+ 'ตรวจสอบเอกสาร':['งานพัสดุ','เจ้าหน้าที่กำลังตรวจรายการและเอกสารประกอบ','เมื่อตรวจครบแล้ว พัสดุจะจัดทำรายงานขอซื้อหรือขอจ้าง'],
+ 'จัดทำเอกสาร':['งานพัสดุ','อยู่ระหว่างเตรียมรายงานและเอกสารจัดซื้อจัดจ้าง','พัสดุจะเสนอเรื่องเพื่อขออนุมัติ'],
+ 'รออนุมัติ':['ผู้มีอำนาจอนุมัติ','อยู่ระหว่างรอผลการพิจารณา','เมื่อได้รับอนุมัติ พัสดุจึงจะดำเนินการสั่งซื้อหรือจ้าง'],
+ 'ดำเนินการจัดซื้อ/จ้าง':['งานพัสดุ','อยู่ระหว่างดำเนินการตามใบสั่งซื้อหรือใบสั่งจ้าง','เมื่อส่งมอบแล้ว เจ้าหน้าที่จะตรวจรับ'],
+ 'ตรวจรับและเบิกพัสดุ':['งานพัสดุ','งานอยู่ในขั้นตรวจรับและเบิกพัสดุ','เมื่อเสร็จขั้นนี้ พัสดุจะส่งเอกสารให้การเงิน'],
+ 'ส่งการเงินแล้ว':['งานการเงิน','พัสดุส่งชุดงานให้การเงินแล้ว ยังไม่มีการยืนยันจ่ายเงิน','การเงินจะตรวจเอกสารและบันทึกการจ่ายเงิน'],
+ 'การเงินรับเอกสารแล้ว':['งานการเงิน','การเงินรับเอกสารแล้ว ยังไม่มีการยืนยันจ่ายเงิน','รอการเงินบันทึกวันที่จ่ายและลงนาม'],
+ 'การเงินส่งคืนแก้ไข':['งานพัสดุ','การเงินส่งชุดงานกลับให้พัสดุตรวจแก้','พัสดุจะตรวจแก้และส่งให้การเงินอีกครั้ง'],
+ 'จ่ายแล้วตามข้อมูลเดิม':['งานการเงิน','ทะเบียนเดิมมีวันที่จ่าย แต่ไม่มีลายเซ็นยืนยันในระบบนี้','หากต้องการหลักฐาน กรุณาติดต่อการเงิน'],
+ 'เสร็จสิ้น':['งานการเงิน','การเงินบันทึกวันที่จ่ายและลงนามยืนยันแล้ว','สิ้นสุดขั้นตอนการติดตามงาน']
+ }
+ const [team,meaning,next]=guide[r.status]||['งานพัสดุ','ยังไม่มีรายละเอียดขั้นตอนที่ยืนยันได้','กรุณาติดต่อพัสดุพร้อมแจ้งเลขใบสั่ง']
+ const need=r.pending9>0,done=r.status==='เสร็จสิ้น',back=r.status==='การเงินส่งคืนแก้ไข'
+ const missing=Array.isArray(r.missing)?r.missing:[]
+ return `<article class="trackPanel9 ${done?'complete9':need||back?'attention9':''}">
+ <div class="between"><strong>จัด${esc(r.k)}　·　${esc(r.no)}</strong><span>ฝ่ายที่เกี่ยวข้อง　<b>${team}</b></span></div>
+ ${r.title?'<h2>'+esc(r.title)+'</h2>':''}
+ <div class="state9"><div><small>สถานะปัจจุบัน</small><h2>${esc(r.status)}</h2>${meaning}</div>
+ <div><small>${need?'สิ่งที่ต้องดำเนินการ':done?'ผลการดำเนินงาน':'ขั้นตอนถัดไป'}</small><b>${need?'มีเอกสารที่ต้องเพิ่ม '+Number(r.pending9)+' รายการ':next}</b>
+ ${need&&!missing.length?'ใช้รหัสเฉพาะชุดเพื่อดูรายการตามสิทธิ์ หรือติดต่อพัสดุ': ''}</div></div>
+ ${r.caption9?'<p class="pre"><b>คำชี้แจงจากพัสดุ</b><br>'+esc(r.caption9)+'</p>':''}
+ ${missing.length?'<section class="notice"><b>'+(need?'กรุณาส่งเอกสารเพิ่มเติม':'รายการเอกสารที่เจ้าหน้าที่ระบุไว้')+'</b><ul>'+missing.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul></section>':''}
+ ${r.note?'<p class="pre"><b>ข้อความถึงผู้ติดตาม</b><br>'+esc(r.note)+'</p>':''}
+ ${r.info?track61(r):''}</article>`
+}
 async function trackJob(e){
-  e.preventDefault();
-  const out=$('trackingOutput')
-  out.innerHTML=''
-  const x=await request('track',formData(e.target))
-  if(!x)return
-  const matches=x.matches||[x]
-  out.innerHTML=matches.map(r=>`
-    <div class="card result7"><b>จัด${esc(r.k)} · ${esc(r.no)}</b> <span class="badge">${esc(r.status)}</span>
-      <h3>${esc(r.title)}</h3>${track61(r)}
-      ${r.missing?.length?`<div class="notice">กรุณาส่งเพิ่มเติม${r.missing.map(m=>'<p>• '+esc(m)+'</p>').join('')}</div>`:''}
-      <p class="pre">${esc(r.note)}</p>
-</div>`).join('')
+ e.preventDefault()
+ const form=e.target,out=$('trackingOutput'),ticket=String(Math.random()),data=formData(form)
+ out.dataset.ticket=ticket;out.setAttribute('aria-live','polite');out.textContent='กำลังตรวจสอบสถานะ…'
+ const x=await request('track',data)
+ if(out.dataset.ticket!==ticket)return
+ if(!x){out.textContent='ค้นหาไม่สำเร็จ กรุณาตรวจเลขใบสั่งแล้วลองอีกครั้ง';return}
+ const rows=x.matches||[x]
+ out.innerHTML=(rows.length>1?'<p>พบ '+rows.length+' ชุดงานที่ใช้เลขเดียวกัน</p>':'')+rows.map(trackPanel9).join('')+
+ (data.pass72&&!rows.some(r=>'title' in r)?'<p>รหัสไม่ตรงกับชุดงาน กรุณาตรวจสอบอีกครั้ง</p>':'')
+ if(out.getBoundingClientRect().top>innerHeight*.55)out.scrollIntoView({block:'start'})
 }
 function posterHTML61(x){
  let url=x.image||'';
@@ -24754,25 +24789,26 @@ function detail(id){
  <div class="rail7"><button class="light" onclick="historyBox('${id}')">ประวัติ</button><button class="light" onclick="trackingQR7(getJob('${id}'))">ลิงก์ติดตาม</button><button class="light" onclick="egpBox7(getJob('${id}'))">e-GP (ถ้ามี)</button>${r.signed7?`<button onclick="proof7(getJob('${id}'))">หลักฐานการเงิน</button>`:''}</div>
  <section class="card"><h3>เลขธุรการ</h3>${r.docs.map(d=>docCard(r,d,false)).join('')||'ไม่มีคำขอ'}</section>
      <details class="card">
-      <summary>การเผยแพร่ · ${r.visibility==='full'?'รายละเอียดงาน':r.visibility==='details'?'สถานะและเอกสาร':r.visibility==='status'?'สถานะเท่านั้น':'ปิดอยู่'}</summary>
+      <summary>การเผยแพร่ · ${r.visibility==='full'?'รายละเอียดงาน':r.visibility==='details'?'สถานะและเอกสาร':r.visibility==='status'?'สถานะ':'ปิดอยู่'}</summary>
       <form onsubmit="publishJob(event,'${id}')">
         <select name="visibility">
           <option value="off">ปิดการติดตาม</option>
           <option value="status"
             ${r.visibility==='status'?'selected':''}>
-            แสดงเฉพาะสถานะ
+            สถานะและคำชี้แจงสาธารณะ
           </option>
           <option value="details"
             ${r.visibility==='details'?'selected':''}>
             แสดงเอกสารที่ขาดเมื่อมีรหัส
           </option>
-          <option value="full" ${r.visibility==='full'?'selected':''}>เมื่อมีรหัส แสดงรายละเอียดงาน ยอดเงิน ร้านค้า กลุ่มงาน วันที่จ่าย โครงการ แหล่งเงิน วิธี และเอกสารที่ขาดแก่ทุกคนที่ค้นเลข</option>
+          <option value="full" ${r.visibility==='full'?'selected':''}>เมื่อมีรหัส แสดงรายละเอียดงาน ยอดเงิน ร้านค้า กลุ่มงาน วันที่จ่าย โครงการ แหล่งเงิน วิธี และเอกสารที่ขาด</option>
         </select>
         ${field('ชื่อรายการสำหรับผู้ถือรหัส',
           'publicTitle',r.publicTitle)}
         ${area('ข้อความสำหรับผู้ติดตาม',
           'publicNote',r.publicNote)}
-<p>หน้าสถิติแสดงยอดรวมเมื่อยืนยันจ่ายเงินเท่านั้น</p>        <button>บันทึกการเผยแพร่</button>
+<p>ทุกคนที่ทราบเลขใบสั่งจะเห็นข้อความด้านล่างเมื่อเปิดติดตาม ห้ามใส่ข้อมูลส่วนบุคคล</p>
+${area('คำชี้แจงสาธารณะ เช่น จัดซื้อโต๊ะเรียน • กรุณานำใบเสนอราคามาส่งที่ห้องพัสดุ','caption9',r.caption9||'')}        <button>บันทึกการเผยแพร่</button>
       </form>
     </details>
 
@@ -24849,7 +24885,8 @@ async function publishJob(e,id){
   e.preventDefault();
   const d=formData(e.target);
   if(d.visibility==='full'&&!confirm('ผู้ที่มีรหัสเฉพาะชุดจะเห็นรายละเอียดงานและยอดเงิน ตรวจข้อมูลส่วนบุคคลก่อนยืนยัน'))return
-  d.publicStats=false;
+  if(d.caption9&&d.visibility!=='off'&&!confirm('เผยแพร่ข้อความนี้แก่ผู้ค้นเลขใบสั่งทุกคน?\n'+d.caption9))return;
+  d.publicStats=!!getJob(id).publicStats;
   await jobAction(id,'publish',{data:d});
 }
 async function removeJob(id,act){
@@ -26340,7 +26377,7 @@ function canon61_(code){
 function track61(r){
  if(!r.info)return '<p class="muted">หากต้องการดูเพิ่มเติม ให้ใช้ QR เฉพาะชุดหรือขอรหัสจากพัสดุ ข้อมูลขึ้นกับสิทธิ์ที่กำหนด</p>'
  const z=r.info
- return '<div class="grid card61">'+[['จำนวนเงิน',money(z.money)+' บาท'],['กลุ่มงาน',z.group],['วันที่รับเอกสาร',dateTH(z.recv)],['วันที่ใบสั่ง'+r.k,dateTH(z.date)],['วิธีจัด'+r.k,z.method],['ร้านค้า / ผู้รับจ้าง',z.vendor],['โครงการ',z.project],['แหล่งเงิน',z.fund],['วันที่จ่ายเงิน',z.paid?dateTH(z.paid):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v||'—')+'</b></div>').join('')+'</div>'
+ return '<div class="grid card61">'+[['จำนวนเงิน',z.money==null||z.money===''?'—':money(z.money)+' บาท'],['กลุ่มงาน',z.group],['วันที่รับเอกสาร',dateTH(z.recv)],['วันที่ใบสั่ง'+r.k,dateTH(z.date)],['วิธีจัด'+esc(r.k),z.method],['ร้านค้า / ผู้รับจ้าง',z.vendor],['โครงการ',z.project],['แหล่งเงิน',z.fund],['วันที่จ่ายเงิน',z.paid?dateTH(z.paid):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v||'—')+'</b></div>').join('')+'</div>'
 }
 async function batchBox61(kind,id){
  const job=id?getJob(id):null
