@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>e-PAS SPK | ระบบบริหารงานพัสดุและทรัพย์สินอิเล็กทรอนิกส์</title>
+<title>e-PAS SPK | ระบบบริหารและติดตามงานพัสดุออนไลน์</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -23847,12 +23847,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 /***/ })
 /******/ ])["default"];
 });
-</script></head>
+</script><style>
+.head9{background:linear-gradient(112deg,#102b69,#235cdc);color:white;border-radius:22px;padding:26px;margin-bottom:18px}.head9 h1,.head9 small{color:white}.head9 button,.kn9{display:inline-block;background:white;color:#1545af;border-radius:12px;padding:11px 15px;text-decoration:none;margin:4px 0}.head9 button:hover,.kn9:hover{background:#eff6ff;color:#143994}#cards9{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr))}.task9{margin:0;overflow-wrap:anywhere;animation:rise9 .22s ease-out}.task9 progress{width:100%;height:8px;accent-color:#215beb;margin:18px 0}.steps9{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.steps9 button{text-align:left}.task9:hover{box-shadow:0 9px 24px #15378015;transform:translateY(-2px)}@keyframes rise9{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.task9{animation:none}}
+</style></head>
 <body>
 <aside id="side">
   <button class="light small" style="float:right" onclick="$('side').classList.remove('open')" id="closeSide">✕</button><div class="brand">
     e-PAS SPK
-    <small>พัสดุและทรัพย์สิน • V8.2 RC1</small>
+    <small>ติดตามงานพัสดุ • V9.0 RC1</small>
   </div><label>ขนาดตัวอักษร<select id="zoom72" onchange="text72(this.value)"><option value="100">ปกติ</option><option value="110">ใหญ่</option><option value="125">ใหญ่มาก</option></select></label>
   <div id="skin61"><button id="fold61" type="button" title="พับหรือขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button><select id="theme61" aria-label="ธีม" onchange="theme61()"><option value="ocean">น้ำเงิน</option><option value="emerald">เขียวมรกต</option><option value="violet">ม่วง</option><option value="dark">โหมดมืด</option><option value="system">ตามอุปกรณ์</option></select></div><nav id="nav"></nav>
 </aside>
@@ -23950,20 +23952,7 @@ const roles = {
   pending:'รออนุมัติ',
   blocked:'ระงับบัญชี'
 };
-const steps = [
-  'รอตรวจสอบข้อมูลเดิม',
-  'รับเอกสารแล้ว',
-  'ตรวจสอบเอกสาร',
-  'จัดทำรายงานขอซื้อ/ขอจ้าง',
-  'การเสนอราคาจากร้านค้า',
-  'รอ ผอ. อนุมัติ',
-  'ผอ. อนุมัติแล้ว',
-  'ดำเนินการสั่งซื้อ/จ้าง',
-  'รอพัสดุมาส่ง',
-  'รอตรวจรับ',
-  'ตรวจรับเสร็จ',
-  'เบิกพัสดุแล้ว'
-];
+const steps = ["รอตรวจสอบข้อมูลเดิม", "รับเอกสารแล้ว", "ตรวจสอบเอกสาร", "จัดทำเอกสาร", "จัดทำเอกสาร", "รออนุมัติ", "รออนุมัติ", "ดำเนินการจัดซื้อ/จ้าง", "ดำเนินการจัดซื้อ/จ้าง", "ดำเนินการจัดซื้อ/จ้าง", "ตรวจรับและเบิกพัสดุ", "ตรวจรับและเบิกพัสดุ"];
 const methods = [
   'วิธีเฉพาะเจาะจง',
   'วิธีคัดเลือก',
@@ -24043,7 +24032,7 @@ function active(){
 }
 function getStatus(r){
   if(r.state) return r.state;
-  if(r.paidDate) return 'จ่ายเงินเรียบร้อย';
+  if(r.paidDate) return r.signed7?'เสร็จสิ้น':'จ่ายแล้วตามข้อมูลเดิม';
   if(r.received) return 'การเงินรับเอกสารแล้ว';
   if(r.sent) return 'ส่งการเงินแล้ว';
   if(r.returned) return 'การเงินส่งคืนแก้ไข';
@@ -24263,7 +24252,7 @@ function render(){
         ['projects','📁 โครงการและงบประมาณ'],
         ['reports','📊 รายงานสรุป'],
         ['manageNews','📢 จัดการประกาศ'],
-        ['manageFiles','📥 แบบฟอร์ม']
+        ['manageFiles','📥 จัดการดาวน์โหลด']
       );
     }
     if(admin()){
@@ -24285,17 +24274,21 @@ function render(){
     
     if(admin())menus.push(['control','⚙ เวอร์ชันและสิทธิ์'])
   }
-  extend7(menus);if(!menus.some(m=>m[0]===page)){
-    page=menus[0][0];
-  }
-  const groups=[['ภาพรวม',['home','dashboard','dashboard72','work71','track']],['การแจ้งเตือน',['inbox','phone71']],['จัดซื้อจัดจ้าง',['buy','hire','docs6','special6','people6','tracking','requests','vendors','withdrawals']],...groups7(),['วัสดุและทรัพย์สิน',['supply','asset','inspect','scan51','damage']],['ประสานงาน',['office','finance','ai']],['งบประมาณและรายงาน',['projects','reports','quarter','stats','publicProjects']],['ประชาสัมพันธ์',['news','files','manageNews','manageFiles']],['ผู้ดูแลระบบ',['alerts','approval','users','control']]]
+  const allowed9=['home','track','stats','news','files','dashboard','requests','office','finance','projects','manageNews','manageFiles','alerts','approval','users','inbox','control','phone71','bin7','admin7']
+  extend7(menus)
+  for(let i=menus.length-1;i>=0;i--)if(!allowed9.includes(menus[i][0]))menus.splice(i,1)
+  if(proc())menus.push(['mine9','งานของฉัน'],['done9','งานเสร็จสิ้น'],['reports9','สถิติ'])
+  if(!menus.some(m=>m[0]===page))page=menus[0][0]
+  const groups=[['ภาพรวม',['home','dashboard','track','stats']],['งานพัสดุ',['mine9','requests','done9']],['ประสานงาน',['office','finance','inbox','phone71']],['สถิติและโครงการ',['reports9','projects']],['ประชาสัมพันธ์',['news','files','manageNews','manageFiles']],['ตั้งค่า',['alerts','users','approval','bin7','control','admin7']]]
+
   $('nav').innerHTML=groups.map(([title,ids])=>{
    const entries=menus.filter(m=>ids.includes(m[0]))
    return entries.length?'<div class="group5">'+title+'</div>'+entries.map(([k,l])=>'<button class="'+(page===k?'active':'')+'" onclick="go(\''+k+'\')">'+l+'</button>').join(''):''
   }).join('')+(user?'':`
     <button onclick="loginBox()">🔐 เจ้าหน้าที่</button>
   `);
-  if(user?.role==='owner')$('nav').insertAdjacentHTML('beforeend','<button onclick="edit61()">📷 รูปโปรไฟล์ผู้พัฒนา</button>');
+  if(proc())$('nav').insertAdjacentHTML('afterbegin','<button onclick="window.open(\'https://krunotalone.com/p/sx2vfd3bf5k6mzt3/app#/\',\'_blank\',\'noopener,noreferrer\')">เปิด KruNotAlone ↗</button>')
+  if(user?.role==='owner')$('nav').insertAdjacentHTML('beforeend','<button onclick="logo9()">โลโก้เว็บไซต์</button><button onclick="edit61()">📷 รูปโปรไฟล์ผู้พัฒนา</button>');
   for(const [i,b] of [...$('nav').querySelectorAll('button')].entries()){
    const key=b.getAttribute('onclick').split("'")[1]
    b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)
@@ -24305,13 +24298,13 @@ function render(){
   $('search6').hidden=!user
   decorate7();
   const pages={...pages7,
-    docs6:()=>docs6(preselect6),special6,people6:persons7,quarter:quarter5,home:homePage,
+    home:homePage,
     track:trackPage,
     stats:()=>summary7(true),
     publicProjects:()=>summary7(true),
     news:()=>publicContent('news'),
     files:()=>publicContent('files'),
-    dashboard:dashboard,
+    dashboard:board9,mine9:board9,done9:board9,reports9:reports9,
     buy:()=>registerPage('ซื้อ'),
     hire:()=>registerPage('จ้าง'),
     tracking:()=>registerPage(''),
@@ -24347,7 +24340,7 @@ function homePage(){
   const hires=rows.filter(r=>r.k==='จ้าง');
   $('content').innerHTML=`
     <div class="hero">
-      <h1>e-PAS SPK</h1><strong>ระบบบริหารงานพัสดุและทรัพย์สินอิเล็กทรอนิกส์</strong>
+      <h1>e-PAS SPK</h1><strong>ระบบบริหารและติดตามงานพัสดุออนไลน์</strong>
       <p>ติดตามความคืบหน้าการจัดซื้อจัดจ้างของโรงเรียน</p>
       ${trackForm()}
     </div>
@@ -24638,87 +24631,7 @@ function drawJobs(k){
     <strong>รวม ${rows.length} รายการ ${money(total(rows))} บาท</strong>
     ${jobTable(rows)}`;paginate7($("jobResult"));
 }
-function editJob(id,k='ซื้อ',special=false){
-  const r=id?getJob(id):(copy7||{});copy7=null;
-  k=r.k||k;
-  show((id?'แก้ไข':'เพิ่ม')+'รายการจัด'+k,`
-    <form onsubmit="saveJob(event,'${id}')">
-      <input type="hidden" name="k" value="${k}">
-      <div class="grid">
-        ${field('ปีงบประมาณ','y',r.y||fy(),'number','required')}
-        ${field('เลขที่ใบสั่ง'+k+' เว้นว่างเพื่อใช้เลขที่ลบแล้วก่อนรันต่อ','n',r.n||'','number','min="1"')}
-        ${field('วันที่รับเอกสาร','recv',r.recv,'date')}
-        ${field('เวลารับเอกสาร','recvTime',r.recvTime,'time')}
-        ${field('วันที่ใบสั่ง'+k,'date',r.date,'date')}
-        ${field('เวลาใบสั่ง'+k,'dateTime',r.dateTime,'time')}
-        ${field('กลุ่มงาน','group',r.group)}
-        ${field('รหัสโครงการ e-GP','egp',r.egp)}
-        ${field('ผู้ขอซื้อ / จ้าง','applicant7',r.applicant7)}
-        ${field('ผู้รับผิดชอบโครงการ','manager7',r.manager7)}
-        ${field('ผู้จัดทำคุณลักษณะ','chair7',r.chair7)}
-        ${field('ผู้ตรวจรับ / ประธานตรวจรับ','checker7',r.checker7)}
-        ${field('ประธานกำหนดราคากลาง','priceChair7',r.priceChair7)}
-        <div class="full">
-          <label>ชื่อเรื่อง *</label>
-          <textarea name="item" required>${esc(r.item)}</textarea>
-        </div>
-        ${selectField('วิธีจัดซื้อจัดจ้าง','method',
-          methods,r.method||methods[0])}
-        ${field('ร้านค้า / ผู้รับจ้าง','vendor',r.vendor,
-          'text','list="vendorList"')}
-        <datalist id="vendorList">
-          ${user.vendors.map(v=>`
-            <option value="${esc(v)}"></option>`).join('')}
-        </datalist>
-        ${field('จำนวนเงิน','money',r.money||'',
-          'number','min="0" step="0.01"')}
-        ${k==='จ้าง'?field('อากรแสตมป์','stamp',r.stamp):''}
-        <div class="full">
-          <label>โครงการและแหล่งเงิน</label>
-          <select name="project">
-            <option value="">ยังไม่ระบุ</option>
-            ${user.projects.map(p=>`
-              <option value="${p.id}"
-                ${r.project===p.id?'selected':''}>
-                ${esc(p.title)} • ${esc(p.fund)} • ${p.year}
-              </option>`).join('')}
-          </select>
-        </div>
-        ${area('หมายเหตุภายใน','note',r.note)}
-        ${field('วันที่อ้างอิงรายไตรมาส','refdate',r.refdate,'date')}
-        ${field('เลขที่เอกสารอ้างอิง','ref',r.ref)}
-        <div class="full">
-          <label>เหตุผลสนับสนุนรายไตรมาส</label>
-          <select name="code">
-            <option value="">ยังไม่ระบุ</option>
-            ${Object.entries(reasons).map(([key,value])=>`
-              <option value="${key}"
-                ${String(r.code)===key?'selected':''}>
-                ข้อ ${key} ${esc(value)}
-              </option>`).join('')}
-          </select>
-        </div>
-      </div>
-      ${!id?'<p class="notice"><label><input type="checkbox" name="share71" value="yes"> เปิดรายละเอียดให้ผู้มีรหัสเฉพาะชุดดูได้ รวมถึงชื่อเรื่อง ยอดเงิน ร้านค้า กลุ่มงานและเอกสารที่ขาด</label>หากไม่เลือกจะแสดงเฉพาะสถานะ</p>':''}
-      ${jobExtra71(r,id)}      <label><input name="w119" type="checkbox" ${r.w119||special?'checked':''}> งานตาม ว 119</label>
-      <div class="card"><div class="between"><b>รายการสินค้า / บริการ</b><button type="button" class="blue" onclick="line6()">＋ เพิ่มบรรทัด</button></div>
-      ${products71()}      <div id="lines6" oninput="sum6()"></div><div class="between"><span id="sum6"></span><button class="light small" type="button" onclick="if(read6().length)this.form.elements.money.value=sum6().toFixed(2)">ใช้ยอดรวมนี้</button></div></div>
-      <button style="margin-top:18px">บันทึกข้อมูล</button>
-    </form>`);
-  $('modalBody').querySelector('form').dataset.key7=crypto.randomUUID();(r.lines6||[]).forEach(line6);sum6();(r.members71||[]).forEach(member71)
-}
-async function saveJob(e,id){
-  e.preventDefault();
-  const r=id?getJob(id):null;
-  const data=formData(e.target);data.lines6=read6();data.w119=!!data.w119;data.members71=[...$('members71').children].map(el=>{const [type,role,full]=[...el.querySelectorAll('input')].map(x=>x.value.trim());return {type,role,full}}).filter(x=>x.full)
-  if(data.lines6.length&&sum6()!==Number(data.money)&&!confirm('ยอดสินค้าต่างจากยอดทะเบียน ยืนยันเก็บยอดทะเบียนเดิมไว้ก่อนหรือไม่?'))return
-  if(!validate7(data,id))return;
-  await update('save',{
-    key7:e.target.dataset.key7,id:id,
-    v:r?.v||0,
-    data
-  });
-}
+
 async function jobAction(id,act,data={},open=true){
   const r=getJob(id);
   if(!r) return;
@@ -24728,78 +24641,60 @@ async function jobAction(id,act,data={},open=true){
     v:r.v
   },open?id:'');
 }
+const flow9=[1,2,3,5,7,11]
+function stage9(r){return r.signed7&&r.paidDate?8:r.sent?7:[0,1,2,3,3,4,4,5,5,5,5,6][r.step]||0}
+function search6(q){
+ q=q.trim().toLowerCase();if(!q)return
+ const rows=proc()?active().filter(r=>[r.no,r.item].some(t=>String(t||'').toLowerCase().includes(q))):[]
+ const buttons=[...document.querySelectorAll('#nav button')]
+ show('ค้นหา',buttons.map((b,i)=>b.textContent.toLowerCase().includes(q)?'<button data-menu="'+i+'">'+esc(b.textContent)+'</button>':'').join('')+rows.map((r,i)=>'<p><button class="light" data-task="'+i+'">'+esc(r.k+' '+r.no+' • '+r.item)+'</button></p>').join('')||'ไม่พบรายการ')
+ document.querySelectorAll('#modalBody [data-menu]').forEach(b=>b.onclick=()=>{closeModal();buttons[b.dataset.menu].click()})
+ document.querySelectorAll('#modalBody [data-task]').forEach(b=>b.onclick=()=>detail(rows[b.dataset.task].id))
+}
+function board9(){
+ const all=active(),rows=all.filter(x=>page==='mine9'?x.assignee71===user.uid:page==='done9'?stage9(x)===8:stage9(x)!==8)
+ $('content').innerHTML=`<div class="head9"><small>e-PAS SPK　 /　 V9.0</small><h1>${page==='mine9'?'งานของฉัน':page==='done9'?'งานเสร็จสิ้น':'ศูนย์ติดตามงาน'}</h1>
+ <button onclick="editJob('')">＋ สร้างชุดงาน</button> <a class="kn9" href="https://krunotalone.com/p/sx2vfd3bf5k6mzt3/app#/" target="_blank" rel="noopener noreferrer">เปิด KruNotAlone ↗</a></div>
+ <div class="stats">${[['ทั้งหมด',all.length],['งานพัสดุ',all.filter(x=>stage9(x)<7).length],['รอการเงิน',all.filter(x=>stage9(x)===7).length],['เสร็จสิ้น',all.filter(x=>stage9(x)===8).length]].map(([name,v])=>stat(name,v,'ชุด')).join('')}</div>
+ <div class="filters"><input id="query9" placeholder="ค้นหารหัส ชื่องาน โครงการ หรือเจ้าหน้าที่"><select id="kind9"><option value="">ทุกประเภท</option><option>ซื้อ</option><option>จ้าง</option></select></div>
+ <div id="cards9"></div>`
+ function draw(){
+ const query=$('query9').value.toLowerCase().trim(),kind=$('kind9').value
+ $('cards9').innerHTML=rows.slice().sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).map(r=>{
+ const who=user.team71.find(t=>t.id===r.assignee71)?.full||'ยังไม่มอบหมาย',project=user.projects.find(p=>p.id===r.project)?.title||'ยังไม่ระบุโครงการ',n=stage9(r)
+ if(kind&&r.k!==kind||![r.no,r.item,who,project].join(' ').toLowerCase().includes(query))return ''
+ return `<article class="card task9"><div class="between"><strong>จัด${esc(r.k)} · ${esc(r.no)}</strong><span class="badge">${n}/8　${esc(getStatus(r))}</span></div><h3>${esc(r.item)}</h3><div>${esc(project)} · ${esc(who)}</div><progress max="8" value="${n}"></progress><div class="between"><b>${money(r.money)} บาท</b><button onclick="detail('${r.id}')">${n>=7?'ดูงาน':'อัปเดตงาน'} →</button></div></article>`
+ }).join('')||'<p class=card>ไม่มีงานในรายการนี้</p>'
+ }
+ $('query9').oninput=$('kind9').onchange=draw;draw()
+}
+function editJob(id='',k='ซื้อ'){
+ const r=id?getJob(id):{}
+ if(!r||r.sent||r.signed7)return
+ show(id?'แก้ไขชุดงาน':'สร้างชุดงาน',`<form id="quick9"><div class="grid"><div><label>ประเภท</label><select name="k" ${id?'disabled':''}><option>ซื้อ</option><option>จ้าง</option></select></div>
+ ${field('รหัสงาน • เว้นว่างเพื่อออกเลขอัตโนมัติ','code9',r.no||'','text','placeholder="031/2570"')}
+ ${field('ชื่องาน','item',r.item||'','text','required maxlength="1000"')}${field('จำนวนเงิน (บาท)','money',r.money??'','number','min="0" step="0.01"')}
+ <div><label>โครงการ</label><select name="project"><option value="">ยังไม่ระบุ</option>${user.projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.year)+'</option>').join('')}</select></div>
+ <div><label>เจ้าหน้าที่รับผิดชอบ</label>${teamBox71(id?r.assignee71:user.uid,'assignee71')}</div></div><p>ปีงบประมาณเริ่มต้น ${fy()}</p><button>บันทึก</button></form>`)
+ const f=$('quick9');f.elements.k.value=r.k||k;f.elements.project.value=r.project||''
+ if(id&&!admin())f.elements.assignee71.disabled=true
+ f.onsubmit=async e=>{
+ e.preventDefault();const d=formData(f),m=d.code9.trim().match(/^([0-9]+)\/(25[0-9]{2}|26[0-9]{2})$/)
+ if(d.code9.trim()&&(!m||!+m[1]))return alert('ระบุรหัส เช่น 031/2570')
+ await update('save',{id,v:r.v||0,data:{...d,k:r.k||d.k,n:m?+m[1]:r.n,y:m?+m[2]:r.y||fy(),money:d.money||0,quick9:true}})
+ }
+}
 function detail(id){
-  const r=getJob(id);
-  if(!r) return;
-  let html=`${actions7(r)}
-    <div class="card">
-      <div class="between">
-        <h3>${esc(r.item)}</h3>
-        <span class="badge">${esc(getStatus(r))}</span>
-      </div>
-      <p>เลขที่ ${esc(r.no)} • ${esc(r.group)}</p>
-      <p>${esc(r.vendor)} • ${money(r.money)} บาท</p>
-      <p>${esc(r.method)}</p>
-      <button class="light" onclick="batchBox61('asset','${id}')">นำเข้าวัสดุ / ครุภัณฑ์</button>
-      <button onclick="closeModal();page='docs6';renderDocs6('${id}')">จัดทำเอกสาร · ${r.lines6?.length||0} รายการย่อย</button>
-      <div class="row">
-        <button class="blue" onclick="editJob('${id}')">
-          แก้ไขข้อมูล
-        </button>
-        <button class="light" onclick="requestBox('${id}')">
-          + ขอเลข
-        </button>
-        <button class="gray" onclick="historyBox('${id}')">
-          ประวัติ
-        </button>
-      </div>
-    </div>`;
-  html+=`
-    <section class="card stage">
-      <div class="between"><h3>อัปเดตสถานะ</h3><span class="badge">${esc(getStatus(r))}</span></div>
-      ${r.returned?'<p class="notice">การเงินส่งคืน '+esc(r.returned)+'</p>':''}
-      ${r.legacy?'<p class="notice">ข้อมูลเดิม V3 โปรดเลือกขั้นที่ดำเนินการจริง</p>':''}
-      ${r.sent?'<p>ส่งงานถึงการเงินแล้ว แก้รายละเอียดเพิ่มเติมด้านล่างได้</p>':`
-      <form onsubmit="jump(event,'${id}')">
-        <input name="step" type="hidden" value="${r.step||''}">
-        <div class="choice">${steps.slice(1).map((label,i)=>`
-          <button type="button" class="${i+1===r.step?'chosen':''}" onclick="chooseStep(this,${i+1})">${i+1}. ${esc(label)}</button>`).join('')}</div>
-        <div class="row"><input type="date" aria-label="วันที่สถานะ ถ้าเว้นไว้จะใช้ค่าเดิม" name="date">
-        <input name="note" placeholder="หมายเหตุภายใน (ถ้ามี)">
-        <button>อัปเดตสถานะ</button></div>
-        <small>เลือกข้ามหรือย้อนขั้นได้ วันที่เว้นได้ ระบบจะเก็บวันที่เดิมไว้</small>
-      </form>`}
-    </section>
-    ${r.step===11&&!r.sent?`<form class="card" onsubmit="sendFinance(event,'${id}')">
-      ${field('วันที่ส่งการเงิน','date','','date')}
-      <button style="margin-top:10px">ส่งการเงินเฉพาะข้อมูล</button><button type="button" class="light" onclick="closeModal();preselect6='${id}';go('docs6');preselect6=''">เปิดคลังเพื่อแนบเอกสาร</button></form>`:''}
-    <details class="card">
-      <summary>ข้อมูลเพิ่มเติม · เอกสารที่ขาด ร้านค้า วันที่ และหมายเหตุ</summary>
-      <form onsubmit="subJob(event,'${id}','extras')">
-      ${area('เอกสารขาด บรรทัดละรายการ ล้างเมื่อได้รับครบ','missing',(r.missing||[]).join('\n'))}
-      ${area('ข้อความสำหรับผู้ติดตาม','publicNote',r.publicNote)}
-      <p class="muted">เปิดโหมดแสดงเอกสารที่ขาดในเมนูเผยแพร่ด้านล่างก่อน ผู้ค้นหาจึงจะเห็นข้อมูลสองช่องนี้</p>
-      ${selectField('สถานะร้านค้า','quote',['',...quotes],r.quote)}
-      ${area('หมายเหตุภายใน','statusNote',r.statusNote)}
-      <div class="grid">${steps.slice(1).map((v,i)=>field((i+1)+'. '+v,'day'+(i+1),r.dates?.[i+1],'date')).join('')}</div>
-      <button style="margin-top:14px">บันทึกข้อมูลเพิ่มเติม</button>
-      </form>
-    </details>
-    <details class="card">
-      <summary>ผู้เบิกและหน่วยงาน · ${r.withdrawals.length} รายการ</summary>
-      ${r.withdrawals.map(w=>`<p>${esc(w.name)} · ${esc(w.unit)} · ${esc(w.quantity)} · ${dateTH(w.date)}</p>`).join('')}
-      <form onsubmit="subJob(event,'${id}','withdraw')"><div class="grid">
-      ${field('ผู้เบิก / ผู้รับมอบ','name')}${field('กลุ่มงาน / กลุ่มสาระ','unit')}
-      ${field('สถานที่','location')}${field('จำนวนและหน่วย','quantity')}
-      ${field('วันที่เบิก','date','','date')}${area('หมายเหตุ','note')}</div>
-      <button>เพิ่มการเบิก</button></form>
-    </details>
-    <div class="card">
-      <h3>เลขเอกสารประจำชุด</h3>
-      ${r.docs.map(d=>docCard(r,d,false)).join('')||
-        '<p class="muted">ยังไม่มีการขอเลข</p>'}
-    </div>
-    <details class="card">
+ const r=getJob(id);if(!r||!proc())return
+ const n=stage9(r),edit=!r.sent&&!r.signed7&&!r.state
+ let html=`<div class="card"><h3>${esc(r.item)}</h3><b>${money(r.money)} บาท</b> · ${esc(getStatus(r))}${r.returned?'<p class=notice>'+esc(r.returned)+'</p>':''}</div>
+ ${edit?`<div class="steps9">${flow9.map((v,i)=>'<button class="'+(n===i+1?'':'light')+'" onclick="jobAction(\''+id+'\',\'jump\',{step:'+v+'})">'+(i+1)+' · '+steps[v]+'</button>').join('')}</div>
+ <p><button onclick="editJob('${id}')">แก้ไขงาน</button> <button onclick="requestBox('${id}')">ขอเลขธุรการ</button></p>
+ ${r.step===11?`<form class="card" onsubmit="sendFinance(event,'${id}')">${field('วันที่ส่งการเงิน','date','','date')}<button>ส่งการเงิน</button></form>`:''}
+ <details class="card"><summary>เอกสารที่ขาดและหมายเหตุ</summary><form onsubmit="subJob(event,'${id}','extras')">${area('เอกสารที่ขาด','missing',(r.missing||[]).join('\n'))}${area('แจ้งผู้ติดตาม','publicNote',r.publicNote)}${area('หมายเหตุภายใน','statusNote',r.statusNote)}<button>บันทึก</button></form></details>`:''}
+ <div class="rail7"><button class="light" onclick="historyBox('${id}')">ประวัติ</button><button class="light" onclick="trackingQR7(getJob('${id}'))">ลิงก์ติดตาม</button><button class="light" onclick="egpBox7(getJob('${id}'))">e-GP (ถ้ามี)</button>${r.signed7?`<button onclick="proof7(getJob('${id}'))">หลักฐานการเงิน</button>`:''}</div>
+ <section class="card"><h3>เลขธุรการ</h3>${r.docs.map(d=>docCard(r,d,false)).join('')||'ไม่มีคำขอ'}</section>
+     <details class="card">
       <summary>การเผยแพร่ · ${r.visibility==='full'?'รายละเอียดงาน':r.visibility==='details'?'สถานะและเอกสาร':r.visibility==='status'?'สถานะเท่านั้น':'ปิดอยู่'}</summary>
       <form onsubmit="publishJob(event,'${id}')">
         <select name="visibility">
@@ -24821,24 +24716,56 @@ function detail(id){
 <p>หน้าสถิติแสดงยอดรวมเมื่อยืนยันจ่ายเงินเท่านั้น</p>        <button>บันทึกการเผยแพร่</button>
       </form>
     </details>
-    ${r.sent?`
-      <div class="card">
-        <h3>ข้อมูลการเงิน</h3>
-        <p>วันที่ส่ง ${dateTH(r.sentDate)}</p>
-        <p>วันที่รับ ${dateTH(r.receiveDate)}</p>
-        <p>ผู้รับ ${esc(r.receiver)}</p>
-        <p>วันที่จ่าย ${dateTH(r.paidDate)}</p>
-      </div>`:''}
-    <div class="row">
-      <button class="warning" onclick="removeJob('${id}','cancel')">
-        ยกเลิกงาน
-      </button>
-      <button class="danger" onclick="removeJob('${id}','delete')">
-        ${admin()?'ลบรายการ':'ขออนุมัติลบ'}
-      </button>
-    </div>`;
-  show('แฟ้มงาน '+r.no,html);
+
+ ${edit?`<button class="danger" onclick="removeJob('${id}','delete')">ลบงาน</button>`:''}`
+ show('จัด'+r.k+' · '+r.no,html)
 }
+async function manual9(){const x=await api5('backup7',{});if(x)show('สำรองด้วยตนเอง','<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/'+encodeURIComponent(x.id)+'">เปิดโฟลเดอร์สำรอง</a>')}
+async function policyBox72(){
+ const v=await api5('retention72',{});if(!v)return
+ show('สำรองข้อมูลรายวัน',`<p>${!v.scheduled?'ยังไม่ตั้งเวลา':v.pause?'หยุดอยู่':'ตั้งเวลาแล้ว'} · ${v.prune?'หมุนเวียน '+v.keep+' ชุด':'ยังไม่เปิดหมุนเวียน'}</p>
+ <form id="schedule9"><div class="grid">${field('เก็บ 2–10 ชุด','keep',v.keep,'number','required min=2 max=10')}${field('ช่วงชั่วโมงที่เริ่ม (ไทย 0–23)','hour',v.hour,'number','required min=0 max=23')}</div>
+ <p>เมื่อเปิด ระบบจะย้ายชุดอัตโนมัติที่เกินจำนวนไปถังขยะในรอบถัดไป รวมชุด AUTO72 เดิม สำเนาทำเองยังอยู่</p><button>เปิดและตั้งเวลา</button> <button type="button" class="light" id="pause9">หยุด</button></form>
+ <h3>ชุดอัตโนมัติที่ลงทะเบียนไว้ ${v.list.length} ชุด</h3>${v.list.map(x=>'<p>'+esc(x.name)+' · '+(x.bytes==null?'ไม่ทราบขนาด':(x.bytes/1048576).toFixed(2)+' MB')+'</p>').join('')}
+ <h3>ประวัติรอบล่าสุด</h3>${v.log.map(x=>'<p>'+esc(x.at+' · '+x.status)+'</p>').join('')}`)
+ $('schedule9').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);if(confirm('เปิดหมุนเวียนเก็บ '+d.keep+' ชุด รวมถึงชุดอัตโนมัติเดิม?')&&await api5('retention72',{keep:+d.keep,hour:+d.hour,pause:false,confirm:true}))policyBox72()}
+ $('pause9').onclick=async()=>{if(await api5('retention72',{pause:true}))policyBox72()}
+}
+function paint9(data){
+ if(!data)return
+ const url='data:image/jpeg;base64,'+data,host=document.querySelector('.brand')
+ let pic=host.querySelector('img')||document.createElement('img');pic.width=44;pic.alt='โลโก้';pic.src=url;host.prepend(pic)
+ let icon=document.querySelector('link[rel="icon"]')||document.createElement('link');icon.rel='icon';icon.href=url;document.head.append(icon)
+}
+function logo9(){
+ show('อัปเดตโลโก้เว็บไซต์','<p>เลือก JPG, PNG หรือ WebP ระบบจะย่อและวางบนพื้นขาว</p><input type=file id=file9 accept="image/jpeg,image/png,image/webp"><canvas id=pic9 width=128 height=128></canvas><button id=upload9 disabled>บันทึกโลโก้</button>')
+ let jpg=''
+ $('file9').onchange=async e=>{
+ $('upload9').disabled=true
+ try{
+ const f=e.target.files[0];if(!f||f.size>15000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error()
+ const pic=await createImageBitmap(f),c=$('pic9'),ctx=c.getContext('2d'),s=128/Math.max(pic.width,pic.height)
+ ctx.fillStyle='white';ctx.fillRect(0,0,128,128);ctx.drawImage(pic,(128-pic.width*s)/2,(128-pic.height*s)/2,pic.width*s,pic.height*s);pic.close()
+ for(let q=.92;q>.05;q-=.1){jpg=c.toDataURL('image/jpeg',q).split(',')[1];if(jpg.length<=8100)break}
+ if(jpg.length>8100)throw Error()
+ $('upload9').disabled=false
+ }catch{alert('อ่านรูปไม่ได้ กรุณาใช้ภาพขนาดเล็กกว่า 15 MB')}
+ }
+ $('upload9').onclick=async()=>{if(await api5('logo9',{jpg})){gate.logo9=jpg;paint9(jpg);closeModal();notify('บันทึกโลโก้แล้ว')}}
+}
+function reports9(){
+ const a=active(),years=[...new Set(a.map(r=>String(r.y)))].sort().reverse()
+ $('content').innerHTML='<h1>สถิติการดำเนินงาน</h1><select id=year9><option value="">ทุกปีงบประมาณ</option>'+years.map(y=>'<option>'+esc(y)+'</option>').join('')+'</select><div id=result9></div>'
+ $('year9').onchange=()=>{
+ const rows=a.filter(r=>!$('year9').value||r.y==$('year9').value)
+ $('result9').innerHTML=['โครงการ','เจ้าหน้าที่'].map((label,i)=>{
+ const grouped=new Map()
+ for(const r of rows){let key=(i?r.assignee71:r.project)||'',set=grouped.get(key)||[];set.push(r);grouped.set(key,set)}
+ return '<h3>'+label+'</h3>'+tbl7([label,'จำนวนชุด','ยอดรวม','จ่ายแล้ว'],[...grouped].map(([k,rs])=>'<tr>'+td7([(i?user.team71.find(t=>t.id===k)?.full:user.projects.find(t=>t.id===k)?.title)||'ไม่ระบุ',rs.length,cash7(rs),cash7(rs.filter(r=>stage9(r)===8))])+'</tr>').join(''))
+ }).join('')
+ };$('year9').onchange()
+}
+
 async function legacySave(e,id){
   e.preventDefault();
   await jobAction(id,'legacy',formData(e.target));
@@ -25810,7 +25737,7 @@ function edit61(){
 async function gateCheck(){
  try{
  const x=await (await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({act:'gate5'})})).json()
- if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 8.2 RC1';return}
+ if(!x.ok||!x.data){$('banner5').textContent='ตรวจสอบการเผยแพร่ Apps Script 9.0 RC1';return}
  gate=x.data
  paint61(gate.credit61); brand7(gate.brand7)
  const msg=gate.start?'ปรับปรุงระบบ '+new Date(gate.start).toLocaleString('th-TH')+' ถึงประมาณ '+new Date(gate.end).toLocaleString('th-TH')+' • '+(gate.closed?'รอผู้ดูแลเปิดระบบ':'กรุณาบันทึกร่าง'):''
@@ -25913,7 +25840,7 @@ function inspect5(i){
 function quick5(i){const r=last5[i];if(confirm('พบและใช้งานปกติ '+r.code+' ยืนยันผล?'))save5('inspect5',{id:r.id,v:r.v,year:yr5,state:'ปกติ',docs:check5(r).docs||'ยังไม่ตรวจ',note:check5(r).note||''})}
 function camera5(){return scan51()}
 function control5(){
- $('content').innerHTML='<h2>จัดการระบบ • V8.2 RC1</h2><button onclick="devices51()">จัดการอุปกรณ์</button><div class="card"><h3>ปิดรับข้อมูล • เวลาไทย</h3><form id="schedule5" class="grid5">'+field('เริ่ม (เว้นไว้เพื่อปิดทันที)','start','','datetime-local')+field('คาดว่าจะเสร็จ','end','','datetime-local','required')+'<button>ตั้งเวลาปิดระบบ</button></form><p>เมื่อถึงกำหนด ระบบจะปิดต่อจนกว่าจะเปิดด้วยตนเอง</p><form id="release5">'+field('รุ่นที่ติดตั้งแล้ว','version','8.2 RC1')+area('ประกาศสิ่งที่เปลี่ยนแปลง','note','เพิ่มครุภัณฑ์และวัสดุหลายรายการ โอนจากใบสั่งซื้อ พิมพ์ทะเบียนคุม แสดงรายละเอียดติดตามตามสิทธิ์ และปรับหน้าล็อกอิน')+'<button>เปิดระบบและประกาศ 3 ครั้ง</button></form></div><div class="card"><form id="pat5">'+field('รูปแบบรหัส ใช้ {หมวด} {เลข} {ปี} หรือ {พ.ศ.}','pattern',user.pattern5)+'<button>บันทึกแบบเลข</button></form></div><div class="card"><h3>สิทธิ์ตรวจประจำปี</h3>เฉพาะผู้ได้รับแต่งตั้ง • ชื่อกลุ่มต้องตรงกับทะเบียน คั่นด้วยจุลภาค เว้นว่างเพื่อถอนสิทธิ์'+user.users.map((u,i)=>'<form class="row" onsubmit="event.preventDefault();save5(\'grant5\',{name:user.users['+i+'].name,scope:this.scope.value})">'+field(u.full,'scope',u.scope)+'<button>บันทึก</button></form>').join('')+'</div>'
+ $('content').innerHTML='<h2>จัดการระบบ • V9.0 RC1</h2><button onclick="devices51()">จัดการอุปกรณ์</button><div class="card"><h3>ปิดรับข้อมูล • เวลาไทย</h3><form id="schedule5" class="grid5">'+field('เริ่ม (เว้นไว้เพื่อปิดทันที)','start','','datetime-local')+field('คาดว่าจะเสร็จ','end','','datetime-local','required')+'<button>ตั้งเวลาปิดระบบ</button></form><p>เมื่อถึงกำหนด ระบบจะปิดต่อจนกว่าจะเปิดด้วยตนเอง</p><form id="release5">'+field('รุ่นที่ติดตั้งแล้ว','version','9.0 RC1')+area('ประกาศสิ่งที่เปลี่ยนแปลง','note','เพิ่มครุภัณฑ์และวัสดุหลายรายการ โอนจากใบสั่งซื้อ พิมพ์ทะเบียนคุม แสดงรายละเอียดติดตามตามสิทธิ์ และปรับหน้าล็อกอิน')+'<button>เปิดระบบและประกาศ 3 ครั้ง</button></form></div><div class="card"><form id="pat5">'+field('รูปแบบรหัส ใช้ {หมวด} {เลข} {ปี} หรือ {พ.ศ.}','pattern',user.pattern5)+'<button>บันทึกแบบเลข</button></form></div><div class="card"><h3>สิทธิ์ตรวจประจำปี</h3>เฉพาะผู้ได้รับแต่งตั้ง • ชื่อกลุ่มต้องตรงกับทะเบียน คั่นด้วยจุลภาค เว้นว่างเพื่อถอนสิทธิ์'+user.users.map((u,i)=>'<form class="row" onsubmit="event.preventDefault();save5(\'grant5\',{name:user.users['+i+'].name,scope:this.scope.value})">'+field(u.full,'scope',u.scope)+'<button>บันทึก</button></form>').join('')+'</div>'
  $('schedule5').onsubmit=e=>{e.preventDefault();let d=formData(e.target);if(confirm('ยืนยันปิดรับข้อมูลตามเวลา?'))save5('control5',{start:d.start?Date.parse(d.start+':00+07:00'):Date.now(),end:Date.parse(d.end+':00+07:00')})}
  $('release5').onsubmit=e=>{e.preventDefault();if(confirm('ตรวจรุ่นและสำรองข้อมูลแล้ว เปิดให้เจ้าหน้าที่ใช้งาน?'))save5('control5',{...formData(e.target),publish:true})}
  $('pat5').onsubmit=async e=>{e.preventDefault();if(await api5('pattern5',formData(e.target)))refresh()}
@@ -26290,7 +26217,7 @@ function quick51(i,box){
  
 let preselect6=''
 function renderDocs6(id){preselect6=id;render();preselect6=''}
-const icons6={dashboard:'layout-dashboard',buy:'shopping-cart',hire:'clipboard-list',tracking:'search',requests:'mail',quarter:'calendar-days',vendors:'store',withdrawals:'archive',asset:'monitor',inspect:'scan-line',scan51:'qr-code',supply:'package',docs6:'files',people6:'users',special6:'receipt',finance:'banknote',inbox:'inbox',projects:'wallet',office:'mail',reports:'chart-column',control:'settings',damage:'wrench',users:'user-cog',alerts:'bell',ai:'sparkles'}
+const icons6={manageFiles:"download",manageNews:"megaphone",alerts:"bell",files:"download",news:"megaphone",stats:"chart-column",bin7:"archive-restore",approval:"check",mine9:'user-check',done9:'circle-check',reports9:'chart-column',phone71:'smartphone',admin7:'settings',home:'house',track:'search',dashboard:'layout-dashboard',buy:'shopping-cart',hire:'clipboard-list',tracking:'search',requests:'mail',quarter:'calendar-days',vendors:'store',withdrawals:'archive',asset:'monitor',inspect:'scan-line',scan51:'qr-code',supply:'package',docs6:'files',people6:'users',special6:'receipt',finance:'banknote',inbox:'inbox',projects:'wallet',office:'mail',reports:'chart-column',control:'settings',damage:'wrench',users:'user-cog',alerts:'bell',ai:'sparkles'}
 function icon6(n){return '<i data-lucide="'+(icons6[n]||n)+'"></i>'}
 function tile6(n,label,desc,act,i){return '<button class="tile6" onclick="'+act+'"><span class="ico6 c'+i+'">'+icon6(n)+'</span><div><b>'+label+'</b><small>'+desc+'</small></div>'+icon6('chevron-right')+'</button>'}
 function dashboard(){
@@ -26337,14 +26264,9 @@ function person6(i){
  show('ข้อมูลบุคลากร','<form id=person6>'+field('ชื่อและนามสกุล','full',p.full||'','text','required')+field('ตำแหน่ง','position',p.position||'')+field('กลุ่มงาน','group',p.group||'')+'<button>บันทึก</button></form>')
  $('person6').onsubmit=async e=>{e.preventDefault();if(await api5('people5',{...formData(e.target),id:p.id,v:p.v,write:true})){closeModal();people6()}}
 }
-const forms6=['รายงานขอซื้อ / ขอจ้าง','คำสั่งแต่งตั้งผู้ตรวจรับ','ใบสั่งซื้อ / ใบสั่งจ้าง','ใบตรวจรับพัสดุ','ใบเบิกพัสดุ','รายงานขอความเห็นชอบ ว 119']
+
 const catalog8=[["งานซื้อ", "รายงานขอซื้อ", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "คำสั่งแต่งตั้งคณะกรรมการตรวจรับพัสดุ", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ใบเสนอราคา", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "รายงานผลการพิจารณา", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ประกาศผู้ชนะการเสนอราคา", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ใบสั่งซื้อ", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ใบส่งของ", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ใบตรวจรับพัสดุ", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "รายงานตรวจรับและขอเบิกจ่าย", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "งบหน้าหลักฐานการจ่ายเงิน", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "คำสั่งแต่งตั้งคณะกรรมการซื้อโดยวิธีเฉพาะเจาะจง", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ใบส่งมอบพัสดุ", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "หนังสือรับรองการหักภาษี ณ ที่จ่าย แบบ 4235", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ใบสำคัญรับเงิน", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "ทราบผลการตรวจรับและอนุมัติเบิกจ่าย", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "บันทึกหลักฐานการต่อรองราคา", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานซื้อ", "บันทึกขอส่งเอกสารเพื่อเบิกจ่าย", "ตรวจชื่อร้าน จำนวน ราคา ยอดรวม เทียบใบสั่งซื้อและใบตรวจรับ", 0], ["งานจ้าง / งานก่อสร้าง", "รายงานขอจ้าง", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "คำสั่งแต่งตั้งคณะกรรมการตรวจรับพัสดุ (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ใบเสนอราคา (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "รายงานผลการพิจารณา (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ประกาศผู้ชนะการเสนอราคา (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ใบสั่งจ้าง", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ใบส่งมอบงาน", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ใบตรวจรับพัสดุ (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "รายงานตรวจรับและขอเบิกจ่าย (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "งบหน้าหลักฐานการจ่ายเงิน", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "หนังสือรับรองการหักภาษี ณ ที่จ่าย แบบ 4235 (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ใบสำคัญรับเงิน (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "ทราบผลการตรวจรับและอนุมัติเบิกจ่าย (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["งานจ้าง / งานก่อสร้าง", "บันทึกหลักฐานการต่อรองราคา (งานจ้าง)", "แยกงวด กำหนดส่ง วันส่งจริง ยอดตรวจรับและยอดค้าง", 1], ["ขั้นเตรียมการ", "ขออนุมัติดำเนินงานโครงการ", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขออนุมัติรายละเอียดการสำรวจความต้องการ", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "สำรวจความต้องการใช้พัสดุ", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "แต่งตั้งผู้จัดทำร่างขอบเขตงาน", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "คำสั่งแต่งตั้งผู้จัดทำร่างขอบเขตงาน", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขอความเห็นชอบร่างขอบเขตงาน", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ร่างขอบเขตของงาน (TOR)", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขอบเขตของงาน (TOR) แบบละเอียด — ซื้อ", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขอบเขตของงาน (TOR) แบบละเอียด — จ้างทั่วไป", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขอบเขตของงาน (TOR) แบบละเอียด — จ้างก่อสร้าง", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขอบเขตของงาน (TOR) แบบละเอียด — เช่าอสังหาริมทรัพย์", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "ขอใช้ร่างขอบเขตงาน", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ขั้นเตรียมการ", "แบบ บก.06", "ตรวจปีงบ โครงการ แหล่งเงิน ผู้จัดทำและรุ่น TOR ที่อนุมัติ", 2], ["ว.804", "คำสั่งแต่งตั้งผู้จัดทำร่างขอบเขตของงาน (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.804", "ร่างขอบเขตของงาน (TOR) (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.804", "รายงานขอซื้อ (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.804", "รายงานสรุปผลการจัดซื้อ (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.804", "ใบรับรองการรับมอบพัสดุ (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.804", "งบหน้าหลักฐานการจ่ายเงิน (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.804", "บันทึกส่งเอกสารเบิกเงิน (ว.804)", "ตรวจหนังสือฉบับจริง วันมีผล เงื่อนไขและข้อยกเว้นก่อนตั้งกฎ", 3], ["ว.119", "รายงานขอความเห็นชอบ (ว.119)", "ตรวจประเภทค่าใช้จ่าย หลักฐานและกำหนดเวลาตามฉบับที่ใช้จริง", 4], ["ยืม–คืนพัสดุ", "ใบยืมพัสดุ", "ทดสอบคืนบางส่วน ทวงเฉพาะส่วนค้างและคงประวัติผู้ยืม", 5], ["ยืม–คืนพัสดุ", "หนังสือทวงคืนพัสดุ", "ทดสอบคืนบางส่วน ทวงเฉพาะส่วนค้างและคงประวัติผู้ยืม", 5], ["แผนการจัดซื้อจัดจ้าง", "บันทึกขอความเห็นชอบแผนการจัดซื้อจัดจ้าง", "เทียบวงเงินก่อนและหลังเปลี่ยนแผน เก็บประกาศเดิม", 6], ["แผนการจัดซื้อจัดจ้าง", "ประกาศเผยแพร่แผนการจัดซื้อจัดจ้าง", "เทียบวงเงินก่อนและหลังเปลี่ยนแผน เก็บประกาศเดิม", 6], ["แผนการจัดซื้อจัดจ้าง", "รายงานขอเปลี่ยนแปลงแผนการจัดซื้อจัดจ้าง", "เทียบวงเงินก่อนและหลังเปลี่ยนแผน เก็บประกาศเดิม", 6], ["แผนการจัดซื้อจัดจ้าง", "ประกาศแก้ไขแผนการจัดซื้อจัดจ้าง", "เทียบวงเงินก่อนและหลังเปลี่ยนแผน เก็บประกาศเดิม", 6], ["เอกสารประกอบอื่น", "สรุปขั้นตอนการดำเนินการจัดซื้อจัดจ้าง", "ตรวจเลขชุด เอกสารแนบ และผู้ลงนามตามบทบาท", 7], ["เอกสารประกอบอื่น", "บันทึกส่งเอกสารเบิกเงิน", "ตรวจเลขชุด เอกสารแนบ และผู้ลงนามตามบทบาท", 7], ["เอกสารประกอบอื่น", "คำรับรองการเปิดเผยความขัดแย้งทางผลประโยชน์", "ตรวจเลขชุด เอกสารแนบ และผู้ลงนามตามบทบาท", 7], ["หนังสือเรียน", "งบหน้าหลักฐานการจ่ายเงินค่าหนังสือเรียน", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "คำสั่งแต่งตั้งคณะกรรมการภาคี 4 ฝ่าย", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "ประมาณราคาจัดซื้อหนังสือเรียน", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "เสนอแต่งตั้งคณะกรรมการคัดเลือกหนังสือ", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "คำสั่งแต่งตั้งคณะกรรมการคัดเลือกหนังสือ", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "เสนอผลการคัดเลือกเข้าที่ประชุม", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "เอกสารแนบ บัญชีรายการหนังสือ", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "รายงานการประชุมภาคี 4 ฝ่าย", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["หนังสือเรียน", "มอบเจ้าหน้าที่ดำเนินการจัดซื้อ", "แยกปีการศึกษาจากปีงบ รวมจำนวนและราคาแยกชั้นเรียน", 8], ["ตรวจสอบพัสดุประจำปี", "ขออนุมัติแต่งตั้งคณะกรรมการตรวจสอบพัสดุ", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "คำสั่งแต่งตั้งคณะกรรมการตรวจสอบพัสดุประจำปี", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "รายงานผลการตรวจสอบพัสดุประจำปี", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "บัญชีรายการพัสดุชำรุด เสื่อมสภาพ สูญไป", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "หนังสือแจ้งผลการตรวจสอบถึง สตง.", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "หนังสือแจ้งผลการตรวจสอบถึงต้นสังกัด", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "ขออนุมัติแต่งตั้งคณะกรรมการสอบหาข้อเท็จจริง", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "คำสั่งแต่งตั้งคณะกรรมการสอบหาข้อเท็จจริง", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "บันทึกการให้ถ้อยคำประกอบการสอบหาข้อเท็จจริง", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "รายงานผลการสอบหาข้อเท็จจริง", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "ขอจำหน่ายพัสดุ และแต่งตั้งคณะกรรมการ", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "คำสั่งแต่งตั้งคณะกรรมการจำหน่ายพัสดุ", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "ประกาศขายทอดตลาด", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "หนังสือขอเชิญเสนอราคาซื้อพัสดุ", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "ใบเสนอราคา (ให้ผู้ซื้อกรอก)", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "การประเมินราคากลางพัสดุ", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "รายงานผลการดำเนินการขาย", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "บันทึกตกลงซื้อขาย", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "ใบส่งมอบพัสดุที่ขาย", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "หนังสือนำส่งเงินรายได้แผ่นดิน", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "รายงานผลการทำลายพัสดุ", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "หนังสือรายงานการจำหน่ายพัสดุถึง สตง.", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["ตรวจสอบพัสดุประจำปี", "หนังสือรายงานการจำหน่ายพัสดุถึงต้นสังกัด", "ตรวจตามกลุ่มและปี แยกผลตรวจจากอนุมัติจำหน่าย ตรวจหลักฐานรายชิ้น", 9], ["วัสดุ", "บัญชีวัสดุ", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["วัสดุ", "ใบเบิกพัสดุ", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["วัสดุ", "สรุปวัสดุคงเหลือ", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["วัสดุ", "สรุปการเบิกวัสดุรายบุคคล", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["วัสดุ", "สรุปการเบิกวัสดุรายรายการ", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["วัสดุ", "สรุปการเบิกวัสดุตามงาน/โครงการ", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["วัสดุ", "สรุปวัสดุตามประเภท", "ยกมา + รับ − จ่าย = คงเหลือ ตรวจการเบิกทันทีและแยกกลุ่ม", 10], ["ครุภัณฑ์", "ทะเบียนคุมทรัพย์สิน", "ตรวจรหัสไม่ซ้ำ QR ตรงชิ้น ผู้ถือครอง สถานที่ และค่าเสื่อม", 11], ["ครุภัณฑ์", "ป้ายรหัสครุภัณฑ์รายชิ้น", "ตรวจรหัสไม่ซ้ำ QR ตรงชิ้น ผู้ถือครอง สถานที่ และค่าเสื่อม", 11], ["ครุภัณฑ์", "ทะเบียนครุภัณฑ์ (บัญชีรวม)", "ตรวจรหัสไม่ซ้ำ QR ตรงชิ้น ผู้ถือครอง สถานที่ และค่าเสื่อม", 11], ["ครุภัณฑ์", "ทะเบียนครุภัณฑ์ตามชนิด", "ตรวจรหัสไม่ซ้ำ QR ตรงชิ้น ผู้ถือครอง สถานที่ และค่าเสื่อม", 11], ["ทะเบียนและรายงาน", "ทะเบียนคุมการจัดซื้อจัดจ้าง", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "สรุปการจัดซื้อจัดจ้างรายผู้ขาย", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "ทะเบียนคุม ว.804", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "ทะเบียนคุม ว.119", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "ประกาศผลผู้ชนะรายไตรมาส", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "รายละเอียดแนบท้ายประกาศรายไตรมาส", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "ประกาศผลการจัดซื้อวงเงินไม่เกิน 50,000 บาท รายไตรมาส (ว.804)", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12], ["ทะเบียนและรายงาน", "ทะเบียนคุมการยืมใช้พัสดุ", "ทดสอบรอยต่อไตรมาส รายการซ้ำ และยอดเทียบทะเบียนต้นทาง", 12]]
-function mount8(){
- $('desk8')?.remove()
- $('forms6').insertAdjacentHTML('beforebegin','<section class="card" id="desk8"><h2>คลังเอกสาร • 112 รายการ</h2><p>เลือกชุดงานด้านบนเพื่อเชื่อมข้อมูล หรือเปิดคลังเพื่อดูโครงร่างและจัดการแม่แบบ</p><button onclick="open8()">เปิดคลังและจัดชุดพิมพ์</button></section>')
-}
-const templates8={"32": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขออนุมัติดำเนินงานโครงการ\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nด้วย{{กลุ่ม}} มีความประสงค์ดำเนินโครงการ {{โครงการ}} ปีงบประมาณ {{ปีงบ}} เพื่อ ………………………… ระหว่างวันที่ …………… ณ ……………\n\nขอใช้งบประมาณจาก {{แหล่งเงิน}} จำนวน {{ยอด}} บาท ตามรายละเอียดโครงการที่แนบมาพร้อมนี้\n\nจึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ\n\nลงชื่อ ……………………………………  ผู้เสนอโครงการ\nลงชื่อ ……………………………………  หัวหน้ากลุ่มงาน\nลงชื่อ ……………………………………  ผู้พิจารณา   □ อนุมัติ   □ ไม่อนุมัติ", "33": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขออนุมัติรายละเอียดการสำรวจความต้องการ\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nตามแผนงาน {{โครงการ}} ขออนุมัติสำรวจความต้องการใช้พัสดุของ {{กลุ่ม}} เพื่อ ……………………\n\nขอบเขตการสำรวจ ……………… ผู้รวบรวม ……………… กำหนดส่งข้อมูลภายใน ………………\n\nลงชื่อ ……………………………………  ผู้ขอสำรวจ\nลงชื่อ ……………………………………  ผู้อนุมัติ", "34": "แบบสำรวจความต้องการ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสำรวจความต้องการใช้พัสดุ\nเรื่อง {{เรื่อง}}\n\nหน่วยงาน {{กลุ่ม}}   โครงการ {{โครงการ}}\n\n{{รายการ}}\n\nจำนวนคงเหลือเดิมและเหตุผลที่ต้องเพิ่ม ……………………\n\nกำหนดใช้งาน ……………… สถานที่ ………………\n\nลงชื่อ ……………………………………  ผู้แจ้งความต้องการ\nลงชื่อ ……………………………………  ผู้ตรวจสอบ", "35": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nแต่งตั้งผู้จัดทำร่างขอบเขตงาน\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nเพื่อให้การกำหนดรายละเอียดของ {{เรื่อง}} สอดคล้องกับวัตถุประสงค์ของ {{โครงการ}} จึงขอเสนอแต่งตั้งผู้จัดทำรายละเอียดตามบัญชีแนบ\n\nผู้ที่เสนอแต่งตั้งและหน้าที่ …………………………\n\nกำหนดเสนอร่างภายใน ……………………\n\nลงชื่อ ……………………………………  เจ้าหน้าที่พัสดุ\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้อนุมัติ", "36": "คำสั่ง{{โรงเรียน}}\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งผู้จัดทำร่างขอบเขตงาน\nเรื่อง {{เรื่อง}}\n\nอาศัยอำนาจตาม ………………………… ให้บุคคลต่อไปนี้จัดทำรายละเอียดคุณลักษณะหรือขอบเขตงาน\n\nชื่อและตำแหน่ง …………………………\n\nให้เสนอร่างพร้อมหลักเกณฑ์พิจารณาภายใน ……………………\n\nทั้งนี้ตั้งแต่ …………………… สั่ง ณ วันที่ ……………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจลงนาม", "37": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอความเห็นชอบร่างขอบเขตงาน\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nตามคำสั่งที่ ……………… ลงวันที่ ……………… ผู้จัดทำได้พิจารณารายละเอียดของ {{เรื่อง}} ตามเอกสารแนบฉบับลงวันที่ ………………\n\nสาระสำคัญและเหตุผล …………………………\n\nจึงเรียนมาเพื่อโปรดพิจารณาให้ความเห็นชอบ\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้พิจารณา", "38": "ขอบเขตของงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nร่างขอบเขตของงาน (TOR)\nเรื่อง {{เรื่อง}}\n\n๑. ความเป็นมาและวัตถุประสงค์ของ {{โครงการ}} ………………\n\n๒. คุณสมบัติผู้เสนอ ………………\n\n๓. รายละเอียดและมาตรฐานที่ต้องการ ………………\n\n๔. สถานที่และกำหนดส่งมอบ ………………\n\n๕. เกณฑ์พิจารณาและการตรวจรับ ………………\n\n๖. วงเงินตามทะเบียน {{ยอด}} บาท แหล่งเงิน {{แหล่งเงิน}}\n\n๗. การจ่ายเงิน ค่าปรับ และเงื่อนไขอื่น ………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "39": "ขอบเขตของงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอบเขตของงาน (TOR) แบบละเอียด — ซื้อ\nเรื่อง {{เรื่อง}}\n\n๑. ความเป็นมาและวัตถุประสงค์ของ {{โครงการ}} ………………\n\n๒. คุณสมบัติผู้เสนอ ………………\n\n๓. คุณลักษณะเฉพาะและการรับประกันสินค้า ………………\n\n๔. สถานที่และกำหนดส่งมอบ ………………\n\n๕. เกณฑ์พิจารณาและการตรวจรับ ………………\n\n๖. วงเงินตามทะเบียน {{ยอด}} บาท แหล่งเงิน {{แหล่งเงิน}}\n\n๗. การจ่ายเงิน ค่าปรับ และเงื่อนไขอื่น ………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "40": "ขอบเขตของงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอบเขตของงาน (TOR) แบบละเอียด — จ้างทั่วไป\nเรื่อง {{เรื่อง}}\n\n๑. ความเป็นมาและวัตถุประสงค์ของ {{โครงการ}} ………………\n\n๒. คุณสมบัติผู้เสนอ ………………\n\n๓. ขอบเขตบริการ บุคลากรและผลงานแต่ละงวด ………………\n\n๔. สถานที่และกำหนดส่งมอบ ………………\n\n๕. เกณฑ์พิจารณาและการตรวจรับ ………………\n\n๖. วงเงินตามทะเบียน {{ยอด}} บาท แหล่งเงิน {{แหล่งเงิน}}\n\n๗. การจ่ายเงิน ค่าปรับ และเงื่อนไขอื่น ………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "41": "ขอบเขตของงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอบเขตของงาน (TOR) แบบละเอียด — จ้างก่อสร้าง\nเรื่อง {{เรื่อง}}\n\n๑. ความเป็นมาและวัตถุประสงค์ของ {{โครงการ}} ………………\n\n๒. คุณสมบัติผู้เสนอ ………………\n\n๓. แบบรูปรายการ ปริมาณงาน พื้นที่และความปลอดภัย ………………\n\n๔. สถานที่และกำหนดส่งมอบ ………………\n\n๕. เกณฑ์พิจารณาและการตรวจรับ ………………\n\n๖. วงเงินตามทะเบียน {{ยอด}} บาท แหล่งเงิน {{แหล่งเงิน}}\n\n๗. การจ่ายเงิน ค่าปรับ และเงื่อนไขอื่น ………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "42": "ขอบเขตของงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอบเขตของงาน (TOR) แบบละเอียด — เช่าอสังหาริมทรัพย์\nเรื่อง {{เรื่อง}}\n\n๑. ความเป็นมาและวัตถุประสงค์ของ {{โครงการ}} ………………\n\n๒. คุณสมบัติผู้เสนอ ………………\n\n๓. ทำเล พื้นที่ สิทธิของผู้ให้เช่าและระยะเวลาเช่า ………………\n\n๔. สถานที่และกำหนดส่งมอบ ………………\n\n๕. เกณฑ์พิจารณาและการตรวจรับ ………………\n\n๖. วงเงินตามทะเบียน {{ยอด}} บาท แหล่งเงิน {{แหล่งเงิน}}\n\n๗. การจ่ายเงิน ค่าปรับ และเงื่อนไขอื่น ………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "43": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอใช้ร่างขอบเขตงาน\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nตามที่ได้ให้ความเห็นชอบร่างขอบเขตงานเลขที่ ……………… ลงวันที่ ……………… ขอใช้รายละเอียดฉบับดังกล่าวสำหรับ {{เรื่อง}} ภายใต้ {{โครงการ}}\n\nเอกสารแนบ ……………… จำนวน ………… หน้า\n\nลงชื่อ ……………………………………  เจ้าหน้าที่พัสดุ\nลงชื่อ ……………………………………  ผู้อนุมัติ", "1": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานขอซื้อ\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nด้วย{{กลุ่ม}} มีความจำเป็นต้องซื้อเพื่อ ……………… ตาม {{โครงการ}}\n\n๑. รายละเอียดตามขอบเขตงานฉบับ ………………\n{{รายการ}}\n\n๒. ราคากลาง ……………… บาท ตามหลักฐาน ………………\n๓. วงเงินที่จะซื้อ {{ยอด}} บาท จาก {{แหล่งเงิน}} ปีงบประมาณ {{ปีงบ}}\n๔. กำหนดใช้งานหรือแล้วเสร็จ ………………\n๕. วิธี {{วิธี}} เหตุผล ………………\n๖. หลักเกณฑ์คัดเลือก ………………\n๗. ข้อเสนอแต่งตั้งผู้รับผิดชอบ ………………\n\nจึงเรียนมาเพื่อโปรดพิจารณาให้ความเห็นชอบ\n\nลงชื่อ ……………………………………  เจ้าหน้าที่พัสดุ\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้พิจารณา", "2": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการตรวจรับพัสดุ\nเรื่อง {{เรื่อง}}\n\nอาศัยอำนาจตาม ……………… แต่งตั้งผู้ตรวจรับสำหรับงานซื้อ ตามรายละเอียดต่อไปนี้\n\n{{ผู้ตรวจรับ}}\n\nให้ตรวจรับตามข้อตกลงและรายงานผล พร้อมระบุรายการที่ต้องแก้ไขถ้ามี\n\nสั่ง ณ วันที่ ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจลงนาม", "3": "เอกสารสำหรับผู้เสนอราคาตรวจและลงนาม\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบเสนอราคา\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nผู้เสนอราคา {{ร้าน}} ที่อยู่ ……………… ติดต่อ ………………\n\n{{รายการ}}\n\nรวมตามข้อเสนอ ……………… บาท ภาษี ……………… ยืนราคา ……… วัน ส่งมอบภายใน ……… วัน\n\nลงชื่อ ……………………………………  ผู้เสนอราคา", "4": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานผลการพิจารณา\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nตามรายงานขอซื้อที่ ……………… วิธี {{วิธี}} ได้รับข้อเสนอจำนวน ……… ราย\n\nผลเปรียบเทียบคุณสมบัติและราคา ………………\n\nเสนอพิจารณา {{ร้าน}} จำนวน {{ยอด}} บาท ด้วยเหตุผล ………………\n\nลงชื่อ ……………………………………  เจ้าหน้าที่พัสดุ\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้พิจารณา", "5": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศผู้ชนะการเสนอราคา\nเรื่อง {{เรื่อง}}\n\nตามที่ {{โรงเรียน}} ได้ดำเนินการซื้อโดยวิธี {{วิธี}} ตามรายละเอียดอ้างอิง ………………\n\nผู้ได้รับการคัดเลือก {{ร้าน}} เป็นเงิน {{ยอด}} บาท รายละเอียดตามผลอนุมัติเลขที่ ………………\n\nประกาศ ณ วันที่ ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจลงนาม", "6": "ใบสั่งซื้อ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบสั่งซื้อ\nเรื่อง {{เรื่อง}}\n\nเลขที่ {{เลขงาน}} ลงวันที่ {{วันที่สั่ง}}\nผู้รับคำสั่ง {{ร้าน}} ที่อยู่ ………………\n\nตามใบเสนอราคาเลขที่ ……………… ตกลงซื้อดังนี้\n\n{{รายการ}}\n\nรวม {{ยอด}} บาท เงื่อนไขภาษี ………………\n\nส่งมอบ ณ ……………… ภายใน ……………… เงื่อนไขการชำระ ………………\nค่าปรับ ……………… การรับประกัน ……………… เอกสารแนบ ………………\n\nลงชื่อ ……………………………………  ผู้สั่งซื้อ\nลงชื่อ ……………………………………  ผู้รับคำสั่ง", "7": "เอกสารสำหรับผู้ส่งมอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบส่งของ\nเรื่อง {{เรื่อง}}\n\nผู้ส่งมอบ {{ร้าน}} ตามใบสั่งซื้อเลขที่ {{เลขงาน}} งวดที่ ……………… ณ ………………\n\nรายการตามใบสั่งสำหรับตรวจเทียบ\n{{รายการ}}\n\nจำนวนส่งจริง ……………… ยอดค้าง ……………… วันที่ส่งจริง ………………\n\nลงชื่อ ……………………………………  ผู้ส่งมอบ\nลงชื่อ ……………………………………  ผู้รับมอบ", "8": "บันทึกการตรวจรับ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบตรวจรับพัสดุ\nเรื่อง {{เรื่อง}}\n\nตามใบสั่งซื้อเลขที่ {{เลขงาน}} คู่สัญญา {{ร้าน}} กำหนดส่ง ……………… ส่งจริง ……………… ตรวจวันที่ ………………\n\n{{รายการ}}\n\nผลตรวจ □ ครบถ้วน □ รับบางส่วน □ ให้แก้ไข\nรายละเอียดที่ตรวจรับ ……………… จำนวนเงินที่รับได้ ……………… บาท\nข้อสังเกตและค่าปรับ ………………\n\n{{ผู้ตรวจรับ}}\n\nลงชื่อ ……………………………………  ผู้ตรวจรับหรือประธาน\nลงชื่อ ……………………………………  กรรมการ (ถ้ามี)\nลงชื่อ ……………………………………  กรรมการ (ถ้ามี)", "9": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานตรวจรับและขอเบิกจ่าย\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nอ้างถึงใบสั่งซื้อเลขที่ {{เลขงาน}} ผู้ส่งมอบ {{ร้าน}} มูลค่าตามทะเบียน {{ยอด}} บาท\n\nตามใบตรวจรับที่ ……………… ลงวันที่ ……………… งวดที่ ………… ยอดตรวจรับ ……………… บาท หัก ……………… บาท ขอเบิกสุทธิ ……………… บาท จาก {{แหล่งเงิน}}\n\nหลักฐานแนบ ……………… จึงเรียนมาเพื่อพิจารณาอนุมัติ\n\nลงชื่อ ……………………………………  ผู้รายงาน\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้อนุมัติ", "10": "งบหน้าหลักฐานการจ่ายเงิน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nงบหน้าหลักฐานการจ่ายเงิน\nเรื่อง {{เรื่อง}}\n\nงานซื้อ {{เลขงาน}}  โครงการ {{โครงการ}} แหล่งเงิน {{แหล่งเงิน}}\n\nเจ้าหนี้ {{ร้าน}} วงเงินตามทะเบียน {{ยอด}} บาท\n\nหลักฐานเลขที่ ……………… จำนวน ……… ฉบับ\nยอดขอเบิก ……………… ภาษีหัก ……………… รายการหักอื่น ……………… สุทธิ ………………\n\nผู้รับเอกสาร {{การเงิน}} วันที่รับ {{วันรับ}} วันที่จ่าย {{วันจ่าย}}\n\nลงชื่อ ……………………………………  ผู้ส่ง\nลงชื่อ ……………………………………  ผู้ตรวจหลักฐาน", "18": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานขอจ้าง\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nด้วย{{กลุ่ม}} มีความจำเป็นต้องจ้างเพื่อ ……………… ตาม {{โครงการ}}\n\n๑. รายละเอียดตามขอบเขตงานฉบับ ………………\n{{รายการ}}\n\n๒. ราคากลาง ……………… บาท ตามหลักฐาน ………………\n๓. วงเงินที่จะจ้าง {{ยอด}} บาท จาก {{แหล่งเงิน}} ปีงบประมาณ {{ปีงบ}}\n๔. กำหนดใช้งานหรือแล้วเสร็จ ………………\n๕. วิธี {{วิธี}} เหตุผล ………………\n๖. หลักเกณฑ์คัดเลือก ………………\n๗. ข้อเสนอแต่งตั้งผู้รับผิดชอบ ………………\n\nจึงเรียนมาเพื่อโปรดพิจารณาให้ความเห็นชอบ\n\nลงชื่อ ……………………………………  เจ้าหน้าที่พัสดุ\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้พิจารณา", "19": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการตรวจรับพัสดุ (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nอาศัยอำนาจตาม ……………… แต่งตั้งผู้ตรวจรับสำหรับงานจ้าง ตามรายละเอียดต่อไปนี้\n\n{{ผู้ตรวจรับ}}\n\nให้ตรวจรับตามข้อตกลงและรายงานผล พร้อมระบุรายการที่ต้องแก้ไขถ้ามี\n\nสั่ง ณ วันที่ ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจลงนาม", "20": "เอกสารสำหรับผู้เสนอราคาตรวจและลงนาม\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบเสนอราคา (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nผู้เสนอราคา {{ร้าน}} ที่อยู่ ……………… ติดต่อ ………………\n\n{{รายการ}}\n\nรวมตามข้อเสนอ ……………… บาท ภาษี ……………… ยืนราคา ……… วัน ส่งมอบภายใน ……… วัน\n\nลงชื่อ ……………………………………  ผู้เสนอราคา", "21": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานผลการพิจารณา (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nตามรายงานขอจ้างที่ ……………… วิธี {{วิธี}} ได้รับข้อเสนอจำนวน ……… ราย\n\nผลเปรียบเทียบคุณสมบัติและราคา ………………\n\nเสนอพิจารณา {{ร้าน}} จำนวน {{ยอด}} บาท ด้วยเหตุผล ………………\n\nลงชื่อ ……………………………………  เจ้าหน้าที่พัสดุ\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้พิจารณา", "22": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศผู้ชนะการเสนอราคา (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nตามที่ {{โรงเรียน}} ได้ดำเนินการจ้างโดยวิธี {{วิธี}} ตามรายละเอียดอ้างอิง ………………\n\nผู้ได้รับการคัดเลือก {{ร้าน}} เป็นเงิน {{ยอด}} บาท รายละเอียดตามผลอนุมัติเลขที่ ………………\n\nประกาศ ณ วันที่ ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจลงนาม", "23": "ใบสั่งจ้าง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบสั่งจ้าง\nเรื่อง {{เรื่อง}}\n\nเลขที่ {{เลขงาน}} ลงวันที่ {{วันที่สั่ง}}\nผู้รับคำสั่ง {{ร้าน}} ที่อยู่ ………………\n\nตามใบเสนอราคาเลขที่ ……………… ตกลงจ้างดังนี้\n\n{{รายการ}}\n\nรวม {{ยอด}} บาท เงื่อนไขภาษี ………………\n\nส่งมอบ ณ ……………… ภายใน ……………… เงื่อนไขการชำระ ………………\nค่าปรับ ……………… การรับประกัน ……………… เอกสารแนบ ………………\n\nลงชื่อ ……………………………………  ผู้สั่งจ้าง\nลงชื่อ ……………………………………  ผู้รับคำสั่ง", "24": "เอกสารสำหรับผู้ส่งมอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบส่งมอบงาน\nเรื่อง {{เรื่อง}}\n\nผู้ส่งมอบ {{ร้าน}} ตามใบสั่งจ้างเลขที่ {{เลขงาน}} งวดที่ ……………… ณ ………………\n\nรายการตามใบสั่งสำหรับตรวจเทียบ\n{{รายการ}}\n\nจำนวนส่งจริง ……………… ยอดค้าง ……………… วันที่ส่งจริง ………………\n\nลงชื่อ ……………………………………  ผู้ส่งมอบ\nลงชื่อ ……………………………………  ผู้รับมอบ", "25": "บันทึกการตรวจรับ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบตรวจรับพัสดุ (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nตามใบสั่งจ้างเลขที่ {{เลขงาน}} คู่สัญญา {{ร้าน}} กำหนดส่ง ……………… ส่งจริง ……………… ตรวจวันที่ ………………\n\n{{รายการ}}\n\nผลตรวจ □ ครบถ้วน □ รับบางส่วน □ ให้แก้ไข\nรายละเอียดที่ตรวจรับ ……………… จำนวนเงินที่รับได้ ……………… บาท\nข้อสังเกตและค่าปรับ ………………\n\n{{ผู้ตรวจรับ}}\n\nลงชื่อ ……………………………………  ผู้ตรวจรับหรือประธาน\nลงชื่อ ……………………………………  กรรมการ (ถ้ามี)\nลงชื่อ ……………………………………  กรรมการ (ถ้ามี)", "26": "บันทึกข้อความ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานตรวจรับและขอเบิกจ่าย (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nเรียน ผู้อำนวยการ{{โรงเรียน}}\n\nอ้างถึงใบสั่งจ้างเลขที่ {{เลขงาน}} ผู้ส่งมอบ {{ร้าน}} มูลค่าตามทะเบียน {{ยอด}} บาท\n\nตามใบตรวจรับที่ ……………… ลงวันที่ ……………… งวดที่ ………… ยอดตรวจรับ ……………… บาท หัก ……………… บาท ขอเบิกสุทธิ ……………… บาท จาก {{แหล่งเงิน}}\n\nหลักฐานแนบ ……………… จึงเรียนมาเพื่อพิจารณาอนุมัติ\n\nลงชื่อ ……………………………………  ผู้รายงาน\nลงชื่อ ……………………………………  หัวหน้าเจ้าหน้าที่\nลงชื่อ ……………………………………  ผู้อนุมัติ", "27": "งบหน้าหลักฐานการจ่ายเงิน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nงบหน้าหลักฐานการจ่ายเงิน\nเรื่อง {{เรื่อง}}\n\nงานจ้าง {{เลขงาน}}  โครงการ {{โครงการ}} แหล่งเงิน {{แหล่งเงิน}}\n\nเจ้าหนี้ {{ร้าน}} วงเงินตามทะเบียน {{ยอด}} บาท\n\nหลักฐานเลขที่ ……………… จำนวน ……… ฉบับ\nยอดขอเบิก ……………… ภาษีหัก ……………… รายการหักอื่น ……………… สุทธิ ………………\n\nผู้รับเอกสาร {{การเงิน}} วันที่รับ {{วันรับ}} วันที่จ่าย {{วันจ่าย}}\n\nลงชื่อ ……………………………………  ผู้ส่ง\nลงชื่อ ……………………………………  ผู้ตรวจหลักฐาน", "11": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการซื้อโดยวิธีเฉพาะเจาะจง\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nอำนาจตาม ……………… แต่งตั้งผู้ดำเนินการซื้อโดยวิธีเฉพาะเจาะจง\n\nรายชื่อและหน้าที่ ……………… กำหนดรายงานผล ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจลงนาม", "12": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบส่งมอบพัสดุ\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nสถานที่ส่ง ……………… วันที่ ……………… งวด ………\n\n{{รายการ}}\n\nรายการส่งจริง ……………… ค้างส่ง ………………\n\nลงชื่อ ……………………………………  ผู้ส่งมอบ\nลงชื่อ ……………………………………  ผู้รับมอบ", "13": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือรับรองการหักภาษี ณ ที่จ่าย แบบ 4235\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nตรวจเทียบแบบ 4235 ทางการก่อนออกหนังสือรับรอง\n\nผู้จ่าย ……………… เลขผู้เสียภาษี ………………\nผู้รับ {{ร้าน}} เลขผู้เสียภาษี ………………\nประเภทเงินได้ ……………… วันจ่าย {{วันจ่าย}} ฐานภาษี ……………… ภาษีหัก ………………\n\nลงชื่อ ……………………………………  ผู้มีหน้าที่หักภาษี", "14": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบสำคัญรับเงิน\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nผู้รับเงิน {{ร้าน}} ที่อยู่ ………………\n\nรายการจ่าย ……………… จำนวน ……………… บาท (ตัวอักษร ………………)\nวิธีชำระ ……………… วันที่ {{วันจ่าย}}\n\nลงชื่อ ……………………………………  ผู้รับเงิน\nลงชื่อ ……………………………………  ผู้จ่ายเงิน", "15": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทราบผลการตรวจรับและอนุมัติเบิกจ่าย\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nตามรายงานการตรวจรับเลขที่ ……………… ยอดที่ตรวจรับ ……………… บาท\n\nความเห็น ……………… □ อนุมัติเบิกจ่าย ……………… บาท □ ส่งคืนแก้ไข เหตุผล ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจอนุมัติ", "16": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกหลักฐานการต่อรองราคา\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nวันและช่องทางเจรจา ……………… ผู้แทน {{ร้าน}} ………………\n\nราคาเสนอเดิม ……………… บาท ข้อเสนอระหว่างเจรจา ……………… ราคาสุดท้าย ……………… บาท เหตุผล ………………\n\nลงชื่อ ……………………………………  ผู้เจรจา\nลงชื่อ ……………………………………  ผู้บันทึก", "17": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกขอส่งเอกสารเพื่อเบิกจ่าย\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nเรียน เจ้าหน้าที่การเงิน\n\nขอส่งหลักฐานประกอบการเบิกจ่ายของ {{ร้าน}} รายการแนบ ……………… จำนวน ……… ฉบับ ยอดขอเบิก ……………… บาท วันที่ส่ง ………………\n\nลงชื่อ ……………………………………  ผู้ส่ง\nลงชื่อ ……………………………………  ผู้รับ", "28": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือรับรองการหักภาษี ณ ที่จ่าย แบบ 4235 (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nตรวจเทียบแบบ 4235 ทางการก่อนออกหนังสือรับรอง\n\nผู้จ่าย ……………… เลขผู้เสียภาษี ………………\nผู้รับ {{ร้าน}} เลขผู้เสียภาษี ………………\nประเภทเงินได้ ……………… วันจ่าย {{วันจ่าย}} ฐานภาษี ……………… ภาษีหัก ………………\n\nลงชื่อ ……………………………………  ผู้มีหน้าที่หักภาษี", "29": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบสำคัญรับเงิน (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nผู้รับเงิน {{ร้าน}} ที่อยู่ ………………\n\nรายการจ่าย ……………… จำนวน ……………… บาท (ตัวอักษร ………………)\nวิธีชำระ ……………… วันที่ {{วันจ่าย}}\n\nลงชื่อ ……………………………………  ผู้รับเงิน\nลงชื่อ ……………………………………  ผู้จ่ายเงิน", "30": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทราบผลการตรวจรับและอนุมัติเบิกจ่าย (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nตามรายงานการตรวจรับเลขที่ ……………… ยอดที่ตรวจรับ ……………… บาท\n\nความเห็น ……………… □ อนุมัติเบิกจ่าย ……………… บาท □ ส่งคืนแก้ไข เหตุผล ………………\n\nลงชื่อ ……………………………………  ผู้มีอำนาจอนุมัติ", "31": "เอกสารประกอบการดำเนินงาน\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกหลักฐานการต่อรองราคา (งานจ้าง)\nเรื่อง {{เรื่อง}}\n\nอ้างอิง {{เลขงาน}}\n\nวันและช่องทางเจรจา ……………… ผู้แทน {{ร้าน}} ………………\n\nราคาเสนอเดิม ……………… บาท ข้อเสนอระหว่างเจรจา ……………… ราคาสุดท้าย ……………… บาท เหตุผล ………………\n\nลงชื่อ ……………………………………  ผู้เจรจา\nลงชื่อ ……………………………………  ผู้บันทึก", "44": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nแบบ บก.06\nเรื่อง {{เรื่อง}}\n\nโครงการและหน่วยงาน ……………………………\n\nรายละเอียดการจัดหา ……………………………\n\nวงเงินงบประมาณ ……………………………\n\nวันที่กำหนดราคากลาง ……………………………\n\nราคากลางและราคาต่อหน่วย ……………………………\n\nแหล่งที่มาของราคา ……………………………\n\nรายชื่อผู้กำหนดราคา ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "45": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งผู้จัดทำร่างขอบเขตของงาน (ว.804)\nเรื่อง {{เรื่อง}}\n\nอำนาจและเหตุผล ……………………………\n\nผู้จัดทำรายละเอียด ……………………………\n\nขอบเขตหน้าที่ ……………………………\n\nกำหนดเสนอ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "46": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nร่างขอบเขตของงาน (TOR) (ว.804)\nเรื่อง {{เรื่อง}}\n\nวัตถุประสงค์ ……………………………\n\nรายละเอียดคุณลักษณะ ……………………………\n\nวิธีตรวจรับ ……………………………\n\nกำหนดส่งและเงื่อนไขชำระ ……………………………\n\n{{รายการ}}\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "47": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานขอซื้อ (ว.804)\nเรื่อง {{เรื่อง}}\n\nความจำเป็น ……………………………\n\nวงเงิน ……………………………\n\nราคากลาง ……………………………\n\nเหตุผลที่เข้าเงื่อนไข ……………………………\n\nผู้ดำเนินการ ……………………………\n\n{{รายการ}}\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "48": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานสรุปผลการจัดซื้อ (ว.804)\nเรื่อง {{เรื่อง}}\n\nวันที่ดำเนินการ ……………………………\n\nร้านค้าที่เลือก ……………………………\n\nยอดซื้อจริง ……………………………\n\nหลักฐานแนบ ……………………………\n\n{{รายการ}}\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "49": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบรับรองการรับมอบพัสดุ (ว.804)\nเรื่อง {{เรื่อง}}\n\nผู้มอบ ……………………………\n\nวันรับจริง ……………………………\n\nจำนวนที่รับ ……………………………\n\nสภาพและข้อขัดข้อง ……………………………\n\n{{รายการ}}\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "50": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nงบหน้าหลักฐานการจ่ายเงิน (ว.804)\nเรื่อง {{เรื่อง}}\n\nหลักฐานเลขที่ ……………………………\n\nผู้รับเงิน ……………………………\n\nยอดเบิก ……………………………\n\nยอดหัก ……………………………\n\nสุทธิ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "51": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกส่งเอกสารเบิกเงิน (ว.804)\nเรื่อง {{เรื่อง}}\n\nวันที่ส่ง ……………………………\n\nหลักฐานแนบ ……………………………\n\nจำนวนฉบับ ……………………………\n\nผู้รับการเงิน ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "52": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานขอความเห็นชอบ (ว.119)\nเรื่อง {{เรื่อง}}\n\nประเภทกิจกรรม ……………………………\n\nเหตุจำเป็น ……………………………\n\nวันที่จ่าย ……………………………\n\nจำนวนเงิน ……………………………\n\nหลักฐานและคำขอความเห็นชอบ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "53": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบยืมพัสดุ\nเรื่อง {{เรื่อง}}\n\nชื่อผู้ยืม ……………………………\n\nรหัสและจำนวน ……………………………\n\nสภาพก่อนยืม ……………………………\n\nวัตถุประสงค์ ……………………………\n\nสถานที่ใช้ ……………………………\n\nกำหนดคืน ……………………………\n\nวันที่คืนจริง ……………………………\n\nสภาพเมื่อคืน ……………………………\n\nลงชื่อ ……………………………………  ผู้ยืม\nลงชื่อ ……………………………………  ผู้อนุมัติ\nลงชื่อ ……………………………………  ผู้รับคืน", "54": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือทวงคืนพัสดุ\nเรื่อง {{เรื่อง}}\n\nเรียนผู้ยืม ……………………………\n\nอ้างถึงใบยืม ……………………………\n\nรายการที่ยังไม่คืน ……………………………\n\nกำหนดเดิม ……………………………\n\nสถานที่และกำหนดส่งคืนใหม่ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "55": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกขอความเห็นชอบแผนการจัดซื้อจัดจ้าง\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ ……………………………\n\nโครงการ ……………………………\n\nวงเงิน ……………………………\n\nเดือนที่คาดว่าจะจัดหา ……………………………\n\nผู้จัดทำแผน ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "56": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศเผยแพร่แผนการจัดซื้อจัดจ้าง\nเรื่อง {{เรื่อง}}\n\nเลขที่อนุมัติ ……………………………\n\nปีงบ ……………………………\n\nรายการโครงการ ……………………………\n\nงบประมาณ ……………………………\n\nวันเผยแพร่ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "57": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานขอเปลี่ยนแปลงแผนการจัดซื้อจัดจ้าง\nเรื่อง {{เรื่อง}}\n\nเลขแผน ……………………………\n\nข้อมูลเดิม ……………………………\n\nข้อมูลใหม่ ……………………………\n\nเหตุผล ……………………………\n\nผลกระทบวงเงิน ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "58": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศแก้ไขแผนการจัดซื้อจัดจ้าง\nเรื่อง {{เรื่อง}}\n\nประกาศเดิมลงวันที่ ……………………………\n\nรายการแก้ไข ……………………………\n\nวันที่มีผล ……………………………\n\nช่องทางเผยแพร่ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "59": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปขั้นตอนการดำเนินการจัดซื้อจัดจ้าง\nเรื่อง {{เรื่อง}}\n\nวันที่แต่ละขั้น ……………………………\n\nผู้รับผิดชอบ ……………………………\n\nผลดำเนินการ ……………………………\n\nเอกสารอ้างอิง ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "60": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกส่งเอกสารเบิกเงิน\nเรื่อง {{เรื่อง}}\n\nรายการแนบ ……………………………\n\nวันที่ส่ง ……………………………\n\nยอดขอเบิก ……………………………\n\nผู้รับและวันที่รับ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "61": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำรับรองการเปิดเผยความขัดแย้งทางผลประโยชน์\nเรื่อง {{เรื่อง}}\n\nผู้เปิดเผย ……………………………\n\nหน้าที่ ……………………………\n\nความเกี่ยวข้องกับคู่สัญญา ……………………………\n\nข้อเท็จจริงและแนวทางดำเนินการ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "62": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nงบหน้าหลักฐานการจ่ายเงินค่าหนังสือเรียน\nเรื่อง {{เรื่อง}}\n\nปีการศึกษา ……………………………\n\nจำนวนผู้เรียน ……………………………\n\nยอดตามบัญชีหนังสือ ……………………………\n\nยอดเบิก ……………………………\n\nหลักฐานประกอบ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "63": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการภาคี 4 ฝ่าย\nเรื่อง {{เรื่อง}}\n\nอำนาจ ……………………………\n\nรายชื่อผู้แทนทั้งสี่ฝ่าย ……………………………\n\nหน้าที่ ……………………………\n\nวาระ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "64": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประมาณราคาจัดซื้อหนังสือเรียน\nเรื่อง {{เรื่อง}}\n\nชั้นเรียน ……………………………\n\nวิชาและชื่อหนังสือ ……………………………\n\nจำนวน ……………………………\n\nราคาต่อเล่ม ……………………………\n\nรวมเงิน ……………………………\n\n{{รายการ}}\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "65": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nเสนอแต่งตั้งคณะกรรมการคัดเลือกหนังสือ\nเรื่อง {{เรื่อง}}\n\nกลุ่มสาระและระดับชั้น ……………………………\n\nผู้เสนอชื่อ ……………………………\n\nผู้ได้รับเสนอ ……………………………\n\nเหตุผล ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "66": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการคัดเลือกหนังสือ\nเรื่อง {{เรื่อง}}\n\nรายชื่อและบทบาท ……………………………\n\nหลักเกณฑ์คัดเลือก ……………………………\n\nกำหนดส่งผล ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "67": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nเสนอผลการคัดเลือกเข้าที่ประชุม\nเรื่อง {{เรื่อง}}\n\nครั้งที่ประชุม ……………………………\n\nชั้นเรียน ……………………………\n\nรายการที่เสนอ ……………………………\n\nเหตุผล ……………………………\n\nมติ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "68": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nเอกสารแนบ บัญชีรายการหนังสือ\nเรื่อง {{เรื่อง}}\n\nชั้น ……………………………\n\nวิชา ……………………………\n\nชื่อเรื่องและสำนักพิมพ์ ……………………………\n\nISBN ……………………………\n\nจำนวน ……………………………\n\nราคาต่อเล่ม ……………………………\n\nรวม ……………………………\n\n{{รายการ}}\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "69": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานการประชุมภาคี 4 ฝ่าย\nเรื่อง {{เรื่อง}}\n\nวันเวลาและสถานที่ ……………………………\n\nผู้เข้าประชุม ……………………………\n\nวาระ ……………………………\n\nมติ ……………………………\n\nเวลาเลิกประชุม ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "70": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nมอบเจ้าหน้าที่ดำเนินการจัดซื้อ\nเรื่อง {{เรื่อง}}\n\nมติอ้างอิง ……………………………\n\nผู้รับมอบหมาย ……………………………\n\nรายการและวงเงิน ……………………………\n\nกำหนดจัดซื้อ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "71": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขออนุมัติแต่งตั้งคณะกรรมการตรวจสอบพัสดุ\nเรื่อง {{เรื่อง}}\n\nปีงบ ……………………………\n\nขอบเขตการตรวจ ……………………………\n\nรายชื่อผู้เสนอแต่งตั้ง ……………………………\n\nเหตุผล ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "72": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการตรวจสอบพัสดุประจำปี\nเรื่อง {{เรื่อง}}\n\nอำนาจ ……………………………\n\nผู้ตรวจและส่วนที่รับผิดชอบ ……………………………\n\nช่วงตรวจ ……………………………\n\nกำหนดรายงาน ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "73": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานผลการตรวจสอบพัสดุประจำปี\nเรื่อง {{เรื่อง}}\n\nยอดตามบัญชี ……………………………\n\nตรวจพบ ……………………………\n\nชำรุด ……………………………\n\nสูญหาย ……………………………\n\nส่วนต่างและสาเหตุ ……………………………\n\nข้อเสนอ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "74": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบัญชีรายการพัสดุชำรุด เสื่อมสภาพ สูญไป\nเรื่อง {{เรื่อง}}\n\nรหัสทรัพย์สิน ……………………………\n\nรายการและจำนวน ……………………………\n\nที่ตั้ง ……………………………\n\nสภาพ ……………………………\n\nเหตุเบื้องต้น ……………………………\n\nหลักฐานภาพ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "75": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือแจ้งผลการตรวจสอบถึง สตง.\nเรื่อง {{เรื่อง}}\n\nเรียนผู้รับที่ สตง. ……………………………\n\nรอบปี ……………………………\n\nผลตรวจ ……………………………\n\nบัญชีที่แนบ ……………………………\n\nช่องทางนำส่ง ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "76": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือแจ้งผลการตรวจสอบถึงต้นสังกัด\nเรื่อง {{เรื่อง}}\n\nเรียนหน่วยงานต้นสังกัด ……………………………\n\nรอบปี ……………………………\n\nสรุปผล ……………………………\n\nข้อเสนอและเอกสารแนบ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "77": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขออนุมัติแต่งตั้งคณะกรรมการสอบหาข้อเท็จจริง\nเรื่อง {{เรื่อง}}\n\nผลตรวจที่อ้างถึง ……………………………\n\nประเด็นสอบ ……………………………\n\nผู้ที่เสนอแต่งตั้ง ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "78": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการสอบหาข้อเท็จจริง\nเรื่อง {{เรื่อง}}\n\nอำนาจแต่งตั้ง ……………………………\n\nรายชื่อผู้สอบ ……………………………\n\nขอบเขต ……………………………\n\nกำหนดรายงาน ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "79": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกการให้ถ้อยคำประกอบการสอบหาข้อเท็จจริง\nเรื่อง {{เรื่อง}}\n\nวันเวลาและสถานที่ ……………………………\n\nผู้ให้ถ้อยคำ ……………………………\n\nคำถาม ……………………………\n\nคำตอบ ……………………………\n\nการรับรองถ้อยคำ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "80": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานผลการสอบหาข้อเท็จจริง\nเรื่อง {{เรื่อง}}\n\nคำสั่งอ้างอิง ……………………………\n\nข้อเท็จจริง ……………………………\n\nพยานหลักฐาน ……………………………\n\nความเห็น ……………………………\n\nข้อเสนอ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "81": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nขอจำหน่ายพัสดุ และแต่งตั้งคณะกรรมการ\nเรื่อง {{เรื่อง}}\n\nผลสอบอ้างอิง ……………………………\n\nรหัสทรัพย์สิน ……………………………\n\nเหตุผล ……………………………\n\nวิธีจำหน่ายที่เสนอ ……………………………\n\nผู้รับผิดชอบ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "82": "คำสั่ง\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nคำสั่งแต่งตั้งคณะกรรมการจำหน่ายพัสดุ\nเรื่อง {{เรื่อง}}\n\nเลขอนุมัติจำหน่าย ……………………………\n\nรายชื่อกรรมการ ……………………………\n\nวิธีจำหน่าย ……………………………\n\nกำหนดรายงาน ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "83": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศขายทอดตลาด\nเรื่อง {{เรื่อง}}\n\nรายการขาย ……………………………\n\nผู้มีสิทธิ์ ……………………………\n\nสถานที่ดูของ ……………………………\n\nวันประมูล ……………………………\n\nเงื่อนไขชำระและรับมอบ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "84": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือขอเชิญเสนอราคาซื้อพัสดุ\nเรื่อง {{เรื่อง}}\n\nเรียนผู้สนใจ ……………………………\n\nรายการพัสดุ ……………………………\n\nช่องทางเสนอราคา ……………………………\n\nกำหนดยื่น ……………………………\n\nเงื่อนไข ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "85": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบเสนอราคา (ให้ผู้ซื้อกรอก)\nเรื่อง {{เรื่อง}}\n\nชื่อผู้เสนอซื้อ ……………………………\n\nรายการ ……………………………\n\nราคาที่เสนอ ……………………………\n\nยอดรวมตัวอักษร ……………………………\n\nกำหนดยืนราคา ……………………………\n\nลงชื่อ ……………………………………  ผู้เสนอซื้อ", "86": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nการประเมินราคากลางพัสดุ\nเรื่อง {{เรื่อง}}\n\nรหัสพัสดุ ……………………………\n\nวันที่ได้มา ……………………………\n\nสภาพ ……………………………\n\nแหล่งราคาเปรียบเทียบ ……………………………\n\nราคาประเมิน ……………………………\n\nเหตุผล ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "87": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานผลการดำเนินการขาย\nเรื่อง {{เรื่อง}}\n\nวิธีขาย ……………………………\n\nวันขาย ……………………………\n\nผู้เสนอซื้อ ……………………………\n\nราคาสูงสุด ……………………………\n\nผลพิจารณา ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "88": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบันทึกตกลงซื้อขาย\nเรื่อง {{เรื่อง}}\n\nคู่สัญญา ……………………………\n\nรายการที่ตกลงขาย ……………………………\n\nมูลค่า ……………………………\n\nเงื่อนไขชำระ ……………………………\n\nกำหนดขนย้าย ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "89": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบส่งมอบพัสดุที่ขาย\nเรื่อง {{เรื่อง}}\n\nเลขข้อตกลง ……………………………\n\nหลักฐานชำระ ……………………………\n\nรายการที่ส่ง ……………………………\n\nวันที่และสถานที่ส่ง ……………………………\n\nผู้รับ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "90": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือนำส่งเงินรายได้แผ่นดิน\nเรื่อง {{เรื่อง}}\n\nเลขใบเสร็จ ……………………………\n\nประเภทเงิน ……………………………\n\nจำนวนเงิน ……………………………\n\nวันนำส่ง ……………………………\n\nหลักฐานนำส่ง ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "91": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายงานผลการทำลายพัสดุ\nเรื่อง {{เรื่อง}}\n\nคำสั่งอ้างอิง ……………………………\n\nรายการที่ทำลาย ……………………………\n\nวิธี ……………………………\n\nเวลาและสถานที่ ……………………………\n\nพยานและภาพ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "92": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือรายงานการจำหน่ายพัสดุถึง สตง.\nเรื่อง {{เรื่อง}}\n\nเรียนผู้รับที่ สตง. ……………………………\n\nเลขอนุมัติ ……………………………\n\nวิธีจำหน่าย ……………………………\n\nผลจำหน่าย ……………………………\n\nวันที่ลงจ่าย ……………………………\n\nบัญชีแนบ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "93": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nหนังสือรายงานการจำหน่ายพัสดุถึงต้นสังกัด\nเรื่อง {{เรื่อง}}\n\nเรียนหน่วยงานต้นสังกัด ……………………………\n\nรายการจำหน่าย ……………………………\n\nผลดำเนินการ ……………………………\n\nหลักฐานลงจ่าย ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "94": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nบัญชีวัสดุ\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:วันที่,ที่เอกสาร,รายการ,รับ,จ่าย,คงเหลือ]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "95": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nใบเบิกพัสดุ\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:รหัส,รายการ,หน่วย,ขอเบิก,จ่ายจริง,หมายเหตุ]]\n\nลงชื่อ ……………………………………  ผู้เบิก\nลงชื่อ ……………………………………  ผู้สั่งจ่าย\nลงชื่อ ……………………………………  ผู้จ่าย\nลงชื่อ ……………………………………  ผู้รับ", "96": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปวัสดุคงเหลือ\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:รหัส,รายการ,หน่วย,ยกมา,รับ,จ่าย,คงเหลือ,ราคา,มูลค่า,ที่เก็บ]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "97": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปการเบิกวัสดุรายบุคคล\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ผู้เบิก,กลุ่มงาน,รายการ,จำนวน,มูลค่า]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "98": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปการเบิกวัสดุรายรายการ\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:รหัส,ชื่อวัสดุ,หน่วย,จำนวนเบิก,มูลค่า]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "99": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปการเบิกวัสดุตามงาน/โครงการ\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:โครงการ,กลุ่มงาน,รายการ,จำนวน,มูลค่า]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "100": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปวัสดุตามประเภท\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ประเภท,ยกมา,รับ,จ่าย,คงเหลือ,มูลค่า]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "101": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนคุมทรัพย์สิน\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:วันที่,เอกสาร,รายการ,จำนวน,ราคา,มูลค่า,อายุ,อัตรา,ค่าเสื่อมปีนี้,สะสม,สุทธิ,หมายเหตุ]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "102": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nป้ายรหัสครุภัณฑ์รายชิ้น\nเรื่อง {{เรื่อง}}\n\nรหัสครุภัณฑ์ ……………………………\n\nชื่อรายการ ……………………………\n\nสถานที่ ……………………………\n\nQR ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "103": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนครุภัณฑ์ (บัญชีรวม)\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:รหัส,รายการ,วันที่รับ,ราคา,ที่ตั้ง,ผู้ถือครอง]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "104": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนครุภัณฑ์ตามชนิด\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ชนิด,รหัส,รายการ,จำนวน,มูลค่า,กลุ่มงาน]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "105": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนคุมการจัดซื้อจัดจ้าง\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ลำดับ,วันรับ,วันส่ง,เลขที่,รายการ,กลุ่มงาน,ร้าน,ยอดเงิน,ผู้รับการเงิน,หมายเหตุ]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "106": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nสรุปการจัดซื้อจัดจ้างรายผู้ขาย\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ผู้ขาย,จำนวนงานซื้อ,จำนวนงานจ้าง,ยอดรวม]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "107": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนคุม ว.804\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:วันที่,เลขอ้างอิง,ผู้ขาย,รายการ,ยอดซื้อ,หลักฐาน]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "108": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนคุม ว.119\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:วันที่,กิจกรรม,ผู้รับเงิน,ค่าใช้จ่าย,เลขรายงาน]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "109": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศผลผู้ชนะรายไตรมาส\nเรื่อง {{เรื่อง}}\n\nไตรมาส ……………………………\n\nปีงบประมาณ ……………………………\n\nช่วงวันที่ ……………………………\n\nรายการแนบท้าย ……………………………\n\nวันที่ประกาศ ……………………………\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "110": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nรายละเอียดแนบท้ายประกาศรายไตรมาส\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ลำดับ,ผู้ประกอบการ,รายการ,จำนวนเงิน,วันที่อ้างอิง,เลขที่อ้างอิง,เหตุผล]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "111": "ประกาศ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nประกาศผลการจัดซื้อวงเงินไม่เกิน 50,000 บาท รายไตรมาส (ว.804)\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ไตรมาส,รายการ,ผู้ขาย,วันที่ซื้อ,ยอดเงิน,เลขอ้างอิง]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน", "112": "เอกสารประกอบ\n{{โรงเรียน}}\nที่ ……………………                            วันที่ …………………………\nทะเบียนคุมการยืมใช้พัสดุ\nเรื่อง {{เรื่อง}}\n\nปีงบประมาณ {{ปีงบ}}\n\n[[ตาราง:ใบยืม,ผู้ยืม,รหัส,จำนวน,วันยืม,กำหนดคืน,คืนจริง,ค้างคืน]]\n\nลงชื่อ ……………………………………  ผู้จัดทำ\nลงชื่อ ……………………………………  ผู้ตรวจทาน"}
-function template8(n){return templates8[n]}
+
 async function read82(r){
  const result=await api5('packet82',{id:r.id,v:r.v})
  if(!result)return
@@ -26352,217 +26274,7 @@ async function read82(r){
  show('ชุดส่งการเงิน • '+esc(r.no),'<p>สำเนาข้อความ '+result.parts.length+' ฉบับ • '+esc(result.meta.by)+' · '+esc(result.meta.at)+'</p>'+rows)
 }
 
-async function open8(){
- const box=$('desk8'),job=$('job6').value,r=getJob(job),z=await api5('forms8',{mode:'list',job})
- if(!z||!box.isConnected)return
- if(job&&(!r||r.v!==z.version))return alert('ข้อมูลเปลี่ยน กรุณาโหลดงานใหม่')
- const chosen=new Set(),edits=new Map(),data=z.latest
- let n=r?.k==='จ้าง'?18:1
- const tags={'ปีงบ':r?.y,'แหล่งเงิน':r?.fund,'วิธี':r?.method,'วันที่สั่ง':r?.date&&dateTH(r.date),'วันรับ':r?.receiveDate&&dateTH(r.receiveDate),'วันจ่าย':r?.paidDate&&dateTH(r.paidDate),'การเงิน':r?.receiver,'ผู้ตรวจรับ':r?.members71?.filter(x=>x.type?.includes('ตรวจรับ')).map(x=>[x.role,x.full].join(' ')).join('\n')||r?.checker7,'โรงเรียน':user.school,'เรื่อง':r?.item,'เลขงาน':r?.no,'กลุ่ม':r?.group,'ร้าน':r?.vendor,'ยอด':r?money(r.money):'','โครงการ':user.projects?.find(x=>x.id===r?.project)?.title,'กรรมการ':r?.members71?.map(x=>[x.type,x.role,x.full].join(' ')).join('\n')}
- box.innerHTML=`<style>.lane82{background:linear-gradient(118deg,#122c51,#05675f);color:white;padding:20px;border-radius:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lane82 div,.lane82 small{width:100%;color:white}.lane82 span{background:#ffffff22;border-radius:8px;padding:6px 10px}.lane82 button{background:white;color:#0a4b59}.lane82 button:disabled{opacity:.6}#desk8{background:#edf4f6;padding:18px;border-radius:18px}#desk8 button{margin:3px;font-size:14px;transition:transform .15s}#desk8 button:active{transform:scale(.97)}#desk8 .cols8>*{min-width:0}#desk8 details,#controls81,#office81{padding:10px;background:white;border-radius:12px;margin:10px 0}#paper8{font:16pt/1.4 'TH Sarabun New',Sarabun,sans-serif;overflow:auto}#paper8 table{table-layout:fixed;font:14px sans-serif}#paper8 [data-part]:hover,#paper8 [data-grid]:hover{background:#eef4ff;cursor:pointer}#paper8 .linked81{color:#00654c;background:#d8faed}#paper8 .missing81{color:#92400e;background:#ffedcb}#paper8 [style*="break-before"]{border-top:2px dashed silver;margin:15px}#office81 button,#controls81 button{background:#116960;color:white}#desk8 .cols8{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px}#catalog8{max-height:550px;overflow:auto}#catalog8 label{display:flex;align-items:center;gap:6px;margin:5px}#catalog8 input{width:18px}#catalog8 button{text-align:left;flex:1;transition:background .18s}#catalog8 button:hover{background:#d3edff;color:#133457}#paper8{padding:6%;background:white;color:#121d33;overflow-wrap:anywhere;box-shadow:0 5px 20px #20306015}#desk8 textarea{font:17px/1.6 sans-serif;width:100%}@media(max-width:760px){#desk8 .cols8{display:block}#catalog8{max-height:210px}}</style>
- <h2>e-PAS SPK　/　เอกสาร 8.2 RC1</h2><p>โครงร่างสำหรับตรวจเทียบ ต้องตรวจข้อความและรูปแบบก่อนใช้งานจริง</p>
- <div class=cols8><div><select id=g8><option value="">ทุกหมวด</option>${[...new Set(catalog8.map(x=>x[0]))].map(x=>'<option>'+esc(x)+'</option>').join('')}</select><input id=q8 placeholder="ค้นหาเอกสาร"><button id=pack8>เลือกชุดซื้อ 18 ฉบับ</button><button id=hire8>เลือกชุดจ้าง 18 ฉบับ</button><button id=clear8>ล้างรายการที่เลือก</button><div id=catalog8></div><button id=print8></button></div>
- <div><h3 id=t8></h3><p id=test8></p><small id=rev8></small><p>คลิกข้อความหรือช่องตารางบนกระดาษเพื่อแก้ไข • สีเขียวเชื่อมจากชุดงาน สีส้มยังไม่มีข้อมูล</p><div id=controls81></div><div id=office81>แทรกเลขที่อนุมัติแล้ว ณ ตำแหน่งเคอร์เซอร์<br></div><div id=paper8></div><details><summary>แก้ต้นฉบับและแทรกช่องข้อมูล</summary><textarea id=e8 rows=10></textarea><p>วางช่องข้อมูลตรงตำแหน่งที่ต้องการ</p><div id=tags8></div></details><button id=save8></button> <button class=light id=reset8>คืนร่างล่าสุด</button><p id=msg8></p></div></div>`
- const key=i=>(job?'j':'m')+i,base=i=>data[key(i)]?.text||data['m'+i]?.text||template8(i),content=i=>edits.get(i)??base(i)
- const lines=r?.lines6||[],total=lines.reduce((a,x)=>a+Math.round(Math.round(+x.qty*100)*Math.round(+x.price*100)/100),0)
-Object.assign(tags,{'ผู้ลงนามการเงิน':r?.signed7?.by,'เวลาลงนาม':r?.signed7?.at,'รหัสโครงการ e-GP':r?.egp})
-const approved=(r?.docs||[]).filter(d=>d.state==='ได้รับเลขแล้ว'&&d.number&&/^[\w-]+$/.test(d.id))
-for(const d of approved){
- tags['เลขหนังสือ_'+d.id]=d.number
- tags['วันที่หนังสือ_'+d.id]=d.actual?dateTH(d.actual):''
-}
-const edit=$('e8')
-function setDraft(text){
- if(text.length>12000)return alert('เกิน 12,000 ตัวอักษร')
- edit.value=text;edit.oninput();draw()
-}
-function addText(x){
- const start=edit.selectionStart
- if(edit.value.length+x.length-(edit.selectionEnd-start)>12000)return alert('ข้อความยาวเกินกำหนด')
- edit.setRangeText(x,start,edit.selectionEnd,'end');edit.oninput();draw()
-}
-function button81(label,fn,parent='controls81'){
- let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$(parent).append(b)
-}
-for(const [name,code] of [['ตัวหนา','หนา'],['กึ่งกลาง','กลาง'],['กรอบ','กรอบ'],['สองคอลัมน์','คู่']]){
- button81(name,()=>{let v=edit.value.slice(edit.selectionStart,edit.selectionEnd)||prompt(name+(code==='คู่'?' • คั่นซ้ายและขวาด้วย |':''));if(v&&/[{}\[\]]/.test(v))return alert('เลือกเฉพาะข้อความธรรมดา');if(v)addText('[['+code+':'+v+']]')})
-}
-button81('ตาราง',()=>{const v=prompt('หัวตารางคั่นด้วยจุลภาค','ลำดับ,รายการ,จำนวน,หมายเหตุ');if(v&&v.split(',').length<=15)addText('\n[[ตาราง:'+v+']]\n')})
-button81('ขึ้นหน้าใหม่',()=>addText('[[หน้า]]'))
-button81('คืนแบบมาตรฐาน',()=>{if(confirm('แทนร่างบนหน้าจอด้วยแบบมาตรฐานของ e-PAS? กดบันทึกเพื่อยืนยันอีกครั้ง'))setDraft(template8(n))})
-button81('พิมพ์ฉบับนี้',()=>{let old=[...chosen];chosen.clear();chosen.add(n);try{$('print8').onclick()}finally{chosen.clear();old.forEach(i=>chosen.add(i));draw()}})
-for(const d of approved)button81(d.number+' · '+d.subject,()=>addText('ที่ {{เลขหนังสือ_'+d.id+'}}  ลงวันที่ {{วันที่หนังสือ_'+d.id+'}}'),'office81')
-$('office81').hidden=!approved.length
-$('paper8').onclick=e=>{
- const hit=e.target.closest('[data-part]')
- if(!hit||$('save8').disabled)return
- let parts=content(n).split(/(\{\{[^{}]+\}\}|\[\[หน้า\]\]|\[\[ตาราง:[^\]\n]+\]\])/g),i=+hit.dataset.part
- const v=prompt('แก้ข้อความส่วนนี้ • ช่องข้อมูลสีเขียวเชื่อมจากชุดงาน',parts[i])
- if(v!==null){parts[i]=v;setDraft(parts.join(''))}
-}
-function decorate(x){
- return esc(x).replace(/\[\[(หนา|กลาง|กรอบ|คู่):([^\]]+)\]\]/g,(_,type,v)=>{
- if(type==='หนา')return '<b>'+v+'</b>'
- if(type==='คู่')return '<span style="display:grid;grid-template-columns:1fr 1fr;gap:8mm">'+v.split('|').map(x=>'<span>'+x+'</span>').join('')+'</span>'
- return '<span style="display:block;'+(type==='กลาง'?'text-align:center;font-weight:bold':'padding:3mm;border:1px solid')+'">'+v+'</span>'
- })
-}
-$('paper8').addEventListener('click',e=>{
- const hit=e.target.closest('[data-grid]');if(!hit||$('save8').disabled)return
- let parts=content(n).split(/(\{\{[^{}]+\}\}|\[\[หน้า\]\]|\[\[ตาราง:[^\]\n]+\]\])/g),k=+hit.dataset.grid
- const raw=parts[k].slice(0,-2).split('◆'),rows=raw.slice(1).map(x=>x.split('┃'))
- let y=hit.parentElement.sectionRowIndex,x=hit.cellIndex
- const value=prompt('กรอกข้อมูลในตาราง',rows[y]?.[x]||'')
- if(value===null)return
- if(/[◆┃\[\]{}\n]/.test(value))return alert('กรุณาใช้ข้อความธรรมดา')
- while(rows.length<=y)rows.push([])
- rows[y][x]=value
- setDraft([raw[0],...rows.map(a=>a.join('┃'))].join('◆')+']]'+''===parts[k]?content(n):parts.map((a,j)=>j===k?[raw[0],...rows.map(a=>a.join('┃'))].join('◆')+']]':a).join(''))
-})
 
-if(r){
- const lane=document.createElement('div')
- lane.className='lane82'
- const meta=document.createElement('div')
- meta.textContent=r.k+' '+r.no+' • '+r.item+' · '+money(r.money)+' บาท'
- lane.append(meta)
- for(const [key,value] of [['ธุรการ',approved.length+' / '+(r.docs||[]).length+' เลข'],['พัสดุ','ขั้น '+r.step+' / 11'],['การเงิน',r.signed7?'ลงนามแล้ว':r.sent?'รอการเงิน':r.returned?'ส่งคืน · '+r.returned:'ยังไม่ส่ง']]){
- let cell=document.createElement('span');cell.textContent=key+' · '+value;lane.append(cell)
- }
- if(r.packet82){
- const view=document.createElement('button');view.textContent='อ่านชุดส่ง '+r.packet82.count+' ฉบับ';view.onclick=()=>read82(r);lane.append(view)
- }
- if(!r.sent&&!r.signed7){
- const date=document.createElement('input');date.type='date';date.title='วันที่ส่ง เว้นว่างใช้วันนี้';date.style.width='165px'
- const send=document.createElement('button');send.id='send82';send.textContent='ส่งฉบับที่เลือกให้การเงิน'
- send.disabled=r.step!==11||approved.length!==(r.docs||[]).length
- const help=document.createElement('small');help.textContent=send.disabled?'เบิกพัสดุและรับเลขที่ค้างให้ครบก่อนส่ง':'วันที่ส่งเว้นว่างได้ • การเงินจะเห็นสำเนาข้อความ ณ วันส่ง'
- lane.append(help,date,send)
- send.onclick=async()=>{
- if(!chosen.size)return alert('เลือกฉบับที่ต้องการส่ง')
- if(lines.length&&total!==Math.round(r.money*100))return alert('ยอดรวมรายการไม่ตรงกับชุดงาน')
- const missing=[],packet=[]
- for(const i of chosen){
- const div=document.createElement('div');div.innerHTML=paper(i)
- if(div.querySelector('.missing81'))missing.push(i)
- for(const table of div.querySelectorAll('table'))table.replaceWith('\n'+[...table.rows].map(row=>[...row.cells].map(c=>c.textContent).join(' | ')).join('\n')+'\n')
- for(const el of div.querySelectorAll('hr,div,span[style*="display"]'))el.before('\n')
- packet.push({form:i,text:div.textContent})
- }
- if(missing.length&&!confirm('ยังมีช่องว่างในฉบับ '+missing.join(', ')+' ต้องการส่งต่อหรือไม่?'))return
- if(!confirm('ส่งสำเนาข้อความ '+packet.length+' ฉบับ รวมการแก้ไขบนหน้าจอให้การเงิน? เมื่อส่งแล้วต้องให้การเงินส่งคืนก่อนแก้ไข'))return
- send.disabled=true
- try{if(await update('send',{id:job,v:z.version,date:date.value,packet})){notify('ส่งชุดเอกสารแล้ว');if(page==='docs6')await docs6(job)}}
- finally{if(send.isConnected&&getJob(job)?.v===z.version)send.disabled=false}
- }
- }
- box.prepend(lane)
-}
-
-if(r){
- button81('เติมตารางจากงานนี้',()=>{
- if(edit.readOnly)return alert('เอกสารถูกล็อก')
- const groups={
-  95:()=>lines.filter(x=>x.type==='วัสดุ').map(x=>[x.code,x.name,x.unit,x.qty,'','']),
-  105:()=>[[1,dateTH(r.recv),dateTH(r.sentDate),r.no,r.item,r.group,r.vendor,money(r.money),[r.receiver,dateTH(r.receiveDate),r.signed7?.by,r.signed7?.at].filter(Boolean).join(' '),'']],
-  110:()=>[[1,r.vendor,r.item,money(r.money),dateTH(r.refdate||r.date),r.ref||r.no,r.code]]
- }
- if(!groups[n])return alert('ใช้กับใบเบิกวัสดุ 95 ทะเบียนคุม 105 หรือแนบท้ายไตรมาส 110')
- const rows=groups[n]()
- if(!rows.length)return alert('ไม่พบรายการวัสดุในงานนี้')
- const match=edit.value.match(/\[\[ตาราง:([^\]\n]+)\]\]/)
- const original=template8(n).match(/\[\[ตาราง:([^\]\n]+)\]\]/)
- if(!match||!original||match[1].split('◆')[0]!==original[1])return alert('หัวตารางเปลี่ยนไป กรุณาตรวจแบบมาตรฐาน')
- if(!confirm('คัดลอกข้อมูลจากงานนี้ลงตารางแรกแทนค่าที่มีอยู่? เมื่อข้อมูลเปลี่ยนให้กดเติมอีกครั้ง'))return
- const clean=v=>String(v??'').replace(/[◆┃\[\]{}\n]/g,' ')
- setDraft(edit.value.replace(match[0],()=>original[0].slice(0,-2)+'◆'+rows.map(row=>row.map(clean).join('┃')).join('◆')+']]'))
- })
-}
-
- function paper(i){
- const table='<table style="width:100%;border-collapse:collapse" border="1"><thead><tr><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>รวม</th></tr></thead><tbody>'+lines.map(x=>'<tr style="break-inside:avoid">'+[x.name,x.qty,x.unit,x.price,money(Math.round(Math.round(+x.qty*100)*Math.round(+x.price*100)/100)/100)].map(y=>'<td>'+esc(String(y??''))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- return '<section style="white-space:pre-wrap;text-align:left;overflow-wrap:anywhere"><small>ร่างเพื่อทบทวน • '+esc(catalog8[i-1][1])+'</small><hr>'+content(i).split(/(\{\{[^{}]+\}\}|\[\[หน้า\]\]|\[\[ตาราง:[^\]\n]+\]\])/g).map((x,k)=>{
- if(!(k%2))return '<span data-part="'+k+'">'+decorate(x)+'</span>'
- if(x==='[[หน้า]]')return '<div style="break-before:page"></div>'
- if(x.startsWith('[[ตาราง:')){
- const [headers,...cells]=x.slice(x.indexOf(':')+1,-2).split('◆'),f=headers.split(',').slice(0,30)
- return '<table border="1" style="width:100%;font-size:11pt;border-collapse:collapse"><thead><tr>'+f.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+Array.from({length:Math.max(6,cells.length)},(_,y)=>'<tr>'+f.map((_,j)=>'<td data-grid="'+k+'" style="height:7mm">'+esc(cells[y]?.split('┃')[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- }
- let tag=x.slice(2,-2)
- if(tag==='รายการ'&&lines.length)return table
- let val=Object.hasOwn(tags,tag)?tags[tag]:null
- return '<span class="'+(val==null||val===''?'missing81':'linked81')+'">'+esc(String(val==null||val===''?'['+tag+']':val))+'</span>'
- }).join('')+'</section>'
- }
- function draw(){
- $('catalog8').replaceChildren()
- catalog8.forEach(([g,t],idx)=>{
- const i=idx+1
- if(($('g8').value&&$('g8').value!==g)||!t.toLowerCase().includes($('q8').value.trim().toLowerCase()))return
- const row=document.createElement('label'),c=document.createElement('input'),b=document.createElement('button')
- c.type='checkbox';c.checked=chosen.has(i);c.onchange=()=>{c.checked?chosen.add(i):chosen.delete(i);count()}
- b.className=n===i?'':'light';b.textContent=i+' • '+t+(edits.has(i)?' *':'');b.onclick=()=>{n=i;load();draw()};row.append(c,b);$('catalog8').append(row)
- });count()
- }
- function count(){$('print8').textContent='ตรวจและพิมพ์ที่เลือก ('+chosen.size+')'}
- function preview(){$('paper8').innerHTML=paper(n);$('msg8').textContent=(edits.has(n)?'ยังไม่ได้บันทึก • ':'')+(lines.length&&total!==Math.round(r.money*100)?'ยอดสินค้าไม่ตรงทะเบียน':'')}
- function load(){
- const [,t,test]=catalog8[n-1];$('t8').textContent=t;$('test8').textContent=test
- $('rev8').textContent=data[key(n)]?'รุ่น '+data[key(n)].rev+' • '+data[key(n)].editor:data['m'+n]?'ใช้แม่แบบโรงเรียน':'ร่างสำหรับตรวจเทียบ'
- $('e8').value=content(n);$('save8').textContent=job?'บันทึกเฉพาะงานนี้':'บันทึกแม่แบบกลาง';$('save8').disabled=job?!!(r.signed7||r.sent&&r.packet82):!admin();edit.readOnly=$('save8').disabled;for(const el of box.querySelectorAll('#controls81 button,#tags8 button,#office81 button'))el.disabled=edit.readOnly&&el.textContent!=='พิมพ์ฉบับนี้';preview()
- }
- $('e8').oninput=()=>{edits.set(n,$('e8').value);preview()}
- for(const tag of [...Object.keys(tags).filter(x=>!x.includes('_')),'รายการ']){
- const b=document.createElement('button');b.className='light';b.textContent=tag;b.onclick=()=>{let e=$('e8');e.setRangeText('{{'+tag+'}}',e.selectionStart,e.selectionEnd,'end');e.oninput();e.focus()};$('tags8').append(b)}
- $('reset8').onclick=()=>{edits.delete(n);load()}
- $('save8').onclick=async()=>{
- const i=n,text=content(i);if(!text.trim()||text.length>12000)return alert("ตรวจความยาวข้อความ");if(!job&&i>=94&&text.includes('[[ตาราง:')&&!confirm('ตารางนี้เป็นแบบเปล่าสำหรับตรวจรูปแบบ ยืนยันบันทึก?'))return;if(!job&&!confirm('ใช้เป็นแม่แบบกลางสำหรับงานที่ยังไม่มีร่างเฉพาะฉบับ?'))return
- const x=await api5('forms8',{job,form:i,mode:'save',text,rev:data[key(i)]?.rev||0,version:z.version})
- if(!x)return;data[key(i)]=x;if(edits.get(i)===text)edits.delete(i);load();notify('บันทึกแล้ว')
- }
- $('hire8').disabled=!!r&&r.k!=='จ้าง'
- $('hire8').onclick=()=>{chosen.clear();[32,33,34,35,36,37,38,43,18,19,20,21,22,23,24,25,26,27].forEach(i=>chosen.add(i));draw()}
- $('clear8').onclick=()=>{chosen.clear();draw()}
- $('pack8').disabled=!!r&&r.k!=='ซื้อ';
- $('pack8').onclick=()=>{chosen.clear();[32,33,34,35,36,37,38,43,1,2,3,4,5,6,7,8,9,10].forEach(i=>chosen.add(i));draw()}
- $('print8').onclick=()=>{if(!chosen.size)return alert('เลือกเอกสารก่อน');if(r&&[...chosen].some(i=>r.k==='ซื้อ'?i>=18&&i<=31:i<=17))return alert('ตรวจหมวดซื้อและจ้างให้ตรงกับชุดงาน');sheet5('<style>@page{size:A4 portrait}section+section{break-before:page}section{font-size:14pt;line-height:1.3}section small{color:#865300}tr{break-inside:avoid}thead{display:table-header-group}</style>'+[...chosen].map(paper).join(''),'ชุดร่างเอกสาร');for(const opt of [...$('fmt51').options])if(['xlsx','csv','png'].includes(opt.value))opt.remove()}
- $('e8').maxLength=12000
- $('g8').onchange=draw;$('q8').oninput=draw;draw();load()
-}
-
-async function docs6(id){
- if(!proc())return
- $('content').innerHTML='<h1>ศูนย์เอกสาร</h1><div class=card>กำลังโหลดรายชื่อ…</div>'
- const z=await api5('people5',{});if(!z||page!=='docs6')return
- personnel6=z.people
- $('content').innerHTML='<div class=between><h1>ศูนย์เอกสาร</h1><button class=light onclick="go(\'people6\')">ทะเบียนบุคลากร</button></div><section class=card><label>เลือกชุดงาน</label><select id=job6 onchange="docMenu6()"><option value="">เลือกเลขที่ใบสั่ง</option>'+active().reverse().map(r=>'<option value="'+r.id+'">'+esc(r.no+' · จัด'+r.k+' · '+r.item)+'</option>').join('')+'</select><div id=info6></div></section><div id=forms6></div>'
- if(id)$('job6').value=id
- docMenu6()
-}
-function docMenu6(){
- mount8();
- const r=getJob($('job6').value)
- $('info6').textContent=r?[r.vendor||'ยังไม่มีร้านค้า',money(r.money)+' บาท',getStatus(r)].join(' • '):'เลือกงานเพื่อดึงข้อมูลเข้าร่างเอกสาร'
- $('forms6').innerHTML='<div class=tiles6>'+forms6.map((l,i)=>tile6(['file-text','users','shopping-cart','clipboard-check','package','receipt'][i],l,'จัดทำฉบับร่าง','form6('+i+')',i)).join('')+'</div>';lucide.createIcons()
-}
-function form6(i){
- const r=getJob($('job6').value)
- if(!r)return alert('เลือกชุดงานก่อน')
- if(r.lines6?.length&&r.lines6.reduce((a,x)=>a+Math.round(Math.round(+x.qty*100)*Math.round(+x.price*100)/100),0)!==Math.round(r.money*100)&&!confirm('ยอดรายการย่อยไม่ตรงกับทะเบียน ต้องการเปิดฉบับร่างเพื่อตรวจสอบหรือไม่?'))return
- if(i===5&&!r.w119)return alert('เลือกงานที่กำหนดเป็น ว 119 ก่อน')
- show(forms6[i],'<form id=prep6><p>'+esc(r.item)+'</p>'+field('วันที่เอกสาร','day',r.date||'','date')+field('เลขหนังสือ / คำสั่ง','no')+area(['เหตุผลและความจำเป็น','รายชื่อและหน้าที่ผู้ตรวจรับ','ข้อตกลงและกำหนดส่งมอบ','ผลตรวจและข้อสังเกต','ผู้เบิกและสถานที่รับพัสดุ','รายละเอียดและเหตุผลขอความเห็นชอบ'][i],'note',draft71(r,i))+'<label>ผู้ลงนาม<select name=sign>'+options(['',...personnel6.map(x=>x.full+' · '+x.position)],'')+'</select></label><label><input type=checkbox name=thai checked> เลขไทย</label><p class=muted>แบบร่างทั่วไป ตรวจและแก้ไขก่อนใช้งานจริง</p><button>พิมพ์ / ดาวน์โหลด</button></form>')
- $('prep6').onsubmit=e=>{
- e.preventDefault()
- const d=formData(e.target),project=user.projects.find(x=>x.id===r.project)
- const rows=(r.lines6||[]).map((x,j)=>[j+1,x.name,x.qty,x.unit,x.price,x.qty&&x.price?money51(Math.round(Math.round(x.qty*100)*Math.round(x.price*100)/100)/100):''])
- if(!rows.length)rows.push([1,r.item,'','','',money(r.money)])
- const head=['ที่','รายการ','จำนวน','หน่วย','ราคาต่อหน่วย','รวม (บาท)'],title=i===0?'รายงานขอ'+r.k:i===2?'ใบสั่ง'+r.k:forms6[i]
- const text=['เรียน ผู้อำนวยการ'+user.school+'\nด้วย'+(r.group||'........................')+' มีความประสงค์ขอ'+r.k+' ตามรายละเอียดด้านล่าง จึงขอเสนอเพื่อโปรดพิจารณา','เพื่อให้การตรวจรับพัสดุเป็นไปด้วยความเรียบร้อย จึงเสนอแต่งตั้งผู้ตรวจรับตามรายชื่อและหน้าที่ดังต่อไปนี้','รายละเอียดรายการ ข้อตกลง และกำหนดส่งมอบสำหรับผู้ขายหรือผู้รับจ้าง','วันที่ตรวจรับ ........................ สถานที่ ........................\nผลการตรวจ   ☐ ถูกต้องครบถ้วน   ☐ ไม่ครบถ้วน   ☐ อื่น ๆ','ผู้ขอเบิก ........................................ วัตถุประสงค์ ........................................\nผู้จ่าย ........................................ วันที่จ่าย ........................','เรียน ผู้อำนวยการ'+user.school+'\nขอรายงานรายละเอียดการดำเนินการเพื่อประกอบการพิจารณาให้ความเห็นชอบตามหนังสือ ว 119'][i]
- let html='<style>@page{size:A4 portrait;margin:18mm}p{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}</style><section><b>ฉบับร่าง • '+esc(user.school)+'</b><h2>'+title+'</h2><p>ที่ '+esc(d.no||'................')+'　 วันที่ '+esc(d.day?dateTH(d.day):'................')+'</p><p>เรื่อง '+esc(r.item)+'<br>อ้างอิง '+esc(r.no)+'　กลุ่มงาน '+esc(r.group)+'<br>โครงการ '+esc(project?.title||'—')+'　แหล่งเงิน '+esc(r.fund)+'<br>ผู้ขาย / ผู้รับจ้าง '+esc(r.vendor)+'　'+esc(r.method)+'</p><p>'+esc(text)+'<br>'+esc(d.note)+'</p><table><colgroup><col style="width:6%"><col style="width:34%"><col span="4" style="width:15%"></colgroup><thead>'+tr51(head,'th')+'</thead>'+rows.map(x=>tr51(x)).join('')+'<tr><td colspan="5">ยอดตามทะเบียน</td><td>'+money(r.money)+'</td></tr></table><div style="break-inside:avoid;margin-top:35px">ลงชื่อ ........................................................<br>'+esc(d.sign||'........................................')+'</div></section>'
- if(d.thai){const el=document.createElement('div');el.innerHTML=html;el.querySelectorAll('section *').forEach(x=>x.childNodes.forEach(n=>{if(n.nodeType===3)n.data=n.data.replace(/\d/g,k=>'๐๑๒๓๔๕๖๗๘๙'[k])}));html=el.innerHTML}
- sheet5(html,title,[[title,r.no,r.item],[user.school,r.vendor,d.day,d.no],[d.note,d.sign],head,...rows,['ยอดตามทะเบียน',r.money]])
- }
-}
 function canon61_(code){
  return String(code||'').normalize('NFC').replace(/\s+/g,'').toLowerCase().replace(/-0*(\d+)\/(?:25)?(\d{2})$/,(_,n,y)=>'-'+Number(n)+'/'+y)
 }
@@ -26687,9 +26399,9 @@ function extend7(m){
 }
 function brand7(b){
  brandData7=b
- const name=b?.title||'e-PAS SPK';document.title=name+' • V8.2 RC1'
- document.querySelector('.brand').innerHTML=(safeLink(b?.logo)?'<img width="32" alt="" src="'+safeLink(b.logo)+'"> ':'')+esc(name)+'<small>พัสดุและทรัพย์สิน • V8.2 RC1</small>'
- if(page==='home'&&document.querySelector('.hero h1'))document.querySelector('.hero h1').textContent=name
+ const name=b?.title||'e-PAS SPK';document.title=name+' • V9.0 RC1'
+ document.querySelector('.brand').innerHTML=(safeLink(b?.logo)?'<img width="32" alt="" src="'+safeLink(b.logo)+'"> ':'')+esc(name)+'<small>ติดตามงานพัสดุ • V9.0 RC1</small>'
+ paint9(gate?.logo9);if(page==='home'&&document.querySelector('.hero h1'))document.querySelector('.hero h1').textContent=name
  $('school').textContent=name+' • '+(user?.school||publicData.school)
 }
 function badges7(){
@@ -26712,7 +26424,7 @@ async function poll7(){
  const v=await quiet7('pulse7');if(!v)return
  counts7=v;badges7()
  if(mark7&&v.rev!==mark7&&$('modal').open)return;
- if(mark7&&v.rev!==mark7&&!$('modal').open&&!busy&&['work71','finance','finish7','office','sent7','returned7','egp7'].includes(page)&&!selected7.size)await refresh()
+ if(mark7&&v.rev!==mark7&&!$('modal').open&&!busy&&['dashboard','mine9','done9','work71','finance','finish7','office','sent7','returned7','egp7'].includes(page)&&!selected7.size)await refresh()
  mark7=v.rev
 }
 setInterval(poll7,60000)
@@ -26954,9 +26666,9 @@ function issues7(){
 }
 async function settings7(){
  if(!await catalog7()||page!=='admin7')return
- $('content').innerHTML='<h1>ตั้งค่าระบบ</h1><section class="card"><h3>เวลาตอบสนองล่าสุด (มิลลิวินาที)</h3><p>'+log7.join(' · ')+'</p><form id="unit7">'+area('เพิ่มชื่อหน่วยงาน บรรทัดละหนึ่งชื่อ','units',cat7.units.join('\n'))+'<button>บันทึกหน่วยงาน</button></form></section>'+(user.role==='owner'?'<section class="card"><form id="br7">'+field('ชื่อระบบ','title',brandData7?.title||'e-PAS SPK')+field('URL โลโก้ HTTPS','logo',brandData7?.logo,'url')+'<button>บันทึก</button></form><p>สำรองล่าสุด '+esc(cat7.backup||'ยังไม่มีข้อมูล')+'</p>'+btn7('สำรองข้อมูลตอนนี้','save7("backup7",{})')+'</section>':'')
+ $('content').innerHTML='<h1>ตั้งค่าระบบ</h1><section class="card"><h3>เวลาตอบสนองล่าสุด (มิลลิวินาที)</h3><p>'+log7.join(' · ')+'</p><form id="unit7">'+area('เพิ่มชื่อหน่วยงาน บรรทัดละหนึ่งชื่อ','units',cat7.units.join('\n'))+'<button>บันทึกหน่วยงาน</button></form></section>'+(user.role==='owner'?'<section class="card"><form id="br7">'+field('ชื่อระบบ','title',brandData7?.title||'e-PAS SPK')+field('URL โลโก้ HTTPS','logo',brandData7?.logo,'url')+'<button>บันทึก</button></form><p>สำรองล่าสุด '+esc(cat7.backup||'ยังไม่มีข้อมูล')+'</p>'+'<button onclick="manual9()">สำรองแยกด้วยตนเอง</button>'+'</section>':'')
  $('unit7').onsubmit=e=>{e.preventDefault();save7('units7',{units:e.target.elements.units.value.split('\n')})}
- if($('br7'))$('content').insertAdjacentHTML('beforeend',btn7('การสำรองอัตโนมัติและรายการหมดอายุ','policyBox72()'))
+ if($('br7'))$('content').insertAdjacentHTML('beforeend',btn7('สำรองอัตโนมัติ • เก็บ 2 ชุด','policyBox72()'))
  if($('br7'))$('br7').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);if(await save7('brand7',d))brand7(d)}
 }
 function files7(r){
@@ -27106,10 +26818,7 @@ async function subscribe71(off){
  }
  }catch(err){label.textContent='ดำเนินการไม่ได้ • '+err.message}
 }
-async function policyBox72(pause){
- const v=await api5('retention72',{pause});if(!v)return
- show('จัดการสำรองอัตโนมัติ','<p>'+(v.pause?'หยุดสำรองอัตโนมัติ':'อนุญาตให้สำรองเมื่อทริกเกอร์ทำงาน')+' • ตรวจทริกเกอร์ backupRun7_ ใน Apps Script</p>'+btn7(v.pause?'อนุญาตให้ทำงาน':'หยุดสำรองรายวัน','policyBox72('+(!v.pause)+')')+'<p>สำเนาอัตโนมัติ V8.2 RC1 ที่ลงทะเบียน '+Number(v.count)+' ชุด • ย้ายลงถังขยะ '+(v.prune?'เปิด':'ปิด')+'</p><p>เก็บ 7 วัน 4 สัปดาห์ และ 12 เดือนที่มีสำเนา โดยเลือกชุดล่าสุดของแต่ละช่วง เก็บอย่างน้อย 3 ชุดล่าสุดถ้ามี</p><b>ชุดที่ผ่านเกณฑ์อายุ</b><pre>'+esc(v.trash.join(' / ')||'ยังไม่มี')+'</pre><p>ไม่นับสำเนาก่อนอัปเดต สำเนาที่กดเอง และรุ่นเก่า</p>')
-}
+
 function theme61(){
  const value=$('theme61').value
  document.body.classList.remove('dark','emerald','violet','ocean')
