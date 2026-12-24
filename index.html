@@ -23849,14 +23849,65 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 });
 </script><style>
 .head9{background:linear-gradient(112deg,#102b69,#235cdc);color:white;border-radius:22px;padding:26px;margin-bottom:18px}.head9 h1,.head9 small{color:white}.head9 button,.kn9{display:inline-block;background:white;color:#1545af;border-radius:12px;padding:11px 15px;text-decoration:none;margin:4px 0}.head9 button:hover,.kn9:hover{background:#eff6ff;color:#143994}#cards9{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr))}.task9{margin:0;overflow-wrap:anywhere;animation:rise9 .22s ease-out}.task9 progress{width:100%;height:8px;accent-color:#215beb;margin:18px 0}.steps9{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.steps9 button{text-align:left}.task9:hover{box-shadow:0 9px 24px #15378015;transform:translateY(-2px)}@keyframes rise9{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.task9{animation:none}}
+</style><style media="screen">body.ocean{background:#f4f7fc;color:#162e51;font-family:"Noto Sans Thai","DejaVu Sans",Tahoma,sans-serif;font-size:15px;--green:#225cda;--line:#dfe7f2}
+body.ocean :is(button,input,select,textarea){font-family:inherit;font-size:inherit;border-radius:11px;transition:transform .17s,background .2s,box-shadow .2s}
+body.ocean button:active{transform:scale(.97)}
+#side{padding:14px;scrollbar-width:thin;scrollbar-color:#dce5f3 transparent}
+@media(min-width:1101px){body:not(.mini61) #side{width:252px}body:not(.mini61) #main{margin-left:252px}}
+body:not(.mini61) #skin61{position:absolute;right:13px;top:15px}
+#skin61 #fold61{background:#edf3ff;color:#2356ba;padding:7px 10px}
+.brand{padding:7px 0 18px 4px;display:grid;grid-template-columns:49px 1fr;align-items:center;column-gap:8px;line-height:1.3;margin-bottom:18px;font-size:21px;font-weight:800}
+.brand small{font-size:11px;margin:0}
+.brand img,.brand:before{grid-row:1/3;width:47px;height:47px;object-fit:contain;border-radius:13px}
+.brand:not(:has(img)):before{content:"";background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%231750cf%22/%3E%3Cpath%20d%3D%22M8%2016L24%207%2040%2016%2024%2025Z%22%20fill%3D%22%23ffd051%22/%3E%3Cpath%20d%3D%22M8%2019L22%2027V41L8%2033Z%22%20fill%3D%22%236ee7ff%22/%3E%3Cpath%20d%3D%22M40%2019L26%2027V41L40%2033Z%22%20fill%3D%22%2335e2bf%22/%3E%3Cpath%20d%3D%22M18%2031l5%205%2012-14%22%20stroke%3D%22white%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E%0A")}
+#nav .group5{margin:19px 10px 6px;padding:0;color:#627590;font-size:12px;font-weight:600}
+#nav button{padding:10px;min-height:43px;color:#314866;gap:12px;line-height:1.45}
+#nav button svg{width:20px;height:20px;color:#3462ca;flex-shrink:0}
+#nav button:nth-child(3n) svg{color:#06877f}#nav button:nth-child(4n) svg{color:#8152ce}
+#nav button.active,#nav button.active svg{background:#2159d6;color:white;box-shadow:none}
+#nav button:not(.active):hover{background:#eaf1ff;transform:translateX(3px)}
+#nav button[onclick*="krunotalone"]{background:#f0f6ff;color:#104bbd;border:1px solid #dce8ff}
+#main header{padding:13px 2%;gap:12px;font-size:14px}
+#main header button{padding:10px 13px}
+#content{padding:24px 2.3% 110px}
+#content :is(.hero,.head9){position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#122f78,#1c59db 65%,#2587ea);color:white;border-radius:23px;padding:26px 3%;box-shadow:0 9px 24px #134fa317}
+#content :is(.hero,.head9):after{content:"";position:absolute;inset:0 0 0 auto;width:40%;background:right center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20390%20200%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22f%22%20x2%3D%22.3%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffdb73%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff9f36%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22128%22%20r%3D%22126%22%20fill%3D%22%23fff%22%20opacity%3D%22.09%22/%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%22128%22%20r%3D%22161%22%20stroke%3D%22%23fff%22%20opacity%3D%22.18%22%20fill%3D%22none%22/%3E%0A%3Cg%20transform%3D%22rotate%28-8%20210%20103%29%22%3E%3Crect%20x%3D%22151%22%20y%3D%2241%22%20width%3D%22112%22%20height%3D%22127%22%20rx%3D%2214%22%20fill%3D%22%23132b90%22/%3E%3Crect%20x%3D%22144%22%20y%3D%2235%22%20width%3D%22112%22%20height%3D%22127%22%20rx%3D%2214%22%20fill%3D%22%23bbdcff%22/%3E%3Crect%20x%3D%22152%22%20y%3D%2243%22%20width%3D%2296%22%20height%3D%22111%22%20rx%3D%229%22%20fill%3D%22white%22/%3E%3Cpath%20stroke%3D%22%233259bd%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20d%3D%22M181%2038h38%22/%3E%3Cpath%20stroke%3D%22%2389aff7%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20d%3D%22M185%2071h45m-45%2021h35m-35%2021h45%22/%3E%3Cpath%20stroke%3D%22%2307b399%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20d%3D%22M162%2069l5%205%209-10m-14%2026l5%205%209-10m-14%2026l5%205%209-10%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M227%20112l48-21%2049%2021-49%2024Z%22%20fill%3D%22%23ffe9a3%22/%3E%3Cpath%20fill%3D%22url%28%23f%29%22%20d%3D%22M227%20112l48%2023%2049-23v46l-49%2023-48-23Z%22/%3E%3Cpath%20fill%3D%22%23d97018%22%20opacity%3D%22.5%22%20d%3D%22M275%20135l49-23v46l-49%2023Z%22/%3E%3Cpath%20fill%3D%22%23fff5ce%22%20d%3D%22M246%20103l49%2023v19l10-5v-19l-48-22Z%22/%3E%0A%3Ccircle%20cx%3D%22141%22%20cy%3D%22142%22%20r%3D%2226%22%20fill%3D%22%230ac6ae%22%20stroke%3D%22white%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M129%20142l8%208%2016-17%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20fill%3D%22%23ffe076%22%20d%3D%22M303%2032l4%2012%2012%204-12%204-4%2012-4-12-12-4%2012-4Z%22/%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%2271%22%20r%3D%225%22%20fill%3D%22%2360eedd%22/%3E%3C/svg%3E%0A");z-index:-1;animation:drift 6s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-5px)}}
+#content :is(.hero,.head9) h1{font-size:30px;margin:5px 0 16px;color:white}
+.head9 small{color:#d8ebff}.head9 .kn9,.head9 button{padding:11px 17px;font-weight:600;font-size:14px}
+.head9 .kn9{background:#ffffff19;border:1px solid #ffffff64;color:white;margin-left:6px}
+.hero .track{max-width:72%;display:flex;gap:9px;flex-wrap:wrap}.hero .track input{flex:1 1 170px;min-width:0}.hero .track button{background:#ffda74;color:#112957}
+.counts,.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.shortcuts{grid-template-columns:repeat(3,1fr)}
+#content :is(.counts,.shortcuts) button{background:white;color:#395069;border:1px solid #dce5f1;border-radius:17px;box-shadow:0 4px 10px #14397006}
+#content .counts button{display:grid;grid-template-columns:auto 1fr;text-align:left;align-items:center;gap:0 14px;padding:17px;line-height:1.4;font-weight:500;--accent:#285cda;--wash:#eaf1ff}
+#content .counts [data-idx="1"]{--accent:#7545d2;--wash:#f1ebff}
+#content .counts [data-idx="2"]{--accent:#b65a04;--wash:#fff2d9}
+#content .counts [data-idx="3"]{--accent:#00876c;--wash:#dbfaf2}
+.counts svg{grid-row:1/3;width:48px;height:48px;padding:11px;background:var(--wash);color:var(--accent);border-radius:15px}
+.counts b{font-size:25px;color:#112c52}.counts small,.listTitle small{font-size:13px;color:#617491;font-weight:400}
+#content .counts button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--wash)}
+#content :is(.counts,.shortcuts) button:hover{transform:translateY(-3px);box-shadow:0 7px 18px #225abe17}
+.listTitle{font-size:19px;margin:26px 0 10px}.listTitle small{margin-left:7px}
+#cards9{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+#cards9 .task9{display:flex;flex-direction:column;padding:19px;font-size:14px;border-radius:18px;transition:.2s;box-shadow:0 4px 14px #19377906;--tone:#2762d8}
+.task9[data-stage="7"]{--tone:#bf6900!important}.task9[data-stage="8"]{--tone:#058461!important}
+.task9 .badge{color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,white);font-size:12px}
+.task9 h3{margin:15px 0 6px;font-size:18px}.task9 h3+div{color:#5c708a;margin-bottom:auto}
+.task9 progress{appearance:none;border:0;border-radius:10px;overflow:hidden;background:#eaf0f8;height:6px}
+.task9 progress::-webkit-progress-bar{background:#eaf0f8}.task9 progress::-webkit-progress-value{background:var(--tone);border-radius:10px}
+.task9 button{padding:9px 13px}.task9 b{font-size:16px}
+@media(max-width:1100px){#skin61{display:none}.brand{display:grid!important}#content .counts button{padding:12px;gap:0 7px}.counts svg{width:37px;height:37px;padding:8px}}
+@media(max-width:850px){.counts{grid-template-columns:1fr 1fr;gap:9px}.hero .track{max-width:100%}#content :is(.hero,.head9):after{opacity:.22}#content{padding:15px 13px 125px}#content :is(.hero,.head9){padding:20px 16px}#content :is(.hero,.head9) h1{font-size:24px}.shortcuts{gap:6px}.shortcuts button{font-size:13px!important;padding:10px 5px}.head9 .kn9,.head9 button{padding:10px;font-size:13px}.counts b{font-size:21px}.counts span{font-size:13px}#main header{flex-wrap:wrap}.hero .track>*{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <aside id="side">
   <button class="light small" style="float:right" onclick="$('side').classList.remove('open')" id="closeSide">✕</button><div class="brand">
     e-PAS SPK
     <small>ติดตามงานพัสดุ • V9.0 RC1</small>
-  </div><label>ขนาดตัวอักษร<select id="zoom72" onchange="text72(this.value)"><option value="100">ปกติ</option><option value="110">ใหญ่</option><option value="125">ใหญ่มาก</option></select></label>
-  <div id="skin61"><button id="fold61" type="button" title="พับหรือขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button><select id="theme61" aria-label="ธีม" onchange="theme61()"><option value="ocean">น้ำเงิน</option><option value="emerald">เขียวมรกต</option><option value="violet">ม่วง</option><option value="dark">โหมดมืด</option><option value="system">ตามอุปกรณ์</option></select></div><nav id="nav"></nav>
+  </div>
+  <div id="skin61"><button id="fold61" type="button" title="พับหรือขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button></div><nav id="nav"></nav>
 </aside>
 <main id="main"><div id="banner5"></div>
   <header class="between">
@@ -24292,7 +24343,7 @@ function render(){
   for(const [i,b] of [...$('nav').querySelectorAll('button')].entries()){
    const key=b.getAttribute('onclick').split("'")[1]
    b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)
-   b.innerHTML=icon6(icons6[key]?key:'file-text')+esc(b.textContent.replace(/^[^ก-๙]+/,''))
+   b.innerHTML=icon6(icons6[key]?key:b.title.includes('Kru')?'external-link':b.title.includes('โลโก้')?'image':b.title.includes('ผู้พัฒนา')?'camera':'key-round')+esc(b.textContent.replace(/^[^ก-๙]+/,''))
   }
   lucide.createIcons()
   $('search6').hidden=!user
@@ -24345,6 +24396,7 @@ function homePage(){
       ${trackForm()}
     </div>
     <div id="trackingOutput"></div>
+    <div class="shortcuts"><button onclick="go('stats')">สถิติซื้อ / จ้าง ↗</button><button onclick="go('news')">ประกาศ ↗</button><button onclick="go('files')">ดาวน์โหลดเอกสาร ↗</button></div>
     <div id="pub7"></div>
     <div class="between">
       <h2>ข่าวประชาสัมพันธ์</h2>
@@ -24652,20 +24704,27 @@ function search6(q){
  document.querySelectorAll('#modalBody [data-task]').forEach(b=>b.onclick=()=>detail(rows[b.dataset.task].id))
 }
 function board9(){
- const all=active(),rows=all.filter(x=>page==='mine9'?x.assignee71===user.uid:page==='done9'?stage9(x)===8:stage9(x)!==8)
- $('content').innerHTML=`<div class="head9"><small>e-PAS SPK　 /　 V9.0</small><h1>${page==='mine9'?'งานของฉัน':page==='done9'?'งานเสร็จสิ้น':'ศูนย์ติดตามงาน'}</h1>
+ const all=active().filter(x=>page!=='mine9'||x.assignee71===user.uid)
+ let filter=page==='done9'?3:0
+ const matches=(x,i)=>[true,stage9(x)<7,stage9(x)===7,stage9(x)===8][i]
+ $('content').innerHTML=`<div class="head9"><small>ระบบบริหารงานพัสดุ　 /　 V9.0</small><h1>${page==='mine9'?'งานของฉัน':page==='done9'?'งานเสร็จสิ้น':'ศูนย์ติดตามงาน'}</h1>
  <button onclick="editJob('')">＋ สร้างชุดงาน</button> <a class="kn9" href="https://krunotalone.com/p/sx2vfd3bf5k6mzt3/app#/" target="_blank" rel="noopener noreferrer">เปิด KruNotAlone ↗</a></div>
- <div class="stats">${[['ทั้งหมด',all.length],['งานพัสดุ',all.filter(x=>stage9(x)<7).length],['รอการเงิน',all.filter(x=>stage9(x)===7).length],['เสร็จสิ้น',all.filter(x=>stage9(x)===8).length]].map(([name,v])=>stat(name,v,'ชุด')).join('')}</div>
+ <div class="counts">${['ทั้งหมด','งานพัสดุ','รอการเงิน','เสร็จสิ้น'].map((label,i)=>page==='done9'&&i!==3?'':'<button aria-pressed="'+(filter===i)+'" data-idx="'+i+'">'+icon6(['layers','package','banknote','circle-check'][i])+'<span>'+label+'</span><b>'+all.filter(x=>matches(x,i)).length+' <small>ชุด</small></b></button>').join('')}</div>
+ <h2 class="listTitle">รายการจัดซื้อจัดจ้าง <small id="total9"></small></h2>
  <div class="filters"><input id="query9" placeholder="ค้นหารหัส ชื่องาน โครงการ หรือเจ้าหน้าที่"><select id="kind9"><option value="">ทุกประเภท</option><option>ซื้อ</option><option>จ้าง</option></select></div>
  <div id="cards9"></div>`
  function draw(){
  const query=$('query9').value.toLowerCase().trim(),kind=$('kind9').value
- $('cards9').innerHTML=rows.slice().sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).map(r=>{
+ $('cards9').innerHTML=all.filter(x=>matches(x,filter)).sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).map(r=>{
  const who=user.team71.find(t=>t.id===r.assignee71)?.full||'ยังไม่มอบหมาย',project=user.projects.find(p=>p.id===r.project)?.title||'ยังไม่ระบุโครงการ',n=stage9(r)
  if(kind&&r.k!==kind||![r.no,r.item,who,project].join(' ').toLowerCase().includes(query))return ''
- return `<article class="card task9"><div class="between"><strong>จัด${esc(r.k)} · ${esc(r.no)}</strong><span class="badge">${n}/8　${esc(getStatus(r))}</span></div><h3>${esc(r.item)}</h3><div>${esc(project)} · ${esc(who)}</div><progress max="8" value="${n}"></progress><div class="between"><b>${money(r.money)} บาท</b><button onclick="detail('${r.id}')">${n>=7?'ดูงาน':'อัปเดตงาน'} →</button></div></article>`
- }).join('')||'<p class=card>ไม่มีงานในรายการนี้</p>'
+ return `<article class="card task9" data-stage="${n}"><div class="between"><strong>จัด${esc(r.k)} · ${esc(r.no)}</strong><span class="badge">${n}/8　${esc(getStatus(r))}</span></div><h3>${esc(r.item)}</h3><div>${esc(project)} · ${esc(who)}</div><progress max="8" value="${n}"></progress><div class="between"><b>${money(r.money)} บาท</b><button onclick="detail('${r.id}')">${n>=7?'ดูงาน':'อัปเดตงาน'} →</button></div></article>`
+ }).join('')||'<p class=card>ไม่มีงานในรายการนี้</p>'; $('total9').textContent=$('cards9').querySelectorAll('article').length+' ชุด'
  }
+ lucide.createIcons()
+ document.querySelectorAll('.counts button').forEach(b=>b.onclick=()=>{
+ filter=+b.dataset.idx;document.querySelectorAll('.counts button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()
+ })
  $('query9').oninput=$('kind9').onchange=draw;draw()
 }
 function editJob(id='',k='ซื้อ'){
@@ -26217,7 +26276,7 @@ function quick51(i,box){
  
 let preselect6=''
 function renderDocs6(id){preselect6=id;render();preselect6=''}
-const icons6={manageFiles:"download",manageNews:"megaphone",alerts:"bell",files:"download",news:"megaphone",stats:"chart-column",bin7:"archive-restore",approval:"check",mine9:'user-check',done9:'circle-check',reports9:'chart-column',phone71:'smartphone',admin7:'settings',home:'house',track:'search',dashboard:'layout-dashboard',buy:'shopping-cart',hire:'clipboard-list',tracking:'search',requests:'mail',quarter:'calendar-days',vendors:'store',withdrawals:'archive',asset:'monitor',inspect:'scan-line',scan51:'qr-code',supply:'package',docs6:'files',people6:'users',special6:'receipt',finance:'banknote',inbox:'inbox',projects:'wallet',office:'mail',reports:'chart-column',control:'settings',damage:'wrench',users:'user-cog',alerts:'bell',ai:'sparkles'}
+const icons6={publicProjects:'folders',manageFiles:"download",manageNews:"megaphone",alerts:"bell",files:"download",news:"megaphone",stats:"chart-column",bin7:"archive-restore",approval:"check",mine9:'user-check',done9:'circle-check',reports9:'chart-column',phone71:'smartphone',admin7:'settings',home:'house',track:'search',dashboard:'layout-dashboard',buy:'shopping-cart',hire:'clipboard-list',tracking:'search',requests:'mail',quarter:'calendar-days',vendors:'store',withdrawals:'archive',asset:'monitor',inspect:'scan-line',scan51:'qr-code',supply:'package',docs6:'files',people6:'users',special6:'receipt',finance:'banknote',inbox:'inbox',projects:'wallet',office:'mail',reports:'chart-column',control:'settings',damage:'wrench',users:'user-cog',alerts:'bell',ai:'sparkles'}
 function icon6(n){return '<i data-lucide="'+(icons6[n]||n)+'"></i>'}
 function tile6(n,label,desc,act,i){return '<button class="tile6" onclick="'+act+'"><span class="ico6 c'+i+'">'+icon6(n)+'</span><div><b>'+label+'</b><small>'+desc+'</small></div>'+icon6('chevron-right')+'</button>'}
 function dashboard(){
@@ -26819,14 +26878,7 @@ async function subscribe71(off){
  }catch(err){label.textContent='ดำเนินการไม่ได้ • '+err.message}
 }
 
-function theme61(){
- const value=$('theme61').value
- document.body.classList.remove('dark','emerald','violet','ocean')
- document.body.classList.add(value==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'ocean'):value)
- localStorage.setItem('spk61.skin',value)
-}
-$('theme61').value=localStorage.getItem('spk61.skin')||'ocean';theme61()
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme61)
+document.body.classList.add('ocean')
 document.body.classList.toggle('mini61',localStorage.getItem('spk61.mini')==='1')
 $('fold61').onclick=()=>localStorage.setItem('spk61.mini',document.body.classList.toggle('mini61')?'1':'0')
 document.addEventListener('pointerdown',e=>{
@@ -26834,7 +26886,7 @@ document.addEventListener('pointerdown',e=>{
  const pulse=document.createElement('span');pulse.className='pulse61';pulse.style.left=e.clientX-5+'px';pulse.style.top=e.clientY-5+'px'
  ;(e.target.closest('dialog')||document.body).append(pulse);setTimeout(()=>pulse.remove(),430)
 })
-try{document.getElementById('zoom72').value=localStorage.epasSize||'100';text72(document.getElementById('zoom72').value)}catch{};boot5().then(async()=>{await public51();const no=new URLSearchParams(location.search).get('track');if(no&&!gate.closed&&!user){go('track');const form=document.querySelector('form.track');form.elements.no.value=no;form.elements.pass72.value=new URLSearchParams(location.hash.slice(1)).get('p')||'';if(location.hash.startsWith('#p='))history.replaceState(null,'',location.pathname+location.search);form.requestSubmit()}});
+boot5().then(async()=>{await public51();const no=new URLSearchParams(location.search).get('track');if(no&&!gate.closed&&!user){go('track');const form=document.querySelector('form.track');form.elements.no.value=no;form.elements.pass72.value=new URLSearchParams(location.hash.slice(1)).get('p')||'';if(location.hash.startsWith('#p='))history.replaceState(null,'',location.pathname+location.search);form.requestSubmit()}});
 </script>
 <script>
 /**
